@@ -146,6 +146,7 @@ export function comboToLoggedEntries(combo: GeneratedDayCombo): LoggedFoodEntry[
       carbs: Number((item.food.carbs * item.qty).toFixed(1)),
       fat: Number((item.food.fat * item.qty).toFixed(1)),
       eaten: false,
+      generated: true,
     });
   }
   return out;

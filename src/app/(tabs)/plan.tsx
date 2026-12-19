@@ -1,8 +1,9 @@
-import Ionicons from '@expo/vector-icons/Ionicons';
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { Animated, Easing, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
+import { GlassCard, HAS_NATIVE_LIQUID_GLASS } from '@/components/GlassCard';
+import { AnimatedBar, Chevron, CountUp, PressableScale, Reveal } from '@/components/motion';
 import { en } from '@/i18n/en';
 import { getItem, setItem, STORAGE_KEYS } from '@/lib/storage';
 import {
@@ -164,26 +165,25 @@ export default function PlanScreen() {
   return (
     <ScrollView style={styles.scroll} contentContainerStyle={styles.container}>
       {/* Stats Row */}
-      <View style={styles.statsRow}>
+      <Reveal style={styles.statsRow}>
         <View style={styles.statCard}>
-          <Text style={[styles.statValue, { color: accent }]}>{streak}</Text>
+          <CountUp value={streak} style={[styles.statValue, { color: accent }]} />
           <Text style={styles.statLabel}>{en.plan.streak} ({en.plan.daysSuffix})</Text>
         </View>
         <View style={styles.statCard}>
           <Text style={[styles.statValue, { color: accent }]}>{completedCount} / {TOTAL_DAYS}</Text>
           <Text style={styles.statLabel}>{en.plan.completed}</Text>
         </View>
-      </View>
+      </Reveal>
+      <AnimatedBar percent={Math.min(100, (completedCount / TOTAL_DAYS) * 100)} color={accent} />
 
       {/* Selected Day Report Dropdown (3D tilt in) */}
       <Animated.View
-        style={[
-          styles.card,
-          {
-            opacity: cardAnim,
-            transform: [{ perspective: 900 }, { rotateX: cardRotateX }, { scale: cardScale }],
-          },
-        ]}>
+        style={{
+          opacity: HAS_NATIVE_LIQUID_GLASS ? 1 : cardAnim,
+          transform: [{ perspective: 900 }, { rotateX: cardRotateX }, { scale: cardScale }],
+        }}>
+        <GlassCard style={styles.card}>
         <View style={styles.phaseHeader}>
           <Pressable
             style={styles.detailHeadText}
@@ -195,25 +195,21 @@ export default function PlanScreen() {
               {selectedIso} • {reportOpen ? 'Tap to hide' : 'Tap to view workout & food'}
             </Text>
           </Pressable>
-          <Pressable
+          <PressableScale
             onPress={() => void toggleDate(selectedIso)}
             style={[
               styles.markChip,
               { backgroundColor: selDone ? Theme.colors.success : accent },
             ]}>
             <Text style={styles.markChipText}>{selDone ? 'Done ✓' : 'Mark Done'}</Text>
-          </Pressable>
+          </PressableScale>
           <Pressable onPress={() => setReportOpen((v) => !v)} hitSlop={8}>
-            <Ionicons
-              name={reportOpen ? 'chevron-up' : 'chevron-down'}
-              size={20}
-              color={Theme.colors.textSecondary}
-            />
+            <Chevron open={reportOpen} />
           </Pressable>
         </View>
 
         {reportOpen ? (
-          <>
+          <Reveal distance={8} style={styles.card}>
             <View style={styles.detailSection}>
               <Text style={styles.detailLabel}>Workout Done</Text>
               {selWorkout.length === 0 ? (
@@ -249,44 +245,47 @@ export default function PlanScreen() {
                 ))
               )}
             </View>
-          </>
+          </Reveal>
         ) : null}
+        </GlassCard>
       </Animated.View>
 
       {/* 3 Phase Calendar Grids */}
-      {phases.map((p) => (
-        <View key={p.key} style={styles.card}>
-          <View style={styles.phaseHeader}>
-            <Text style={styles.phaseTitle}>{p.label}</Text>
-            <Text style={styles.phaseSub}>{p.weeks}</Text>
-          </View>
-          <View style={styles.grid}>
-            {Array.from({ length: p.end - p.start }, (_, idx) => {
-              const dayIndex = p.start + idx;
-              const iso = addDays(state.startDate, dayIndex);
-              const done =
-                state.completedDates.includes(iso) ||
-                (workoutLogs[iso]?.length ?? 0) > 0;
-              const isSelected = iso === selectedIso;
-              const isToday = iso === today;
-              const { week } = getPhaseInfo(dayIndex);
-              return (
-                <DayCell
-                  key={iso}
-                  dayNumber={dayIndex + 1}
-                  done={done}
-                  isToday={isToday}
-                  isSelected={isSelected}
-                  accent={accent}
-                  week={week}
-                  onPress={() => {
-                    setSelectedIso(iso);
-                  }}
-                />
-              );
-            })}
-          </View>
-        </View>
+      {phases.map((p, idx) => (
+        <Reveal key={p.key} index={idx + 2}>
+          <GlassCard style={styles.card}>
+            <View style={styles.phaseHeader}>
+              <Text style={styles.phaseTitle}>{p.label}</Text>
+              <Text style={styles.phaseSub}>{p.weeks}</Text>
+            </View>
+            <View style={styles.grid}>
+              {Array.from({ length: p.end - p.start }, (_, idx) => {
+                const dayIndex = p.start + idx;
+                const iso = addDays(state.startDate, dayIndex);
+                const done =
+                  state.completedDates.includes(iso) ||
+                  (workoutLogs[iso]?.length ?? 0) > 0;
+                const isSelected = iso === selectedIso;
+                const isToday = iso === today;
+                const { week } = getPhaseInfo(dayIndex);
+                return (
+                  <DayCell
+                    key={iso}
+                    dayNumber={dayIndex + 1}
+                    done={done}
+                    isToday={isToday}
+                    isSelected={isSelected}
+                    accent={accent}
+                    week={week}
+                    onPress={() => {
+                      setSelectedIso(iso);
+                    }}
+                  />
+                );
+              })}
+            </View>
+          </GlassCard>
+        </Reveal>
       ))}
     </ScrollView>
   );
@@ -326,11 +325,6 @@ const styles = StyleSheet.create({
     fontWeight: '600',
   },
   card: {
-    backgroundColor: Theme.colors.surface,
-    borderColor: Theme.colors.border,
-    borderWidth: 1,
-    borderRadius: Theme.radius.lg,
-    padding: Theme.spacing.md,
     gap: Theme.spacing.sm,
   },
   phaseHeader: {

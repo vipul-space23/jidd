@@ -1,24 +1,21 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Image, type ImageSourcePropType, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { en } from '@/i18n/en';
+import { useAccent } from '@/theme/AccentContext';
 import { Theme } from '@/theme/theme';
 
 export interface AvatarOption {
   id: string;
-  icon: keyof typeof Ionicons.glyphMap;
-  color: string;
+  image: ImageSourcePropType;
 }
 
 export const AVATARS: AvatarOption[] = [
-  { id: 'flame', icon: 'flame', color: '#FF5A1F' },
-  { id: 'barbell', icon: 'barbell', color: '#3B82F6' },
-  { id: 'flash', icon: 'flash', color: '#F59E0B' },
-  { id: 'fitness', icon: 'fitness', color: '#22C55E' },
-  { id: 'trophy', icon: 'trophy', color: '#A855F7' },
-  { id: 'rocket', icon: 'rocket', color: '#EC4899' },
-  { id: 'shield', icon: 'shield-checkmark', color: '#06B6D4' },
-  { id: 'star', icon: 'star', color: '#EAB308' },
+  { id: 'av1', image: require('../../avatars/3.jpeg') },
+  { id: 'av2', image: require('../../avatars/4.jpeg') },
+  { id: 'av3', image: require('../../avatars/5.jpeg') },
+  { id: 'av4', image: require('../../avatars/download.jpeg') },
+  { id: 'av5', image: require('../../avatars/GYM CAT.jpeg') },
 ];
 
 export function getRandomAvatarId(excludeId?: string): string {
@@ -30,29 +27,52 @@ export function getAvatarById(id: string): AvatarOption {
   return AVATARS.find((a) => a.id === id) ?? AVATARS[0];
 }
 
+export function UserAvatar({
+  id,
+  size = 48,
+  borderColor,
+}: {
+  id?: string;
+  size?: number;
+  borderColor?: string;
+}) {
+  const { accent } = useAccent();
+  const current = getAvatarById(id ?? 'av1');
+  return (
+    <Image
+      source={current.image}
+      style={{
+        width: size,
+        height: size,
+        borderRadius: size / 2,
+        borderWidth: 2,
+        borderColor: borderColor ?? accent,
+      }}
+      resizeMode="cover"
+    />
+  );
+}
+
 interface AvatarPickerProps {
   value: string;
   onChange: (nextId: string) => void;
 }
 
 export function AvatarPicker({ value, onChange }: AvatarPickerProps) {
-  const current = getAvatarById(value);
-
+  const { accent, accentSoft } = useAccent();
   return (
     <View style={styles.wrap}>
-      <View
-        style={[
-          styles.avatarCircle,
-          { borderColor: current.color, backgroundColor: `${current.color}22` },
-        ]}>
-        <Ionicons name={current.icon} size={46} color={current.color} />
-      </View>
+      <UserAvatar id={value} size={104} />
 
       <Pressable
         onPress={() => onChange(getRandomAvatarId(value))}
-        style={({ pressed }) => [styles.shuffleBtn, pressed && styles.shufflePressed]}>
-        <Ionicons name="shuffle" size={16} color={Theme.colors.accent} />
-        <Text style={styles.shuffleText}>{en.onboarding.avatarShuffle}</Text>
+        style={({ pressed }) => [
+          styles.shuffleBtn,
+          { backgroundColor: accentSoft },
+          pressed && styles.shufflePressed,
+        ]}>
+        <Ionicons name="shuffle" size={16} color={accent} />
+        <Text style={[styles.shuffleText, { color: accent }]}>{en.onboarding.avatarShuffle}</Text>
       </Pressable>
     </View>
   );
@@ -64,19 +84,10 @@ const styles = StyleSheet.create({
     gap: Theme.spacing.sm,
     marginVertical: Theme.spacing.sm,
   },
-  avatarCircle: {
-    width: 96,
-    height: 96,
-    borderRadius: Theme.radius.full,
-    borderWidth: 2,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
   shuffleBtn: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    backgroundColor: Theme.colors.accentSoft,
     paddingHorizontal: 14,
     paddingVertical: 8,
     borderRadius: Theme.radius.full,
@@ -85,7 +96,6 @@ const styles = StyleSheet.create({
     opacity: 0.75,
   },
   shuffleText: {
-    color: Theme.colors.accent,
     fontSize: Theme.fontSize.xs,
     fontWeight: '700',
   },

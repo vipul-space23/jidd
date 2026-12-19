@@ -1,85 +1,77 @@
 import { Image, type ImageSourcePropType, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { en } from '@/i18n/en';
+import { useAccent } from '@/theme/AccentContext';
 import { Theme } from '@/theme/theme';
-import type { BodyFatPercent } from '@/types/profile';
+import type { BodyFatPercent, Gender } from '@/types/profile';
 
-interface BodyFatOption {
+export interface BodyFatOption {
   value: Exclude<BodyFatPercent, null>;
   label: string;
   desc: string;
   image: ImageSourcePropType;
 }
 
-const BODY_FAT_OPTIONS: BodyFatOption[] = [
-  {
-    value: 8,
-    label: '~8%',
-    desc: en.onboarding.bodyFatCards[8],
-    image: require('@/assets/images/bodyfat/bf-8.jpg'),
-  },
-  {
-    value: 12,
-    label: '~12%',
-    desc: en.onboarding.bodyFatCards[12],
-    image: require('@/assets/images/bodyfat/bf-12.jpg'),
-  },
-  {
-    value: 15,
-    label: '~15%',
-    desc: en.onboarding.bodyFatCards[15],
-    image: require('@/assets/images/bodyfat/bf-15.jpg'),
-  },
-  {
-    value: 20,
-    label: '~20%',
-    desc: en.onboarding.bodyFatCards[20],
-    image: require('@/assets/images/bodyfat/bf-20.jpg'),
-  },
-  {
-    value: 25,
-    label: '~25%',
-    desc: en.onboarding.bodyFatCards[25],
-    image: require('@/assets/images/bodyfat/bf-25.jpg'),
-  },
-  {
-    value: 30,
-    label: '~30%',
-    desc: en.onboarding.bodyFatCards[30],
-    image: require('@/assets/images/bodyfat/bf-30.jpg'),
-  },
-  {
-    value: 35,
-    label: '~35%',
-    desc: en.onboarding.bodyFatCards[35],
-    image: require('@/assets/images/bodyfat/bf-35.jpg'),
-  },
-  {
-    value: 40,
-    label: '40%+',
-    desc: en.onboarding.bodyFatCards[40],
-    image: require('@/assets/images/bodyfat/bf-40.jpg'),
-  },
+const MALE_OPTIONS: BodyFatOption[] = [
+  { value: 8, label: '~8%', desc: en.onboarding.bodyFatCards[8], image: require('@/assets/images/bodyfat/bf-8.jpg') },
+  { value: 12, label: '~12%', desc: en.onboarding.bodyFatCards[12], image: require('@/assets/images/bodyfat/bf-12.jpg') },
+  { value: 15, label: '~15%', desc: en.onboarding.bodyFatCards[15], image: require('@/assets/images/bodyfat/bf-15.jpg') },
+  { value: 20, label: '~20%', desc: en.onboarding.bodyFatCards[20], image: require('@/assets/images/bodyfat/bf-20.jpg') },
+  { value: 25, label: '~25%', desc: en.onboarding.bodyFatCards[25], image: require('@/assets/images/bodyfat/bf-25.jpg') },
+  { value: 30, label: '~30%', desc: en.onboarding.bodyFatCards[30], image: require('@/assets/images/bodyfat/bf-30.jpg') },
+  { value: 35, label: '~35%', desc: en.onboarding.bodyFatCards[35], image: require('@/assets/images/bodyfat/bf-35.jpg') },
+  { value: 40, label: '40%+', desc: en.onboarding.bodyFatCards[40], image: require('@/assets/images/bodyfat/bf-40.jpg') },
 ];
+
+const FEMALE_OPTIONS: BodyFatOption[] = [
+  { value: 8, label: '~12%', desc: en.onboarding.bodyFatCards[8], image: require('@/assets/images/bodyfat/bf-f-8.jpg') },
+  { value: 12, label: '~15%', desc: en.onboarding.bodyFatCards[12], image: require('@/assets/images/bodyfat/bf-f-12.jpg') },
+  { value: 15, label: '~20%', desc: en.onboarding.bodyFatCards[15], image: require('@/assets/images/bodyfat/bf-f-15.jpg') },
+  { value: 20, label: '~25%', desc: en.onboarding.bodyFatCards[20], image: require('@/assets/images/bodyfat/bf-f-20.jpg') },
+  { value: 25, label: '~30%', desc: en.onboarding.bodyFatCards[25], image: require('@/assets/images/bodyfat/bf-f-25.jpg') },
+  { value: 30, label: '~35%', desc: en.onboarding.bodyFatCards[30], image: require('@/assets/images/bodyfat/bf-f-30.jpg') },
+  { value: 35, label: '~40%', desc: en.onboarding.bodyFatCards[35], image: require('@/assets/images/bodyfat/bf-f-35.jpg') },
+  { value: 40, label: '45%+', desc: en.onboarding.bodyFatCards[40], image: require('@/assets/images/bodyfat/bf-f-40.jpg') },
+];
+
+export function getBodyFatOption(
+  percent: BodyFatPercent,
+  gender: Gender
+): BodyFatOption | null {
+  if (percent === null) return null;
+  const list = gender === 'female' ? FEMALE_OPTIONS : MALE_OPTIONS;
+  return list.find((o) => o.value === percent) ?? list[3];
+}
 
 interface BodyFatPickerProps {
   value: BodyFatPercent;
+  gender?: Gender;
   onChange: (next: BodyFatPercent) => void;
 }
 
-export function BodyFatPicker({ value, onChange }: BodyFatPickerProps) {
+export function BodyFatPicker({
+  value,
+  gender = 'male',
+  onChange,
+}: BodyFatPickerProps) {
+  const { accent, accentSoft } = useAccent();
+  const options = gender === 'female' ? FEMALE_OPTIONS : MALE_OPTIONS;
+
   return (
     <View style={styles.wrapper}>
       <View style={styles.grid}>
-        {BODY_FAT_OPTIONS.map((opt) => {
+        {options.map((opt) => {
           const selected = value === opt.value;
           return (
             <Pressable
               key={opt.value}
               onPress={() => onChange(opt.value)}
-              style={[styles.card, selected && styles.cardSelected]}>
+              style={[
+                styles.card,
+                selected && { borderColor: accent, backgroundColor: accentSoft },
+              ]}>
               <Image source={opt.image} style={styles.photo} resizeMode="cover" />
-              <Text style={[styles.pctText, selected && styles.pctTextSelected]}>
+              <Text style={[styles.pctText, selected && { color: accent }]}>
                 {opt.label}
               </Text>
               <Text style={styles.descText}>{opt.desc}</Text>
@@ -90,8 +82,11 @@ export function BodyFatPicker({ value, onChange }: BodyFatPickerProps) {
 
       <Pressable
         onPress={() => onChange(null)}
-        style={[styles.skipBtn, value === null && styles.skipBtnSelected]}>
-        <Text style={[styles.skipText, value === null && styles.skipTextSelected]}>
+        style={[
+          styles.skipBtn,
+          value === null && { borderColor: accent, backgroundColor: accentSoft },
+        ]}>
+        <Text style={[styles.skipText, value === null && { color: accent }]}>
           {en.onboarding.bodyFatSkip}
         </Text>
       </Pressable>
@@ -120,10 +115,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 4,
   },
-  cardSelected: {
-    borderColor: Theme.colors.accent,
-    backgroundColor: Theme.colors.accentSoft,
-  },
   photo: {
     width: 96,
     height: 112,
@@ -134,9 +125,6 @@ const styles = StyleSheet.create({
     fontWeight: '800',
     color: Theme.colors.text,
     marginTop: 2,
-  },
-  pctTextSelected: {
-    color: Theme.colors.accent,
   },
   descText: {
     fontSize: Theme.fontSize.xs,
@@ -150,16 +138,9 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
     alignItems: 'center',
   },
-  skipBtnSelected: {
-    borderColor: Theme.colors.accent,
-    backgroundColor: Theme.colors.accentSoft,
-  },
   skipText: {
     fontSize: Theme.fontSize.xs,
     fontWeight: '600',
     color: Theme.colors.textSecondary,
-  },
-  skipTextSelected: {
-    color: Theme.colors.accent,
   },
 });

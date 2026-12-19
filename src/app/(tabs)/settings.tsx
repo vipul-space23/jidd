@@ -4,7 +4,6 @@ import { useCallback, useState } from 'react';
 import {
   Alert,
   Platform,
-  Pressable,
   ScrollView,
   Share,
   StyleSheet,
@@ -14,7 +13,9 @@ import {
   View,
 } from 'react-native';
 
-import { getAvatarById } from '@/components/AvatarPicker';
+import { UserAvatar } from '@/components/AvatarPicker';
+import { GlassCard } from '@/components/GlassCard';
+import { PressableScale, Reveal } from '@/components/motion';
 import {
   DEFAULT_REMINDERS,
   loadReminders,
@@ -52,7 +53,7 @@ function ChipPicker<T extends string>({
       {options.map((opt) => {
         const active = opt.value === value;
         return (
-          <Pressable
+          <PressableScale
             key={opt.value}
             onPress={() => onChange(opt.value)}
             style={[
@@ -62,7 +63,7 @@ function ChipPicker<T extends string>({
             <Text style={[styles.chipText, active && { color: accent, fontWeight: '700' }]}>
               {opt.label}
             </Text>
-          </Pressable>
+          </PressableScale>
         );
       })}
     </View>
@@ -213,20 +214,13 @@ export default function ProfileSettingsScreen() {
     ]);
   };
 
-  const avatar = getAvatarById(profile?.avatarId ?? 'flame');
-
   return (
     <ScrollView style={styles.scroll} contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
       {/* Profile Info / Inline Edit Card */}
-      <View style={styles.card}>
+      <Reveal>
+      <GlassCard style={styles.card}>
         <View style={styles.profileHead}>
-          <View
-            style={[
-              styles.avatar,
-              { borderColor: avatar.color, backgroundColor: `${avatar.color}22` },
-            ]}>
-            <Ionicons name={avatar.icon} size={30} color={avatar.color} />
-          </View>
+          <UserAvatar id={profile?.avatarId} size={56} borderColor={accent} />
           <View style={styles.profileMain}>
             <Text style={styles.name}>{profile?.name ?? 'Athlete'}</Text>
             <Text style={styles.meta}>
@@ -234,18 +228,18 @@ export default function ProfileSettingsScreen() {
             </Text>
           </View>
           {!editing ? (
-            <Pressable style={[styles.editBtn, { borderColor: accent }]} onPress={startEdit}>
+            <PressableScale style={[styles.editBtn, { borderColor: accent }]} onPress={startEdit}>
               <Text style={[styles.editBtnText, { color: accent }]}>Edit</Text>
-            </Pressable>
+            </PressableScale>
           ) : (
-            <Pressable style={styles.cancelBtn} onPress={() => setEditing(false)}>
+            <PressableScale style={styles.cancelBtn} onPress={() => setEditing(false)}>
               <Text style={styles.cancelText}>Cancel</Text>
-            </Pressable>
+            </PressableScale>
           )}
         </View>
 
         {editing ? (
-          <View style={styles.editForm}>
+          <Reveal distance={10} style={styles.editForm}>
             <Text style={styles.fieldLabel}>Name</Text>
             <TextInput style={styles.input} value={name} onChangeText={setName} />
 
@@ -319,10 +313,10 @@ export default function ProfileSettingsScreen() {
               onChange={setExperienceLevel}
             />
 
-            <Pressable style={[styles.saveBtn, { backgroundColor: accent }]} onPress={() => void saveEdit()}>
+            <PressableScale style={[styles.saveBtn, { backgroundColor: accent }]} onPress={() => void saveEdit()}>
               <Text style={styles.saveBtnText}>Save Changes</Text>
-            </Pressable>
-          </View>
+            </PressableScale>
+          </Reveal>
         ) : profile ? (
           <View style={styles.infoGrid}>
             <View style={styles.infoBox}>
@@ -353,82 +347,87 @@ export default function ProfileSettingsScreen() {
             </View>
           </View>
         ) : null}
-      </View>
+      </GlassCard>
+      </Reveal>
 
       {/* Progress Screen Link */}
-      <Pressable
+      <PressableScale
         style={[styles.progressBtn, { borderColor: accent }]}
         onPress={() => router.push('/progress')}>
         <Ionicons name="trending-up" size={20} color={accent} />
         <Text style={[styles.progressBtnText, { color: accent }]}>
           View Weight & Streak Progress
         </Text>
-      </Pressable>
+      </PressableScale>
 
       {/* Reminders Settings */}
-      <View style={styles.card}>
-        <Text style={styles.sectionTitle}>Reminders</Text>
-        <Text style={styles.sectionNote}>
-          {Platform.OS === 'web'
-            ? 'Reminder preferences are saved locally. Push alerts activate in the Android/iOS app.'
-            : 'Toggle daily local alerts for meals, workouts, water, and weigh-ins.'}
-        </Text>
+      <Reveal index={1}>
+        <GlassCard style={styles.card}>
+          <Text style={styles.sectionTitle}>Reminders</Text>
+          <Text style={styles.sectionNote}>
+            {Platform.OS === 'web'
+              ? 'Reminder preferences are saved locally. Push alerts activate in the Android/iOS app.'
+              : 'Toggle daily local alerts for meals, workouts, water, and weigh-ins.'}
+          </Text>
 
-        {REMINDER_META.map((item) => (
-          <View key={item.key} style={styles.reminderRow}>
-            <View style={styles.reminderText}>
-              <Text style={styles.reminderTitle}>{item.title}</Text>
-              <Text style={styles.reminderSub}>{item.subtitle}</Text>
+          {REMINDER_META.map((item) => (
+            <View key={item.key} style={styles.reminderRow}>
+              <View style={styles.reminderText}>
+                <Text style={styles.reminderTitle}>{item.title}</Text>
+                <Text style={styles.reminderSub}>{item.subtitle}</Text>
+              </View>
+              <Switch
+                value={reminders[item.key]}
+                onValueChange={() => void toggleReminder(item.key)}
+                trackColor={{ false: Theme.colors.border, true: accent }}
+                thumbColor={Theme.colors.text}
+              />
             </View>
-            <Switch
-              value={reminders[item.key]}
-              onValueChange={() => void toggleReminder(item.key)}
-              trackColor={{ false: Theme.colors.border, true: accent }}
-              thumbColor={Theme.colors.text}
-            />
-          </View>
-        ))}
-      </View>
+          ))}
+        </GlassCard>
+      </Reveal>
 
       {/* Backup & Restore */}
-      <View style={styles.card}>
-        <Text style={styles.sectionTitle}>Backup & Restore</Text>
-        <View style={styles.backupRow}>
-          <Pressable
-            style={[styles.saveBtn, styles.flexBtn, { backgroundColor: accent }]}
-            onPress={() => void handleExport()}>
-            <Text style={styles.saveBtnText}>Export JSON</Text>
-          </Pressable>
-          <Pressable
-            style={[styles.editBtn, styles.flexBtn, styles.importToggle, { borderColor: accent }]}
-            onPress={() => setShowImport((v) => !v)}>
-            <Text style={[styles.editBtnText, { color: accent }]}>Import JSON</Text>
-          </Pressable>
-        </View>
-        {showImport ? (
-          <>
-            <TextInput
-              style={styles.importInput}
-              value={importJson}
-              onChangeText={setImportJson}
-              placeholder="Paste exported JSON backup here..."
-              placeholderTextColor={Theme.colors.textMuted}
-              multiline
-            />
-            <Pressable
-              style={[styles.saveBtn, { backgroundColor: accent }]}
-              onPress={() => void handleImport()}>
-              <Text style={styles.saveBtnText}>Restore Data</Text>
-            </Pressable>
-          </>
-        ) : null}
-        {backupMsg ? <Text style={styles.sectionNote}>{backupMsg}</Text> : null}
-      </View>
+      <Reveal index={2}>
+        <GlassCard style={styles.card}>
+          <Text style={styles.sectionTitle}>Backup & Restore</Text>
+          <View style={styles.backupRow}>
+            <PressableScale
+              style={[styles.saveBtn, styles.flexBtn, { backgroundColor: accent }]}
+              onPress={() => void handleExport()}>
+              <Text style={styles.saveBtnText}>Export JSON</Text>
+            </PressableScale>
+            <PressableScale
+              style={[styles.editBtn, styles.flexBtn, styles.importToggle, { borderColor: accent }]}
+              onPress={() => setShowImport((v) => !v)}>
+              <Text style={[styles.editBtnText, { color: accent }]}>Import JSON</Text>
+            </PressableScale>
+          </View>
+          {showImport ? (
+            <>
+              <TextInput
+                style={styles.importInput}
+                value={importJson}
+                onChangeText={setImportJson}
+                placeholder="Paste exported JSON backup here..."
+                placeholderTextColor={Theme.colors.textMuted}
+                multiline
+              />
+              <PressableScale
+                style={[styles.saveBtn, { backgroundColor: accent }]}
+                onPress={() => void handleImport()}>
+                <Text style={styles.saveBtnText}>Restore Data</Text>
+              </PressableScale>
+            </>
+          ) : null}
+          {backupMsg ? <Text style={styles.sectionNote}>{backupMsg}</Text> : null}
+        </GlassCard>
+      </Reveal>
 
       {/* Reset Data */}
-      <Pressable style={styles.resetBtn} onPress={handleReset}>
+      <PressableScale style={styles.resetBtn} onPress={handleReset}>
         <Text style={styles.resetText}>Reset All Local Data</Text>
-      </Pressable>
+      </PressableScale>
     </ScrollView>
   );
 }
@@ -444,11 +443,6 @@ const styles = StyleSheet.create({
     paddingBottom: Theme.spacing.xl,
   },
   card: {
-    backgroundColor: Theme.colors.surface,
-    borderColor: Theme.colors.border,
-    borderWidth: 1,
-    borderRadius: Theme.radius.lg,
-    padding: Theme.spacing.md,
     gap: Theme.spacing.sm,
   },
   profileHead: {

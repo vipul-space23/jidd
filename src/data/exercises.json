@@ -1,53 +1,1395 @@
 [
-  { "id": "ch1", "name": "Barbell Bench Press", "group": "chest", "equipment": "barbell", "ratios": { "beginner": 0.5, "intermediate": 0.85, "advanced": 1.15 } },
-  { "id": "ch2", "name": "Incline Dumbbell Press", "group": "chest", "equipment": "dumbbell", "ratios": { "beginner": 0.18, "intermediate": 0.3, "advanced": 0.42 } },
-  { "id": "ch3", "name": "Flat Dumbbell Press", "group": "chest", "equipment": "dumbbell", "ratios": { "beginner": 0.2, "intermediate": 0.32, "advanced": 0.45 } },
-  { "id": "ch4", "name": "Cable Chest Fly", "group": "chest", "equipment": "cable", "ratios": { "beginner": 0.1, "intermediate": 0.18, "advanced": 0.25 } },
-  { "id": "ch5", "name": "Pec Deck Machine", "group": "chest", "equipment": "machine", "ratios": { "beginner": 0.3, "intermediate": 0.5, "advanced": 0.7 } },
-  { "id": "ch6", "name": "Push-Ups", "group": "chest", "equipment": "bodyweight", "ratios": { "beginner": 0, "intermediate": 0, "advanced": 0 } },
-  { "id": "ch7", "name": "Chest Dips", "group": "chest", "equipment": "bodyweight", "ratios": { "beginner": 0, "intermediate": 0, "advanced": 0.15 } },
-
-  { "id": "bk1", "name": "Lat Pulldown", "group": "back", "equipment": "cable", "ratios": { "beginner": 0.45, "intermediate": 0.7, "advanced": 0.9 } },
-  { "id": "bk2", "name": "Barbell Bent-Over Row", "group": "back", "equipment": "barbell", "ratios": { "beginner": 0.45, "intermediate": 0.75, "advanced": 1.0 } },
-  { "id": "bk3", "name": "Seated Cable Row", "group": "back", "equipment": "cable", "ratios": { "beginner": 0.45, "intermediate": 0.7, "advanced": 0.95 } },
-  { "id": "bk4", "name": "One-Arm Dumbbell Row", "group": "back", "equipment": "dumbbell", "ratios": { "beginner": 0.2, "intermediate": 0.32, "advanced": 0.45 } },
-  { "id": "bk5", "name": "Pull-Ups", "group": "back", "equipment": "bodyweight", "ratios": { "beginner": 0, "intermediate": 0, "advanced": 0.1 } },
-  { "id": "bk6", "name": "Straight-Arm Pulldown", "group": "back", "equipment": "cable", "ratios": { "beginner": 0.2, "intermediate": 0.32, "advanced": 0.45 } },
-  { "id": "bk7", "name": "Conventional Deadlift", "group": "back", "equipment": "barbell", "ratios": { "beginner": 0.75, "intermediate": 1.25, "advanced": 1.7 } },
-
-  { "id": "sh1", "name": "Overhead Dumbbell Press", "group": "shoulders", "equipment": "dumbbell", "ratios": { "beginner": 0.15, "intermediate": 0.25, "advanced": 0.35 } },
-  { "id": "sh2", "name": "Barbell Overhead Press", "group": "shoulders", "equipment": "barbell", "ratios": { "beginner": 0.35, "intermediate": 0.55, "advanced": 0.75 } },
-  { "id": "sh3", "name": "Dumbbell Lateral Raise", "group": "shoulders", "equipment": "dumbbell", "ratios": { "beginner": 0.06, "intermediate": 0.1, "advanced": 0.15 } },
-  { "id": "sh4", "name": "Cable Face Pull", "group": "shoulders", "equipment": "cable", "ratios": { "beginner": 0.15, "intermediate": 0.25, "advanced": 0.35 } },
-  { "id": "sh5", "name": "Rear Delt Fly", "group": "shoulders", "equipment": "dumbbell", "ratios": { "beginner": 0.06, "intermediate": 0.1, "advanced": 0.14 } },
-  { "id": "sh6", "name": "Dumbbell Shrugs", "group": "shoulders", "equipment": "dumbbell", "ratios": { "beginner": 0.22, "intermediate": 0.35, "advanced": 0.48 } },
-
-  { "id": "bi1", "name": "Barbell Bicep Curl", "group": "biceps", "equipment": "barbell", "ratios": { "beginner": 0.2, "intermediate": 0.35, "advanced": 0.5 } },
-  { "id": "bi2", "name": "Dumbbell Alternate Curl", "group": "biceps", "equipment": "dumbbell", "ratios": { "beginner": 0.1, "intermediate": 0.16, "advanced": 0.22 } },
-  { "id": "bi3", "name": "Hammer Curl", "group": "biceps", "equipment": "dumbbell", "ratios": { "beginner": 0.1, "intermediate": 0.17, "advanced": 0.24 } },
-  { "id": "bi4", "name": "Incline Dumbbell Curl", "group": "biceps", "equipment": "dumbbell", "ratios": { "beginner": 0.08, "intermediate": 0.14, "advanced": 0.2 } },
-  { "id": "bi5", "name": "Cable Bicep Curl", "group": "biceps", "equipment": "cable", "ratios": { "beginner": 0.18, "intermediate": 0.3, "advanced": 0.42 } },
-  { "id": "bi6", "name": "Preacher Curl", "group": "biceps", "equipment": "barbell", "ratios": { "beginner": 0.18, "intermediate": 0.3, "advanced": 0.42 } },
-
-  { "id": "tr1", "name": "Cable Tricep Pushdown", "group": "triceps", "equipment": "cable", "ratios": { "beginner": 0.2, "intermediate": 0.35, "advanced": 0.5 } },
-  { "id": "tr2", "name": "Overhead Dumbbell Extension", "group": "triceps", "equipment": "dumbbell", "ratios": { "beginner": 0.15, "intermediate": 0.25, "advanced": 0.35 } },
-  { "id": "tr3", "name": "EZ-Bar Skull Crushers", "group": "triceps", "equipment": "barbell", "ratios": { "beginner": 0.2, "intermediate": 0.32, "advanced": 0.45 } },
-  { "id": "tr4", "name": "Close-Grip Bench Press", "group": "triceps", "equipment": "barbell", "ratios": { "beginner": 0.4, "intermediate": 0.7, "advanced": 0.95 } },
-  { "id": "tr5", "name": "Rope Overhead Extension", "group": "triceps", "equipment": "cable", "ratios": { "beginner": 0.18, "intermediate": 0.3, "advanced": 0.42 } },
-  { "id": "tr6", "name": "Bench Dips", "group": "triceps", "equipment": "bodyweight", "ratios": { "beginner": 0, "intermediate": 0, "advanced": 0 } },
-
-  { "id": "lg1", "name": "Barbell Back Squat", "group": "legs", "equipment": "barbell", "ratios": { "beginner": 0.65, "intermediate": 1.1, "advanced": 1.5 } },
-  { "id": "lg2", "name": "Leg Press", "group": "legs", "equipment": "machine", "ratios": { "beginner": 1.0, "intermediate": 1.75, "advanced": 2.4 } },
-  { "id": "lg3", "name": "Romanian Deadlift", "group": "legs", "equipment": "barbell", "ratios": { "beginner": 0.55, "intermediate": 0.9, "advanced": 1.25 } },
-  { "id": "lg4", "name": "Leg Extension", "group": "legs", "equipment": "machine", "ratios": { "beginner": 0.35, "intermediate": 0.6, "advanced": 0.85 } },
-  { "id": "lg5", "name": "Seated Leg Curl", "group": "legs", "equipment": "machine", "ratios": { "beginner": 0.3, "intermediate": 0.5, "advanced": 0.7 } },
-  { "id": "lg6", "name": "Walking Dumbbell Lunges", "group": "legs", "equipment": "dumbbell", "ratios": { "beginner": 0.12, "intermediate": 0.2, "advanced": 0.28 } },
-  { "id": "lg7", "name": "Standing Calf Raise", "group": "legs", "equipment": "machine", "ratios": { "beginner": 0.5, "intermediate": 0.85, "advanced": 1.2 } },
-
-  { "id": "cr1", "name": "Plank", "group": "core", "equipment": "bodyweight", "ratios": { "beginner": 0, "intermediate": 0, "advanced": 0 } },
-  { "id": "cr2", "name": "Cable Crunch", "group": "core", "equipment": "cable", "ratios": { "beginner": 0.25, "intermediate": 0.4, "advanced": 0.6 } },
-  { "id": "cr3", "name": "Hanging Leg Raise", "group": "core", "equipment": "bodyweight", "ratios": { "beginner": 0, "intermediate": 0, "advanced": 0 } },
-  { "id": "cr4", "name": "Lying Leg Raise", "group": "core", "equipment": "bodyweight", "ratios": { "beginner": 0, "intermediate": 0, "advanced": 0 } },
-  { "id": "cr5", "name": "Russian Twist", "group": "core", "equipment": "dumbbell", "ratios": { "beginner": 0.08, "intermediate": 0.12, "advanced": 0.18 } },
-  { "id": "cr6", "name": "Dead Bug", "group": "core", "equipment": "bodyweight", "ratios": { "beginner": 0, "intermediate": 0, "advanced": 0 } }
+  {
+    "id": "ch1",
+    "name": "Barbell Bench Press",
+    "group": "chest",
+    "equipment": "barbell",
+    "ratios": {
+      "beginner": 0.5,
+      "intermediate": 0.85,
+      "advanced": 1.15
+    },
+    "target": "pectorals",
+    "steps": [
+      "Lie flat on a bench with your feet flat on the ground and your back pressed against the bench.",
+      "Grasp the barbell with an overhand grip slightly wider than shoulder-width apart.",
+      "Lift the barbell off the rack and hold it directly above your chest with your arms fully extended.",
+      "Lower the barbell slowly towards your chest, keeping your elbows tucked in.",
+      "Pause for a moment when the barbell touches your chest.",
+      "Push the barbell back up to the starting position by extending your arms.",
+      "Repeat for the desired number of repetitions."
+    ]
+  },
+  {
+    "id": "ch2",
+    "name": "Incline Dumbbell Press",
+    "group": "chest",
+    "equipment": "dumbbell",
+    "ratios": {
+      "beginner": 0.18,
+      "intermediate": 0.3,
+      "advanced": 0.42
+    },
+    "target": "pectorals",
+    "steps": [
+      "Set up an incline bench at a 45-degree angle.",
+      "Sit on the bench with your feet flat on the ground and your back pressed firmly against the bench.",
+      "Hold a dumbbell in each hand, palms facing forward, and lift them to shoulder height.",
+      "Slowly lower the dumbbells to the sides of your chest, keeping your elbows at a 90-degree angle.",
+      "Push the dumbbells back up to the starting position, fully extending your arms.",
+      "Repeat for the desired number of repetitions."
+    ]
+  },
+  {
+    "id": "ch3",
+    "name": "Flat Dumbbell Press",
+    "group": "chest",
+    "equipment": "dumbbell",
+    "ratios": {
+      "beginner": 0.2,
+      "intermediate": 0.32,
+      "advanced": 0.45
+    },
+    "target": "pectorals",
+    "steps": [
+      "Lie flat on a bench with your feet flat on the ground and your back pressed against the bench.",
+      "Hold a dumbbell in each hand, with your palms facing forward and your arms extended above your chest.",
+      "Lower the dumbbells slowly to the sides of your chest, keeping your elbows at a 90-degree angle.",
+      "Pause for a moment, then push the dumbbells back up to the starting position, fully extending your arms.",
+      "Repeat for the desired number of repetitions."
+    ]
+  },
+  {
+    "id": "ch4",
+    "name": "Cable Chest Fly",
+    "group": "chest",
+    "equipment": "cable",
+    "ratios": {
+      "beginner": 0.1,
+      "intermediate": 0.18,
+      "advanced": 0.25
+    },
+    "target": "pectorals",
+    "steps": [
+      "Attach cables to both sides of a cable machine at chest height.",
+      "Stand in the center of the machine with one foot slightly in front of the other.",
+      "Grasp the handles with an overhand grip and extend your arms out to the sides.",
+      "Keep a slight bend in your elbows and maintain a slight forward lean.",
+      "Engage your chest muscles and bring your arms forward in a sweeping motion.",
+      "Pause for a moment at the center, then slowly return your arms back to the starting position.",
+      "Repeat for the desired number of repetitions."
+    ]
+  },
+  {
+    "id": "ch5",
+    "name": "Pec Deck Machine",
+    "group": "chest",
+    "equipment": "machine",
+    "ratios": {
+      "beginner": 0.3,
+      "intermediate": 0.5,
+      "advanced": 0.7
+    },
+    "target": "pectorals",
+    "steps": [
+      "Adjust the seat height and position yourself on the machine with your back against the pad.",
+      "Grasp the handles with a pronated grip and keep your elbows slightly bent.",
+      "Exhale and push the handles forward, bringing them together in front of your chest.",
+      "Pause for a moment, squeezing your chest muscles.",
+      "Inhale and slowly return to the starting position, allowing your chest muscles to stretch.",
+      "Repeat for the desired number of repetitions."
+    ]
+  },
+  {
+    "id": "ch6",
+    "name": "Push-Ups",
+    "group": "chest",
+    "equipment": "bodyweight",
+    "ratios": {
+      "beginner": 0,
+      "intermediate": 0,
+      "advanced": 0
+    },
+    "target": "pectorals",
+    "steps": [
+      "Start in a high plank position with your hands slightly wider than shoulder-width apart and your feet together.",
+      "Engage your core and lower your body towards the ground by bending your elbows, keeping your body in a straight line.",
+      "Pause for a moment when your chest is just above the ground, then push yourself back up to the starting position by straightening your arms.",
+      "Repeat for the desired number of repetitions."
+    ]
+  },
+  {
+    "id": "ch7",
+    "name": "Chest Dips",
+    "group": "chest",
+    "equipment": "bodyweight",
+    "ratios": {
+      "beginner": 0,
+      "intermediate": 0,
+      "advanced": 0.15
+    },
+    "target": "pectorals",
+    "steps": [
+      "Position yourself on parallel bars with your arms fully extended and your body straight.",
+      "Lower your body by bending your elbows until your shoulders are below your elbows.",
+      "Push yourself back up to the starting position by straightening your arms.",
+      "Repeat for the desired number of repetitions."
+    ]
+  },
+  {
+    "id": "bk1",
+    "name": "Lat Pulldown",
+    "group": "back",
+    "equipment": "cable",
+    "ratios": {
+      "beginner": 0.45,
+      "intermediate": 0.7,
+      "advanced": 0.9
+    },
+    "target": "lats",
+    "steps": [
+      "Adjust the cable pulldown machine so that the seat is at a comfortable height and the knee pad is secured.",
+      "Sit on the seat with your back straight and your feet flat on the ground.",
+      "Grasp the cable bar with an overhand grip, slightly wider than shoulder-width apart.",
+      "Lean back slightly and engage your core.",
+      "Pull the cable bar down towards your chest, squeezing your shoulder blades together.",
+      "Pause for a moment at the bottom of the movement, then slowly release the bar back to the starting position.",
+      "Repeat for the desired number of repetitions."
+    ]
+  },
+  {
+    "id": "bk2",
+    "name": "Barbell Bent-Over Row",
+    "group": "back",
+    "equipment": "barbell",
+    "ratios": {
+      "beginner": 0.45,
+      "intermediate": 0.75,
+      "advanced": 1
+    },
+    "target": "upper back",
+    "steps": [
+      "Stand with your feet shoulder-width apart and knees slightly bent.",
+      "Bend forward at the hips while keeping your back straight and chest up.",
+      "Grasp the barbell with an overhand grip, hands slightly wider than shoulder-width apart.",
+      "Pull the barbell towards your lower chest by retracting your shoulder blades and squeezing your back muscles.",
+      "Pause for a moment at the top, then slowly lower the barbell back to the starting position.",
+      "Repeat for the desired number of repetitions."
+    ]
+  },
+  {
+    "id": "bk3",
+    "name": "Seated Cable Row",
+    "group": "back",
+    "equipment": "cable",
+    "ratios": {
+      "beginner": 0.45,
+      "intermediate": 0.7,
+      "advanced": 0.95
+    },
+    "target": "upper back",
+    "steps": [
+      "Sit on the cable row machine with your feet flat on the footrests and your knees slightly bent.",
+      "Grasp the handles with an overhand grip, keeping your back straight and your shoulders relaxed.",
+      "Pull the handles towards your body, squeezing your shoulder blades together.",
+      "Pause for a moment at the peak of the movement, then slowly release the handles back to the starting position.",
+      "Repeat for the desired number of repetitions."
+    ]
+  },
+  {
+    "id": "bk4",
+    "name": "One-Arm Dumbbell Row",
+    "group": "back",
+    "equipment": "dumbbell",
+    "ratios": {
+      "beginner": 0.2,
+      "intermediate": 0.32,
+      "advanced": 0.45
+    },
+    "target": "upper back",
+    "steps": [
+      "Stand with your feet shoulder-width apart, holding a dumbbell in one hand with your palm facing your body.",
+      "Bend your knees slightly and hinge forward at the hips, keeping your back straight and your core engaged.",
+      "Let the dumbbell hang straight down towards the floor, with your arm fully extended.",
+      "Pull the dumbbell up towards your chest, keeping your elbow close to your body and squeezing your shoulder blades together.",
+      "Pause for a moment at the top, then slowly lower the dumbbell back down to the starting position.",
+      "Repeat for the desired number of repetitions, then switch sides."
+    ]
+  },
+  {
+    "id": "bk5",
+    "name": "Pull-Ups",
+    "group": "back",
+    "equipment": "bodyweight",
+    "ratios": {
+      "beginner": 0,
+      "intermediate": 0,
+      "advanced": 0.1
+    },
+    "target": "lats",
+    "steps": [
+      "Hang from a pull-up bar with your palms facing away from you and your arms fully extended.",
+      "Engage your core and squeeze your shoulder blades together.",
+      "Pull your body up towards the bar by bending your elbows and bringing your chest towards the bar.",
+      "Pause at the top of the movement, then slowly lower your body back down to the starting position.",
+      "Repeat for the desired number of repetitions."
+    ]
+  },
+  {
+    "id": "bk6",
+    "name": "Straight-Arm Pulldown",
+    "group": "back",
+    "equipment": "cable",
+    "ratios": {
+      "beginner": 0.2,
+      "intermediate": 0.32,
+      "advanced": 0.45
+    },
+    "target": "lats",
+    "steps": [
+      "Attach a straight bar to the high pulley of a cable machine.",
+      "Stand facing the machine with your feet shoulder-width apart.",
+      "Grasp the bar with an overhand grip, keeping your arms straight and your palms facing down.",
+      "Engage your lats and pull the bar down towards your thighs, keeping your arms straight throughout the movement.",
+      "Pause for a moment at the bottom, then slowly return the bar to the starting position.",
+      "Repeat for the desired number of repetitions."
+    ]
+  },
+  {
+    "id": "bk7",
+    "name": "Conventional Deadlift",
+    "group": "back",
+    "equipment": "barbell",
+    "ratios": {
+      "beginner": 0.75,
+      "intermediate": 1.25,
+      "advanced": 1.7
+    },
+    "target": "glutes",
+    "steps": [
+      "Stand with your feet shoulder-width apart and the barbell on the ground in front of you.",
+      "Bend your knees and hinge at the hips to lower your torso and grip the barbell with an overhand grip, hands slightly wider than shoulder-width apart.",
+      "Keep your back straight and chest lifted as you drive through your heels to lift the barbell off the ground, extending your hips and knees.",
+      "As you stand up straight, squeeze your glutes and keep your core engaged.",
+      "Lower the barbell back down to the ground by bending at the hips and knees, keeping your back straight.",
+      "Repeat for the desired number of repetitions."
+    ]
+  },
+  {
+    "id": "sh1",
+    "name": "Overhead Dumbbell Press",
+    "group": "shoulders",
+    "equipment": "dumbbell",
+    "ratios": {
+      "beginner": 0.15,
+      "intermediate": 0.25,
+      "advanced": 0.35
+    },
+    "target": "delts",
+    "steps": [
+      "Stand with your feet shoulder-width apart and hold a dumbbell in one hand at shoulder level, palm facing forward.",
+      "Press the dumbbell upward until your arm is fully extended overhead.",
+      "Pause for a moment at the top, then slowly lower the dumbbell back to the starting position.",
+      "Repeat for the desired number of repetitions, then switch to the other arm."
+    ]
+  },
+  {
+    "id": "sh2",
+    "name": "Barbell Overhead Press",
+    "group": "shoulders",
+    "equipment": "barbell",
+    "ratios": {
+      "beginner": 0.35,
+      "intermediate": 0.55,
+      "advanced": 0.75
+    },
+    "target": "delts",
+    "steps": [
+      "Sit on a bench with your back straight and feet flat on the ground.",
+      "Hold the barbell with an overhand grip, slightly wider than shoulder-width apart.",
+      "Lift the barbell off the rack and bring it to shoulder level, with your elbows bent and palms facing forward.",
+      "Press the barbell overhead by extending your arms fully.",
+      "Pause for a moment at the top, then slowly lower the barbell back to shoulder level.",
+      "Repeat for the desired number of repetitions."
+    ]
+  },
+  {
+    "id": "sh3",
+    "name": "Dumbbell Lateral Raise",
+    "group": "shoulders",
+    "equipment": "dumbbell",
+    "ratios": {
+      "beginner": 0.06,
+      "intermediate": 0.1,
+      "advanced": 0.15
+    },
+    "target": "delts",
+    "steps": [
+      "Stand with your feet shoulder-width apart and hold a dumbbell in each hand, palms facing your body.",
+      "Keep your back straight and engage your core.",
+      "Raise your arms out to the sides until they are parallel to the floor, keeping a slight bend in your elbows.",
+      "Pause for a moment at the top, then slowly lower your arms back down to the starting position.",
+      "Repeat for the desired number of repetitions."
+    ]
+  },
+  {
+    "id": "sh4",
+    "name": "Cable Face Pull",
+    "group": "shoulders",
+    "equipment": "cable",
+    "ratios": {
+      "beginner": 0.15,
+      "intermediate": 0.25,
+      "advanced": 0.35
+    },
+    "target": "delts",
+    "steps": [
+      "Attach a rope handle to a low pulley cable machine.",
+      "Stand facing the machine with your feet shoulder-width apart.",
+      "Grasp the rope handle with an overhand grip, palms facing each other.",
+      "Bend your knees slightly and hinge forward at the hips, keeping your back straight.",
+      "Keep your elbows slightly bent and pull the rope towards your chest, squeezing your shoulder blades together.",
+      "Pause for a moment at the top of the movement, then slowly release the tension and return to the starting position.",
+      "Repeat for the desired number of repetitions."
+    ]
+  },
+  {
+    "id": "sh5",
+    "name": "Rear Delt Fly",
+    "group": "shoulders",
+    "equipment": "dumbbell",
+    "ratios": {
+      "beginner": 0.06,
+      "intermediate": 0.1,
+      "advanced": 0.14
+    },
+    "target": "delts",
+    "steps": [
+      "Stand with your feet shoulder-width apart and hold a dumbbell in each hand, palms facing your body.",
+      "Bend your knees slightly and hinge forward at the hips, keeping your back straight and core engaged.",
+      "Raise your arms out to the sides, keeping a slight bend in your elbows, until they are parallel to the floor.",
+      "Pause for a moment at the top, then slowly lower your arms back down to the starting position.",
+      "Repeat for the desired number of repetitions."
+    ]
+  },
+  {
+    "id": "sh6",
+    "name": "Dumbbell Shrugs",
+    "group": "shoulders",
+    "equipment": "dumbbell",
+    "ratios": {
+      "beginner": 0.22,
+      "intermediate": 0.35,
+      "advanced": 0.48
+    },
+    "target": "traps",
+    "steps": [
+      "Stand with your feet shoulder-width apart and hold a dumbbell in each hand with your palms facing your body.",
+      "Keep your arms straight and let the dumbbells hang by your sides.",
+      "Raise your shoulders as high as possible, as if you are trying to touch your ears with your shoulders.",
+      "Hold the contraction for a second, then slowly lower your shoulders back down to the starting position.",
+      "Repeat for the desired number of repetitions."
+    ]
+  },
+  {
+    "id": "bi1",
+    "name": "Barbell Bicep Curl",
+    "group": "biceps",
+    "equipment": "barbell",
+    "ratios": {
+      "beginner": 0.2,
+      "intermediate": 0.35,
+      "advanced": 0.5
+    },
+    "target": "biceps",
+    "steps": [
+      "Stand up straight with your feet shoulder-width apart and hold a barbell with an underhand grip, palms facing forward.",
+      "Keep your elbows close to your torso and exhale as you curl the weights while contracting your biceps.",
+      "Continue to raise the bar until your biceps are fully contracted and the bar is at shoulder level.",
+      "Hold the contracted position for a brief pause as you squeeze your biceps.",
+      "Inhale as you slowly begin to lower the bar back to the starting position.",
+      "Repeat for the desired number of repetitions."
+    ]
+  },
+  {
+    "id": "bi2",
+    "name": "Dumbbell Alternate Curl",
+    "group": "biceps",
+    "equipment": "dumbbell",
+    "ratios": {
+      "beginner": 0.1,
+      "intermediate": 0.16,
+      "advanced": 0.22
+    },
+    "target": "biceps",
+    "steps": [
+      "Stand up straight with a dumbbell in each hand, palms facing forward and arms fully extended.",
+      "Keeping your upper arms stationary, exhale and curl the weights while contracting your biceps.",
+      "Continue to raise the dumbbells until your biceps are fully contracted and the dumbbells are at shoulder level.",
+      "Hold the contracted position for a brief pause as you squeeze your biceps.",
+      "Inhale and slowly begin to lower the dumbbells back to the starting position.",
+      "Repeat for the desired number of repetitions, alternating arms."
+    ]
+  },
+  {
+    "id": "bi3",
+    "name": "Hammer Curl",
+    "group": "biceps",
+    "equipment": "dumbbell",
+    "ratios": {
+      "beginner": 0.1,
+      "intermediate": 0.17,
+      "advanced": 0.24
+    },
+    "target": "biceps",
+    "steps": [
+      "Stand up straight with a dumbbell in each hand, palms facing your torso.",
+      "Keep your elbows close to your torso and rotate the palms of your hands until they are facing forward.",
+      "This will be your starting position.",
+      "Now, keeping the upper arms stationary, exhale and curl the weights while contracting your biceps.",
+      "Continue to raise the weights until your biceps are fully contracted and the dumbbells are at shoulder level.",
+      "Hold the contracted position for a brief pause as you squeeze your biceps.",
+      "Then, inhale and slowly begin to lower the dumbbells back to the starting position.",
+      "Repeat for the recommended amount of repetitions."
+    ]
+  },
+  {
+    "id": "bi4",
+    "name": "Incline Dumbbell Curl",
+    "group": "biceps",
+    "equipment": "dumbbell",
+    "ratios": {
+      "beginner": 0.08,
+      "intermediate": 0.14,
+      "advanced": 0.2
+    },
+    "target": "biceps",
+    "steps": [
+      "Set an incline bench to a 45-degree angle and sit on it with a dumbbell in each hand, palms facing forward.",
+      "Rest your upper arms on the incline bench and let your elbows hang down, fully extending your arms.",
+      "Keeping your upper arms stationary, exhale and curl the weights while contracting your biceps.",
+      "Continue to raise the dumbbells until your biceps are fully contracted and the dumbbells are at shoulder level.",
+      "Hold the contracted position for a brief pause as you squeeze your biceps.",
+      "Inhale and slowly begin to lower the dumbbells back to the starting position.",
+      "Repeat for the desired number of repetitions."
+    ]
+  },
+  {
+    "id": "bi5",
+    "name": "Cable Bicep Curl",
+    "group": "biceps",
+    "equipment": "cable",
+    "ratios": {
+      "beginner": 0.18,
+      "intermediate": 0.3,
+      "advanced": 0.42
+    },
+    "target": "biceps",
+    "steps": [
+      "Stand facing the cable machine with your feet shoulder-width apart.",
+      "Grasp the cable attachment with an underhand grip, palms facing up.",
+      "Keep your elbows close to your sides and your upper arms stationary.",
+      "Exhale and curl the cable attachment towards your shoulders, contracting your biceps.",
+      "Pause for a moment at the top of the movement, squeezing your biceps.",
+      "Inhale and slowly lower the cable attachment back to the starting position.",
+      "Repeat for the desired number of repetitions."
+    ]
+  },
+  {
+    "id": "bi6",
+    "name": "Preacher Curl",
+    "group": "biceps",
+    "equipment": "barbell",
+    "ratios": {
+      "beginner": 0.18,
+      "intermediate": 0.3,
+      "advanced": 0.42
+    },
+    "target": "biceps",
+    "steps": [
+      "Sit on a preacher bench with your upper arms resting on the pad and your chest against the support.",
+      "Grasp the barbell with an underhand grip, slightly wider than shoulder-width apart.",
+      "Keeping your upper arms stationary, exhale and curl the barbell up towards your shoulders.",
+      "Pause for a moment at the top, squeezing your biceps.",
+      "Inhale and slowly lower the barbell back down to the starting position.",
+      "Repeat for the desired number of repetitions."
+    ]
+  },
+  {
+    "id": "tr1",
+    "name": "Cable Tricep Pushdown",
+    "group": "triceps",
+    "equipment": "cable",
+    "ratios": {
+      "beginner": 0.2,
+      "intermediate": 0.35,
+      "advanced": 0.5
+    },
+    "target": "triceps",
+    "steps": [
+      "Attach a straight bar to a high pulley cable machine.",
+      "Stand facing the machine with your feet shoulder-width apart and a slight bend in your knees.",
+      "Grasp the bar with an overhand grip, hands shoulder-width apart.",
+      "Keep your elbows close to your sides and your upper arms stationary.",
+      "Exhale and push the bar down until your elbows are fully extended.",
+      "Pause for a moment, then inhale and slowly return the bar to the starting position.",
+      "Repeat for the desired number of repetitions."
+    ]
+  },
+  {
+    "id": "tr2",
+    "name": "Overhead Dumbbell Extension",
+    "group": "triceps",
+    "equipment": "dumbbell",
+    "ratios": {
+      "beginner": 0.15,
+      "intermediate": 0.25,
+      "advanced": 0.35
+    },
+    "target": "triceps",
+    "steps": [
+      "Stand with your feet shoulder-width apart and hold a dumbbell in one hand.",
+      "Raise the dumbbell overhead, keeping your arm straight.",
+      "Bend your elbow and lower the dumbbell behind your head, keeping your upper arm stationary.",
+      "Extend your arm back up to the starting position.",
+      "Repeat for the desired number of repetitions."
+    ]
+  },
+  {
+    "id": "tr3",
+    "name": "EZ-Bar Skull Crushers",
+    "group": "triceps",
+    "equipment": "barbell",
+    "ratios": {
+      "beginner": 0.2,
+      "intermediate": 0.32,
+      "advanced": 0.45
+    },
+    "target": "triceps",
+    "steps": [
+      "Lie flat on a bench with your feet flat on the ground and your head at the end of the bench.",
+      "Grasp the barbell with a close grip, hands shoulder-width apart, palms facing up.",
+      "Extend your arms fully, lifting the barbell above your chest.",
+      "Keeping your upper arms stationary, slowly lower the barbell towards your forehead by bending your elbows.",
+      "Pause for a moment at the bottom, then extend your arms back to the starting position.",
+      "Repeat for the desired number of repetitions."
+    ]
+  },
+  {
+    "id": "tr4",
+    "name": "Close-Grip Bench Press",
+    "group": "triceps",
+    "equipment": "barbell",
+    "ratios": {
+      "beginner": 0.4,
+      "intermediate": 0.7,
+      "advanced": 0.95
+    },
+    "target": "triceps",
+    "steps": [
+      "Lie flat on a bench with your feet flat on the ground and your back pressed against the bench.",
+      "Grasp the barbell with a close grip, slightly narrower than shoulder-width apart.",
+      "Unrack the barbell and lower it slowly towards your chest, keeping your elbows close to your body.",
+      "Pause for a moment when the barbell touches your chest.",
+      "Push the barbell back up to the starting position, fully extending your arms.",
+      "Repeat for the desired number of repetitions."
+    ]
+  },
+  {
+    "id": "tr5",
+    "name": "Rope Overhead Extension",
+    "group": "triceps",
+    "equipment": "cable",
+    "ratios": {
+      "beginner": 0.18,
+      "intermediate": 0.3,
+      "advanced": 0.42
+    },
+    "target": "triceps",
+    "steps": [
+      "Attach a rope to a cable machine at a high position.",
+      "Stand facing away from the machine with your feet shoulder-width apart.",
+      "Grasp the rope with both hands, palms facing each other, and bring your hands above your head.",
+      "Keep your upper arms close to your head and your elbows pointing forward.",
+      "Slowly lower the rope behind your head by bending your elbows.",
+      "Pause for a moment, then extend your arms back up to the starting position.",
+      "Repeat for the desired number of repetitions."
+    ]
+  },
+  {
+    "id": "tr6",
+    "name": "Bench Dips",
+    "group": "triceps",
+    "equipment": "bodyweight",
+    "ratios": {
+      "beginner": 0,
+      "intermediate": 0,
+      "advanced": 0
+    },
+    "target": "triceps",
+    "steps": [
+      "Sit on the edge of a bench or chair with your hands gripping the edge next to your hips.",
+      "Slide your butt off the bench and straighten your legs in front of you, keeping your heels on the ground.",
+      "Bend your elbows and lower your body towards the ground, keeping your back close to the bench.",
+      "Pause for a moment at the bottom, then push yourself back up to the starting position.",
+      "Repeat for the desired number of repetitions."
+    ]
+  },
+  {
+    "id": "lg1",
+    "name": "Barbell Back Squat",
+    "group": "legs",
+    "equipment": "barbell",
+    "ratios": {
+      "beginner": 0.65,
+      "intermediate": 1.1,
+      "advanced": 1.5
+    },
+    "target": "glutes",
+    "steps": [
+      "Stand with your feet shoulder-width apart, toes slightly turned out.",
+      "Hold the barbell across your upper back, resting it on your traps or rear delts.",
+      "Engage your core and keep your chest up as you begin to lower your body down.",
+      "Bend at the knees and hips, pushing your hips back and down as if sitting into a chair.",
+      "Lower yourself until your thighs are parallel to the ground or slightly below.",
+      "Keep your knees in line with your toes and your weight in your heels.",
+      "Drive through your heels to stand back up, extending your hips and knees.",
+      "Repeat for the desired number of repetitions."
+    ]
+  },
+  {
+    "id": "lg2",
+    "name": "Leg Press",
+    "group": "legs",
+    "equipment": "machine",
+    "ratios": {
+      "beginner": 1,
+      "intermediate": 1.75,
+      "advanced": 2.4
+    },
+    "target": "glutes",
+    "steps": [
+      "Adjust the seat of the sled machine so that your knees are at a 90-degree angle when your feet are on the footplate.",
+      "Sit on the sled machine with your back flat against the backrest and your feet shoulder-width apart on the footplate.",
+      "Grip the handles on the sides of the seat for stability.",
+      "Push against the footplate to extend your legs, straightening them completely.",
+      "Pause for a moment at the top, then slowly bend your knees to lower the footplate back to the starting position.",
+      "Repeat for the desired number of repetitions."
+    ]
+  },
+  {
+    "id": "lg3",
+    "name": "Romanian Deadlift",
+    "group": "legs",
+    "equipment": "barbell",
+    "ratios": {
+      "beginner": 0.55,
+      "intermediate": 0.9,
+      "advanced": 1.25
+    },
+    "target": "glutes",
+    "steps": [
+      "Stand with your feet shoulder-width apart and your toes pointing forward.",
+      "Hold the barbell with an overhand grip, hands slightly wider than shoulder-width apart.",
+      "Bend at the hips, keeping your back straight and your knees slightly bent.",
+      "Lower the barbell towards the ground, keeping it close to your body.",
+      "Feel the stretch in your hamstrings as you lower the barbell.",
+      "Once you feel a stretch in your hamstrings, push your hips forward and stand up straight.",
+      "Squeeze your glutes at the top of the movement.",
+      "Lower the barbell back down to the starting position and repeat for the desired number of repetitions."
+    ]
+  },
+  {
+    "id": "lg4",
+    "name": "Leg Extension",
+    "group": "legs",
+    "equipment": "machine",
+    "ratios": {
+      "beginner": 0.35,
+      "intermediate": 0.6,
+      "advanced": 0.85
+    },
+    "target": "quads",
+    "steps": [
+      "Adjust the seat height and backrest of the machine to fit your body.",
+      "Sit on the machine with your back against the backrest and your feet on the footpad.",
+      "Grasp the handles or sidebars for stability.",
+      "Extend your legs forward by straightening your knees, lifting the weight.",
+      "Pause for a moment at the top, then slowly lower the weight back to the starting position.",
+      "Repeat for the desired number of repetitions."
+    ]
+  },
+  {
+    "id": "lg5",
+    "name": "Seated Leg Curl",
+    "group": "legs",
+    "equipment": "machine",
+    "ratios": {
+      "beginner": 0.3,
+      "intermediate": 0.5,
+      "advanced": 0.7
+    },
+    "target": "hamstrings",
+    "steps": [
+      "Adjust the machine to fit your body and sit on it with your back against the backrest.",
+      "Place your lower legs under the padded lever, just above your ankles.",
+      "Grasp the handles on the sides of the machine for support.",
+      "Keeping your upper legs stationary, exhale and curl your legs up as far as possible.",
+      "Hold the contracted position for a brief pause as you squeeze your hamstrings.",
+      "Inhale and slowly lower the lever back to the starting position.",
+      "Repeat for the desired number of repetitions."
+    ]
+  },
+  {
+    "id": "lg6",
+    "name": "Walking Dumbbell Lunges",
+    "group": "legs",
+    "equipment": "dumbbell",
+    "ratios": {
+      "beginner": 0.12,
+      "intermediate": 0.2,
+      "advanced": 0.28
+    },
+    "target": "glutes",
+    "steps": [
+      "Start by standing with your feet shoulder-width apart and a barbell resting on your upper back.",
+      "Take a step forward with your right foot, keeping your torso upright.",
+      "Lower your body by bending your right knee until your thigh is parallel to the ground.",
+      "Push through your right heel to return to the starting position.",
+      "Repeat with your left leg, alternating legs for the desired number of repetitions."
+    ]
+  },
+  {
+    "id": "lg7",
+    "name": "Standing Calf Raise",
+    "group": "legs",
+    "equipment": "machine",
+    "ratios": {
+      "beginner": 0.5,
+      "intermediate": 0.85,
+      "advanced": 1.2
+    },
+    "target": "calves",
+    "steps": [
+      "Adjust the machine to your height and stand with your feet shoulder-width apart.",
+      "Place your shoulders under the pads and hold onto the handles for stability.",
+      "Raise your heels as high as possible by extending your ankles.",
+      "Pause for a moment at the top, then slowly lower your heels back down to the starting position.",
+      "Repeat for the desired number of repetitions."
+    ]
+  },
+  {
+    "id": "cr1",
+    "name": "Plank",
+    "group": "core",
+    "equipment": "bodyweight",
+    "ratios": {
+      "beginner": 0,
+      "intermediate": 0,
+      "advanced": 0
+    },
+    "target": "abs",
+    "steps": [
+      "Start in a high plank position with your hands directly under your shoulders and your body in a straight line from head to toe.",
+      "Engage your core and glutes to maintain a stable position.",
+      "Rotate your torso to the right, lifting your right arm and extending it towards the ceiling.",
+      "Keep your hips and legs stable as you twist.",
+      "Hold for a moment, then return to the starting position.",
+      "Repeat the twist on the left side.",
+      "Continue alternating sides for the desired number of repetitions."
+    ]
+  },
+  {
+    "id": "cr2",
+    "name": "Cable Crunch",
+    "group": "core",
+    "equipment": "cable",
+    "ratios": {
+      "beginner": 0.25,
+      "intermediate": 0.4,
+      "advanced": 0.6
+    },
+    "target": "abs",
+    "steps": [
+      "Attach a rope handle to a high pulley and kneel down facing away from the machine.",
+      "Hold the rope handle with both hands and place it behind your head, keeping your elbows out to the sides.",
+      "Keeping your hips stationary, flex your waist and crunch your torso down towards your thighs.",
+      "Pause for a moment at the bottom, then slowly return to the starting position.",
+      "Repeat for the desired number of repetitions."
+    ]
+  },
+  {
+    "id": "cr3",
+    "name": "Hanging Leg Raise",
+    "group": "core",
+    "equipment": "bodyweight",
+    "ratios": {
+      "beginner": 0,
+      "intermediate": 0,
+      "advanced": 0
+    },
+    "target": "abs",
+    "steps": [
+      "Hang from a pull-up bar with your arms fully extended and your palms facing away from you.",
+      "Engage your core and lift your legs up in front of you, keeping them straight.",
+      "Continue lifting until your legs are parallel to the ground or as high as you can comfortably go.",
+      "Pause for a moment at the top, then slowly lower your legs back down to the starting position.",
+      "Repeat for the desired number of repetitions."
+    ]
+  },
+  {
+    "id": "cr4",
+    "name": "Lying Leg Raise",
+    "group": "core",
+    "equipment": "bodyweight",
+    "ratios": {
+      "beginner": 0,
+      "intermediate": 0,
+      "advanced": 0
+    },
+    "target": "abs",
+    "steps": [
+      "Lie flat on your back with your legs extended and your arms by your sides.",
+      "Place your hands under your glutes for support.",
+      "Engage your abs and lift your legs off the ground, keeping them straight.",
+      "While keeping your legs together, lower them to one side until they are a few inches above the ground.",
+      "Pause for a moment, then lift your legs back to the starting position.",
+      "Repeat the movement to the other side.",
+      "Continue alternating sides for the desired number of repetitions."
+    ]
+  },
+  {
+    "id": "cr5",
+    "name": "Russian Twist",
+    "group": "core",
+    "equipment": "dumbbell",
+    "ratios": {
+      "beginner": 0.08,
+      "intermediate": 0.12,
+      "advanced": 0.18
+    },
+    "target": "abs",
+    "steps": [
+      "Sit on the ground with your knees bent and feet flat on the floor.",
+      "Lean back slightly while keeping your back straight and your core engaged.",
+      "Hold your hands together in front of your chest or hold a weight if desired.",
+      "Lift your feet off the ground, balancing on your sit bones.",
+      "Twist your torso to the right, bringing your hands or weight towards the right side of your body.",
+      "Pause for a moment, then twist your torso to the left, bringing your hands or weight towards the left side of your body.",
+      "Continue alternating sides for the desired number of repetitions."
+    ]
+  },
+  {
+    "id": "cr6",
+    "name": "Dead Bug",
+    "group": "core",
+    "equipment": "bodyweight",
+    "ratios": {
+      "beginner": 0,
+      "intermediate": 0,
+      "advanced": 0
+    },
+    "target": "abs",
+    "steps": [
+      "Lie flat on your back with your arms extended towards the ceiling.",
+      "Bend your knees and lift your legs off the ground, creating a 90-degree angle at your hips and knees.",
+      "Engage your core and lower back to press your lower back into the ground.",
+      "Slowly lower your right arm and left leg towards the ground, keeping them straight and hovering just above the floor.",
+      "Pause for a moment, then return to the starting position.",
+      "Repeat the movement with your left arm and right leg.",
+      "Continue alternating sides for the desired number of repetitions."
+    ]
+  },
+  {
+    "id": "ch103",
+    "name": "Barbell Decline Bench Press",
+    "group": "chest",
+    "equipment": "barbell",
+    "ratios": {
+      "beginner": 0.35,
+      "intermediate": 0.6,
+      "advanced": 0.85
+    },
+    "target": "pectorals",
+    "steps": [
+      "Lie on a decline bench with your feet secured and your head lower than your hips.",
+      "Grasp the barbell with an overhand grip slightly wider than shoulder-width apart.",
+      "Unrack the barbell and lower it slowly towards your chest, keeping your elbows tucked in.",
+      "Pause for a moment at the bottom, then push the barbell back up to the starting position.",
+      "Repeat for the desired number of repetitions."
+    ]
+  },
+  {
+    "id": "ch108",
+    "name": "Barbell Incline Bench Press",
+    "group": "chest",
+    "equipment": "barbell",
+    "ratios": {
+      "beginner": 0.35,
+      "intermediate": 0.6,
+      "advanced": 0.85
+    },
+    "target": "pectorals",
+    "steps": [
+      "Set up an incline bench at a 45-degree angle.",
+      "Lie down on the bench with your feet flat on the ground.",
+      "Grasp the barbell with an overhand grip, slightly wider than shoulder-width apart.",
+      "Unrack the barbell and lower it slowly towards your chest, keeping your elbows at a 45-degree angle.",
+      "Pause for a moment at the bottom, then push the barbell back up to the starting position.",
+      "Repeat for the desired number of repetitions."
+    ]
+  },
+  {
+    "id": "ch116",
+    "name": "Cable Decline Fly",
+    "group": "chest",
+    "equipment": "cable",
+    "ratios": {
+      "beginner": 0.2,
+      "intermediate": 0.35,
+      "advanced": 0.5
+    },
+    "target": "pectorals",
+    "steps": [
+      "Adjust the cable machine to a decline position.",
+      "Stand facing away from the machine with your feet shoulder-width apart.",
+      "Hold the handles with your palms facing forward and your arms extended straight out in front of you.",
+      "Keeping a slight bend in your elbows, open your arms out to the sides in a controlled motion.",
+      "Pause for a moment at the fully extended position, then slowly return to the starting position.",
+      "Repeat for the desired number of repetitions."
+    ]
+  },
+  {
+    "id": "ba100",
+    "name": "Alternate Lateral Pulldown",
+    "group": "back",
+    "equipment": "cable",
+    "ratios": {
+      "beginner": 0.2,
+      "intermediate": 0.35,
+      "advanced": 0.5
+    },
+    "target": "lats",
+    "steps": [
+      "Sit on the cable machine with your back straight and feet flat on the ground.",
+      "Grasp the handles with an overhand grip, slightly wider than shoulder-width apart.",
+      "Lean back slightly and pull the handles towards your chest, squeezing your shoulder blades together.",
+      "Pause for a moment at the peak of the movement, then slowly release the handles back to the starting position.",
+      "Repeat for the desired number of repetitions."
+    ]
+  },
+  {
+    "id": "ba112",
+    "name": "Barbell Incline Row",
+    "group": "back",
+    "equipment": "barbell",
+    "ratios": {
+      "beginner": 0.5,
+      "intermediate": 0.85,
+      "advanced": 1.2
+    },
+    "target": "upper back",
+    "steps": [
+      "Set up an incline bench at a 45-degree angle.",
+      "Lie face down on the bench with your chest against the pad and your feet flat on the ground.",
+      "Grasp the barbell with an overhand grip, slightly wider than shoulder-width apart.",
+      "Keep your back straight and your core engaged.",
+      "Pull the barbell towards your chest, squeezing your shoulder blades together.",
+      "Pause for a moment at the top, then slowly lower the barbell back to the starting position.",
+      "Repeat for the desired number of repetitions."
+    ]
+  },
+  {
+    "id": "ba114",
+    "name": "Barbell Pendlay Row",
+    "group": "back",
+    "equipment": "barbell",
+    "ratios": {
+      "beginner": 0.5,
+      "intermediate": 0.85,
+      "advanced": 1.2
+    },
+    "target": "upper back",
+    "steps": [
+      "Stand with your feet shoulder-width apart and your knees slightly bent.",
+      "Bend forward at the hips, keeping your back straight and your chest up.",
+      "Grasp the barbell with an overhand grip, slightly wider than shoulder-width apart.",
+      "Pull the barbell towards your upper abdomen, squeezing your shoulder blades together.",
+      "Lower the barbell back down to the starting position.",
+      "Repeat for the desired number of repetitions."
+    ]
+  },
+  {
+    "id": "sh100",
+    "name": "Barbell Front Raise",
+    "group": "shoulders",
+    "equipment": "barbell",
+    "ratios": {
+      "beginner": 0.35,
+      "intermediate": 0.6,
+      "advanced": 0.85
+    },
+    "target": "delts",
+    "steps": [
+      "Stand with your feet shoulder-width apart and hold a barbell in front of your thighs with an overhand grip.",
+      "Keep your arms straight and lift the barbell forward and upward until it reaches shoulder level.",
+      "Pause for a moment at the top, then slowly lower the barbell back down to the starting position.",
+      "Repeat for the desired number of repetitions."
+    ]
+  },
+  {
+    "id": "sh103",
+    "name": "Barbell Rear Delt Row",
+    "group": "shoulders",
+    "equipment": "barbell",
+    "ratios": {
+      "beginner": 0.35,
+      "intermediate": 0.6,
+      "advanced": 0.85
+    },
+    "target": "delts",
+    "steps": [
+      "Stand with your feet shoulder-width apart and knees slightly bent.",
+      "Hold a barbell with an overhand grip, hands slightly wider than shoulder-width apart.",
+      "Bend forward at the hips, keeping your back straight and chest up.",
+      "Pull the barbell towards your chest, squeezing your shoulder blades together.",
+      "Pause for a moment at the top, then slowly lower the barbell back to the starting position.",
+      "Repeat for the desired number of repetitions."
+    ]
+  },
+  {
+    "id": "sh113",
+    "name": "Barbell Upright Row",
+    "group": "shoulders",
+    "equipment": "barbell",
+    "ratios": {
+      "beginner": 0.35,
+      "intermediate": 0.6,
+      "advanced": 0.85
+    },
+    "target": "delts",
+    "steps": [
+      "Stand with your feet shoulder-width apart and hold a barbell with an overhand grip, hands slightly wider than shoulder-width apart.",
+      "Let the barbell hang in front of your thighs, arms fully extended.",
+      "Keeping your back straight and core engaged, exhale and lift the barbell straight up towards your chin, leading with your elbows.",
+      "Pause for a moment at the top, then inhale and slowly lower the barbell back down to the starting position.",
+      "Repeat for the desired number of repetitions."
+    ]
+  },
+  {
+    "id": "sh117",
+    "name": "Cable Alternate Shoulder Press",
+    "group": "shoulders",
+    "equipment": "cable",
+    "ratios": {
+      "beginner": 0.2,
+      "intermediate": 0.35,
+      "advanced": 0.5
+    },
+    "target": "delts",
+    "steps": [
+      "Stand with your feet shoulder-width apart and grasp the handles of the cable machine with an overhand grip.",
+      "Position your hands at shoulder height, with your palms facing forward.",
+      "Keep your core engaged and your back straight.",
+      "Press one handle up and forward until your arm is fully extended.",
+      "Pause for a moment at the top, then slowly lower the handle back to the starting position.",
+      "Repeat with the other arm.",
+      "Alternate between arms for the desired number of repetitions."
+    ]
+  },
+  {
+    "id": "bi103",
+    "name": "Barbell Drag Curl",
+    "group": "biceps",
+    "equipment": "barbell",
+    "ratios": {
+      "beginner": 0.35,
+      "intermediate": 0.6,
+      "advanced": 0.85
+    },
+    "target": "biceps",
+    "steps": [
+      "Stand with your feet shoulder-width apart and hold a barbell with an underhand grip, palms facing up.",
+      "Let the barbell hang at arm's length in front of your thighs.",
+      "Keeping your upper arms stationary, curl the barbell up towards your chest by contracting your biceps.",
+      "Pause for a moment at the top, then slowly lower the barbell back down to the starting position.",
+      "Repeat for the desired number of repetitions."
+    ]
+  },
+  {
+    "id": "bi106",
+    "name": "Barbell Prone Incline Curl",
+    "group": "biceps",
+    "equipment": "barbell",
+    "ratios": {
+      "beginner": 0.35,
+      "intermediate": 0.6,
+      "advanced": 0.85
+    },
+    "target": "biceps",
+    "steps": [
+      "Set up an incline bench at a 45-degree angle.",
+      "Lie face down on the bench with your chest and stomach resting against it.",
+      "Hold a barbell with an underhand grip, shoulder-width apart.",
+      "Extend your arms fully, allowing the barbell to hang down towards the floor.",
+      "Keeping your upper arms stationary, exhale and curl the weights while contracting your biceps.",
+      "Continue to raise the barbell until your biceps are fully contracted and the bar is at shoulder level.",
+      "Hold the contracted position for a brief pause as you squeeze your biceps.",
+      "Inhale and slowly begin to lower the barbell back to the starting position.",
+      "Repeat for the desired number of repetitions."
+    ]
+  },
+  {
+    "id": "bi107",
+    "name": "Barbell Reverse Curl",
+    "group": "biceps",
+    "equipment": "barbell",
+    "ratios": {
+      "beginner": 0.35,
+      "intermediate": 0.6,
+      "advanced": 0.85
+    },
+    "target": "biceps",
+    "steps": [
+      "Stand up straight with your feet shoulder-width apart and hold a barbell with an overhand grip, palms facing down.",
+      "Keep your upper arms stationary and exhale as you curl the barbell upward, contracting your biceps.",
+      "Continue to raise the barbell until your biceps are fully contracted and the barbell is at shoulder level.",
+      "Hold the contracted position for a brief pause as you squeeze your biceps.",
+      "Inhale as you slowly lower the barbell back to the starting position, keeping your upper arms stationary.",
+      "Repeat for the desired number of repetitions."
+    ]
+  },
+  {
+    "id": "bi109",
+    "name": "Barbell Seated Close-Grip Concentration Curl",
+    "group": "biceps",
+    "equipment": "barbell",
+    "ratios": {
+      "beginner": 0.35,
+      "intermediate": 0.6,
+      "advanced": 0.85
+    },
+    "target": "biceps",
+    "steps": [
+      "Sit on a bench with your feet flat on the floor and hold a barbell with an underhand grip, hands shoulder-width apart.",
+      "Rest your upper arms against your inner thighs, just above your knees, and let the barbell hang down in front of you.",
+      "Keeping your upper arms stationary, exhale and curl the barbell up towards your shoulders, contracting your biceps.",
+      "Hold the contracted position for a brief pause, then inhale and slowly lower the barbell back down to the starting position.",
+      "Repeat for the desired number of repetitions."
+    ]
+  },
+  {
+    "id": "tr100",
+    "name": "Assisted Triceps Dip (Kneeling)",
+    "group": "triceps",
+    "equipment": "machine",
+    "ratios": {
+      "beginner": 0.35,
+      "intermediate": 0.6,
+      "advanced": 0.85
+    },
+    "target": "triceps",
+    "steps": [
+      "Adjust the machine to your desired weight and height.",
+      "Kneel down on the pad facing the machine, with your hands gripping the handles.",
+      "Lower your body by bending your elbows, keeping your back straight and close to the machine.",
+      "Pause for a moment at the bottom, then push yourself back up to the starting position.",
+      "Repeat for the desired number of repetitions."
+    ]
+  },
+  {
+    "id": "tr103",
+    "name": "Barbell Incline Close Grip Bench Press",
+    "group": "triceps",
+    "equipment": "barbell",
+    "ratios": {
+      "beginner": 0.35,
+      "intermediate": 0.6,
+      "advanced": 0.85
+    },
+    "target": "triceps",
+    "steps": [
+      "Set up an incline bench at a 45-degree angle.",
+      "Lie down on the bench with your feet flat on the ground.",
+      "Grasp the barbell with a close grip, slightly narrower than shoulder-width apart.",
+      "Unrack the barbell and lower it slowly towards your chest, keeping your elbows close to your body.",
+      "Pause for a moment when the barbell touches your chest.",
+      "Push the barbell back up to the starting position, fully extending your arms.",
+      "Repeat for the desired number of repetitions."
+    ]
+  },
+  {
+    "id": "tr112",
+    "name": "Barbell One Arm Floor Press",
+    "group": "triceps",
+    "equipment": "barbell",
+    "ratios": {
+      "beginner": 0.35,
+      "intermediate": 0.6,
+      "advanced": 0.85
+    },
+    "target": "triceps",
+    "steps": [
+      "Lie flat on your back on the floor with your knees bent and feet flat on the ground.",
+      "Hold the barbell with one hand, palm facing up, and extend your arm straight up over your chest.",
+      "Slowly lower the barbell towards your chest, keeping your elbow close to your body.",
+      "Pause for a moment at the bottom, then push the barbell back up to the starting position.",
+      "Repeat for the desired number of repetitions, then switch arms."
+    ]
+  },
+  {
+    "id": "tr117",
+    "name": "Barbell Seated Overhead Triceps Extension",
+    "group": "triceps",
+    "equipment": "barbell",
+    "ratios": {
+      "beginner": 0.35,
+      "intermediate": 0.6,
+      "advanced": 0.85
+    },
+    "target": "triceps",
+    "steps": [
+      "Sit on a bench with your back straight and feet flat on the ground.",
+      "Hold a barbell with an overhand grip, hands shoulder-width apart, and raise it overhead.",
+      "Lower the barbell behind your head by bending your elbows, keeping your upper arms close to your head.",
+      "Pause for a moment, then extend your arms to raise the barbell back to the starting position.",
+      "Repeat for the desired number of repetitions."
+    ]
+  },
+  {
+    "id": "le110",
+    "name": "Barbell Floor Calf Raise",
+    "group": "legs",
+    "equipment": "barbell",
+    "ratios": {
+      "beginner": 0.5,
+      "intermediate": 0.85,
+      "advanced": 1.2
+    },
+    "target": "calves",
+    "steps": [
+      "Place a barbell on the floor in front of you.",
+      "Stand with the balls of your feet on the edge of the barbell, with your heels hanging off.",
+      "Hold onto a stable object for balance if needed.",
+      "Raise your heels as high as possible, using your calves to lift your body.",
+      "Pause for a moment at the top, then slowly lower your heels back down to the starting position.",
+      "Repeat for the desired number of repetitions."
+    ]
+  },
+  {
+    "id": "le112",
+    "name": "Barbell Front Squat",
+    "group": "legs",
+    "equipment": "barbell",
+    "ratios": {
+      "beginner": 0.5,
+      "intermediate": 0.85,
+      "advanced": 1.2
+    },
+    "target": "glutes",
+    "steps": [
+      "Start by standing with your feet shoulder-width apart, toes slightly turned out.",
+      "Hold the barbell in front of your shoulders, resting it on your collarbone and shoulders.",
+      "Engage your core and keep your chest up as you lower your body down into a squat position, pushing your hips back and bending your knees.",
+      "Lower until your thighs are parallel to the ground, or as low as you can comfortably go.",
+      "Pause for a moment at the bottom, then push through your heels to return to the starting position.",
+      "Repeat for the desired number of repetitions."
+    ]
+  },
+  {
+    "id": "le117",
+    "name": "Barbell Glute Bridge",
+    "group": "legs",
+    "equipment": "barbell",
+    "ratios": {
+      "beginner": 0.5,
+      "intermediate": 0.85,
+      "advanced": 1.2
+    },
+    "target": "glutes",
+    "steps": [
+      "Start by lying flat on your back on the ground with your knees bent and feet flat on the floor.",
+      "Place a barbell across your hips, holding it securely with both hands.",
+      "Engage your glutes and core muscles, then lift your hips off the ground until your body forms a straight line from your knees to your shoulders.",
+      "Pause for a moment at the top, squeezing your glutes.",
+      "Slowly lower your hips back down to the starting position.",
+      "Repeat for the desired number of repetitions."
+    ]
+  },
+  {
+    "id": "co100",
+    "name": "3/4 Sit-Up",
+    "group": "core",
+    "equipment": "bodyweight",
+    "ratios": {
+      "beginner": 0,
+      "intermediate": 0,
+      "advanced": 0.1
+    },
+    "target": "abs",
+    "steps": [
+      "Lie flat on your back with your knees bent and feet flat on the ground.",
+      "Place your hands behind your head with your elbows pointing outwards.",
+      "Engaging your abs, slowly lift your upper body off the ground, curling forward until your torso is at a 45-degree angle.",
+      "Pause for a moment at the top, then slowly lower your upper body back down to the starting position.",
+      "Repeat for the desired number of repetitions."
+    ]
+  },
+  {
+    "id": "co102",
+    "name": "Air Bike",
+    "group": "core",
+    "equipment": "bodyweight",
+    "ratios": {
+      "beginner": 0,
+      "intermediate": 0,
+      "advanced": 0.1
+    },
+    "target": "abs",
+    "steps": [
+      "Lie flat on your back with your hands placed behind your head.",
+      "Lift your legs off the ground and bend your knees at a 90-degree angle.",
+      "Bring your right elbow towards your left knee while simultaneously straightening your right leg.",
+      "Return to the starting position and repeat the movement on the opposite side, bringing your left elbow towards your right knee while straightening your left leg.",
+      "Continue alternating sides in a pedaling motion for the desired number of repetitions."
+    ]
+  },
+  {
+    "id": "co103",
+    "name": "Alternate Heel Touchers",
+    "group": "core",
+    "equipment": "bodyweight",
+    "ratios": {
+      "beginner": 0,
+      "intermediate": 0,
+      "advanced": 0.1
+    },
+    "target": "abs",
+    "steps": [
+      "Lie flat on your back with your knees bent and feet flat on the ground.",
+      "Extend your arms straight out to the sides, parallel to the ground.",
+      "Engaging your abs, lift your shoulders off the ground and reach your right hand towards your right heel.",
+      "Return to the starting position and repeat on the left side, reaching your left hand towards your left heel.",
+      "Continue alternating sides for the desired number of repetitions."
+    ]
+  },
+  {
+    "id": "co116",
+    "name": "Bodyweight Incline Side Plank",
+    "group": "core",
+    "equipment": "bodyweight",
+    "ratios": {
+      "beginner": 0,
+      "intermediate": 0,
+      "advanced": 0.1
+    },
+    "target": "abs",
+    "steps": [
+      "Start by lying on your side with your legs extended and stacked on top of each other.",
+      "Place your forearm on the ground directly below your shoulder, with your elbow bent at a 90-degree angle.",
+      "Engage your core and lift your hips off the ground, creating a straight line from your head to your feet.",
+      "Hold this position for the desired amount of time.",
+      "Lower your hips back down to the ground and repeat on the other side."
+    ]
+  }
 ]

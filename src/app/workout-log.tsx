@@ -1,8 +1,7 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { useLocalSearchParams } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import {
-  Pressable,
   ScrollView,
   StyleSheet,
   Text,
@@ -10,6 +9,8 @@ import {
   View,
 } from 'react-native';
 
+import { GlassCard } from '@/components/GlassCard';
+import { Pop, PressableScale, Reveal } from '@/components/motion';
 import { en } from '@/i18n/en';
 import { getItem, setItem, STORAGE_KEYS } from '@/lib/storage';
 import {
@@ -20,7 +21,7 @@ import {
   getTodayDayKey,
   roundToNearest2_5,
 } from '@/logic/workout';
-import { createInitialPlan90, type Plan90State } from '@/logic/plan90';
+import { addDays, createInitialPlan90, type Plan90State } from '@/logic/plan90';
 import { useAccent } from '@/theme/AccentContext';
 import { Theme } from '@/theme/theme';
 import type { UserProfile } from '@/types/profile';
@@ -173,38 +174,41 @@ export default function WorkoutLogScreen() {
   };
 
   const shiftDate = (days: number) => {
-    const d = new Date(`${date}T00:00:00`);
-    d.setDate(d.getDate() + days);
-    setDate(d.toISOString().slice(0, 10));
+    setDate(addDays(date, days));
     setSavedMsg(false);
   };
 
   return (
-    <ScrollView style={styles.scroll} contentContainerStyle={styles.container}>
+    <ScrollView style={styles.scroll} contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
       {/* Simple date switcher */}
       <View style={styles.dateRow}>
-        <Pressable style={styles.dateBtn} onPress={() => shiftDate(-1)}>
+        <PressableScale style={styles.dateBtn} onPress={() => shiftDate(-1)}>
           <Ionicons name="chevron-back" size={18} color={Theme.colors.text} />
-        </Pressable>
+        </PressableScale>
         <Text style={styles.dateText}>{date}</Text>
-        <Pressable style={styles.dateBtn} onPress={() => shiftDate(1)}>
+        <PressableScale style={styles.dateBtn} onPress={() => shiftDate(1)}>
           <Ionicons name="chevron-forward" size={18} color={Theme.colors.text} />
-        </Pressable>
+        </PressableScale>
       </View>
 
       {logs.length === 0 ? (
         <View style={styles.emptyCard}>
           <Text style={styles.emptyText}>{en.workout.noExercisesToLog}</Text>
+          <PressableScale
+            style={[styles.chooseBtn, { backgroundColor: accent }]}
+            onPress={() => router.navigate('/workout')}>
+            <Text style={styles.saveBtnText}>Choose Exercises</Text>
+          </PressableScale>
         </View>
       ) : (
         <>
-          <Pressable
+          <PressableScale
             style={[styles.suggestBtn, { backgroundColor: accentSoft, borderColor: accent }]}
             onPress={handleAutoFill}>
             <Text style={[styles.suggestText, { color: accent }]}>
               Generate Suggested Weight & Reps ({profile?.experienceLevel ?? 'beginner'})
             </Text>
-          </Pressable>
+          </PressableScale>
 
           {logs.map((entry, exIdx) => {
             const meta = EXERCISES.find((e) => e.id === entry.exerciseId);
@@ -216,55 +220,58 @@ export default function WorkoutLogScreen() {
                 )
               : '';
             return (
-              <View key={entry.exerciseId} style={styles.card}>
-                <View style={styles.exHead}>
-                  <Text style={styles.exerciseName}>{meta?.name ?? entry.exerciseId}</Text>
-                  {guide ? <Text style={styles.guideText}>Guide: {guide}</Text> : null}
-                </View>
-
-                {entry.sets.map((s, setIdx) => (
-                  <View key={setIdx} style={styles.setRow}>
-                    <Text style={styles.setNum}>#{setIdx + 1}</Text>
-                    <TextInput
-                      style={styles.input}
-                      value={s.weight}
-                      onChangeText={(v) => updateSet(exIdx, setIdx, 'weight', v)}
-                      placeholder={en.workout.weightPlaceholder}
-                      placeholderTextColor={Theme.colors.textMuted}
-                      keyboardType="decimal-pad"
-                    />
-                    <TextInput
-                      style={styles.input}
-                      value={s.reps}
-                      onChangeText={(v) => updateSet(exIdx, setIdx, 'reps', v)}
-                      placeholder={en.workout.repsPlaceholder}
-                      placeholderTextColor={Theme.colors.textMuted}
-                      keyboardType="numeric"
-                    />
-                    <Pressable onPress={() => removeSet(exIdx, setIdx)} hitSlop={8}>
-                      <Ionicons name="close" size={18} color={Theme.colors.textMuted} />
-                    </Pressable>
+              <Reveal key={entry.exerciseId} index={exIdx}>
+                <GlassCard style={styles.card}>
+                  <View style={styles.exHead}>
+                    <Text style={styles.exerciseName}>{meta?.name ?? entry.exerciseId}</Text>
+                    {guide ? <Text style={styles.guideText}>Guide: {guide}</Text> : null}
                   </View>
-                ))}
 
-                <Pressable onPress={() => addSet(exIdx)} style={styles.addSetBtn}>
-                  <Text style={[styles.addSetText, { color: accent }]}>{en.workout.addSet}</Text>
-                </Pressable>
-              </View>
+                  {entry.sets.map((s, setIdx) => (
+                    <View key={setIdx} style={styles.setRow}>
+                      <Text style={styles.setNum}>#{setIdx + 1}</Text>
+                      <TextInput
+                        style={styles.input}
+                        value={s.weight}
+                        onChangeText={(v) => updateSet(exIdx, setIdx, 'weight', v)}
+                        placeholder={en.workout.weightPlaceholder}
+                        placeholderTextColor={Theme.colors.textMuted}
+                        keyboardType="decimal-pad"
+                      />
+                      <TextInput
+                        style={styles.input}
+                        value={s.reps}
+                        onChangeText={(v) => updateSet(exIdx, setIdx, 'reps', v)}
+                        placeholder={en.workout.repsPlaceholder}
+                        placeholderTextColor={Theme.colors.textMuted}
+                        keyboardType="numeric"
+                      />
+                      <PressableScale onPress={() => removeSet(exIdx, setIdx)} hitSlop={8}>
+                        <Ionicons name="close" size={18} color={Theme.colors.textMuted} />
+                      </PressableScale>
+                    </View>
+                  ))}
+
+                  <PressableScale onPress={() => addSet(exIdx)} style={styles.addSetBtn}>
+                    <Text style={[styles.addSetText, { color: accent }]}>{en.workout.addSet}</Text>
+                  </PressableScale>
+                </GlassCard>
+              </Reveal>
             );
           })}
 
-          <Pressable
-            style={({ pressed }) => [
-              styles.saveBtn,
-              { backgroundColor: accent },
-              pressed && { opacity: 0.85 },
-            ]}
-            onPress={handleSave}>
-            <Text style={styles.saveBtnText}>
-              {savedMsg ? en.workout.saved : en.workout.saveLog}
-            </Text>
-          </Pressable>
+          <Pop trigger={savedMsg}>
+            <PressableScale
+              style={[
+                styles.saveBtn,
+                { backgroundColor: savedMsg ? Theme.colors.success : accent },
+              ]}
+              onPress={handleSave}>
+              <Text style={styles.saveBtnText}>
+                {savedMsg ? en.workout.saved : en.workout.saveLog}
+              </Text>
+            </PressableScale>
+          </Pop>
         </>
       )}
     </ScrollView>
@@ -292,7 +299,7 @@ const styles = StyleSheet.create({
     padding: Theme.spacing.sm,
   },
   dateBtn: {
-    padding: 6,
+    padding: 12,
   },
   dateText: {
     fontSize: Theme.fontSize.md,
@@ -306,17 +313,18 @@ const styles = StyleSheet.create({
     borderRadius: Theme.radius.lg,
     padding: Theme.spacing.lg,
     alignItems: 'center',
+    gap: Theme.spacing.md,
+  },
+  chooseBtn: {
+    borderRadius: Theme.radius.md,
+    paddingVertical: 12,
+    paddingHorizontal: Theme.spacing.lg,
   },
   emptyText: {
     color: Theme.colors.textSecondary,
     fontSize: Theme.fontSize.sm,
   },
   card: {
-    backgroundColor: Theme.colors.surface,
-    borderColor: Theme.colors.border,
-    borderWidth: 1,
-    borderRadius: Theme.radius.lg,
-    padding: Theme.spacing.md,
     gap: Theme.spacing.sm,
   },
   exerciseName: {
@@ -365,27 +373,22 @@ const styles = StyleSheet.create({
     borderRadius: Theme.radius.sm,
     color: Theme.colors.text,
     paddingHorizontal: 10,
-    paddingVertical: 8,
-    fontSize: Theme.fontSize.sm,
+    paddingVertical: 12,
+    fontSize: Theme.fontSize.md,
     textAlign: 'center',
   },
   addSetBtn: {
     alignSelf: 'flex-start',
-    paddingVertical: 4,
+    paddingVertical: 10,
   },
   addSetText: {
-    color: Theme.colors.accent,
     fontSize: Theme.fontSize.xs,
     fontWeight: '700',
   },
   saveBtn: {
-    backgroundColor: Theme.colors.accent,
     borderRadius: Theme.radius.md,
     paddingVertical: 14,
     alignItems: 'center',
-  },
-  saveBtnPressed: {
-    backgroundColor: Theme.colors.accentPressed,
   },
   saveBtnText: {
     color: Theme.colors.text,

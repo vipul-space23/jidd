@@ -5,6 +5,7 @@ import { Animated, Easing, Platform, StyleSheet, View } from 'react-native';
 import { en } from '@/i18n/en';
 import { isLicenseValid } from '@/lib/license';
 import { getItem, STORAGE_KEYS } from '@/lib/storage';
+import { useAccent } from '@/theme/AccentContext';
 import { Theme } from '@/theme/theme';
 import type { UserProfile } from '@/types/profile';
 
@@ -12,6 +13,7 @@ const SPLASH_DURATION_MS = 2600;
 const USE_NATIVE_DRIVER = Platform.OS !== 'web';
 
 export default function SplashIntroScreen() {
+  const { accent } = useAccent();
   const [titleOpacity] = useState(() => new Animated.Value(0));
   const [titleScale] = useState(() => new Animated.Value(0.82));
 
@@ -131,6 +133,8 @@ export default function SplashIntroScreen() {
             style={[
               styles.hindiGlow,
               {
+                color: accent,
+                textShadowColor: accent,
                 opacity: hindiGlowOpacity,
               },
             ]}>
@@ -141,6 +145,8 @@ export default function SplashIntroScreen() {
             style={[
               styles.hindi,
               {
+                color: accent,
+                textShadowColor: accent,
                 opacity: hindiOpacity,
               },
             ]}>
@@ -192,16 +198,12 @@ const styles = StyleSheet.create({
     position: 'absolute',
     fontSize: 34,
     fontWeight: '700',
-    color: Theme.colors.accent,
-    textShadowColor: Theme.colors.accent,
     textShadowOffset: { width: 0, height: 0 },
     textShadowRadius: 24,
   },
   hindi: {
     fontSize: 34,
     fontWeight: '700',
-    color: Theme.colors.accent,
-    textShadowColor: 'rgba(255, 90, 31, 0.75)',
     textShadowOffset: { width: 0, height: 0 },
     textShadowRadius: 12,
   },

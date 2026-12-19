@@ -3,6 +3,12 @@
     "name": "JIDD",
     "slug": "jidd",
     "version": "1.0.0",
+    "runtimeVersion": {
+      "policy": "appVersion"
+    },
+    "updates": {
+      "url": "https://u.expo.dev/5fb83e8e-f47a-41b6-bac6-08959b2d7fe9"
+    },
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "jidd",
@@ -12,6 +18,8 @@
       "icon": "./assets/expo.icon"
     },
     "android": {
+      "package": "com.vipulspace.jidd",
+      "versionCode": 1,
       "adaptiveIcon": {
         "backgroundColor": "#0B0B0F",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
@@ -34,11 +42,22 @@
           "imageWidth": 76
         }
       ],
-      "expo-secure-store"
+      "expo-secure-store",
+      "expo-video"
     ],
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
+    },
+    "extra": {
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "5fb83e8e-f47a-41b6-bac6-08959b2d7fe9"
+      }
     }
   }
 }

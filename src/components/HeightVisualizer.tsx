@@ -197,7 +197,6 @@ const styles = StyleSheet.create({
     borderRadius: Theme.radius.full,
   },
   unitBtnActive: {
-    backgroundColor: Theme.colors.accent,
   },
   unitText: {
     fontSize: Theme.fontSize.xs,
@@ -253,13 +252,11 @@ const styles = StyleSheet.create({
     width: 18,
     height: 18,
     borderRadius: 9,
-    backgroundColor: Theme.colors.accent,
   },
   figTorso: {
     width: 32,
     height: 44,
     borderRadius: 8,
-    backgroundColor: Theme.colors.accent,
   },
   figLegs: {
     flexDirection: 'row',
@@ -269,7 +266,6 @@ const styles = StyleSheet.create({
     width: 11,
     height: 44,
     borderRadius: 5,
-    backgroundColor: Theme.colors.accent,
   },
   typeRow: {
     flexDirection: 'row',

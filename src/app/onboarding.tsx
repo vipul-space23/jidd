@@ -1,10 +1,9 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
-import { useEffect, useRef, useState } from 'react';
+import { type ComponentRef, useEffect, useRef, useState } from 'react';
 import {
   KeyboardAvoidingView,
   Platform,
-  Pressable,
   ScrollView,
   StyleSheet,
   Text,
@@ -16,6 +15,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { AvatarPicker, getRandomAvatarId } from '@/components/AvatarPicker';
 import { BodyFatPicker } from '@/components/BodyFatPicker';
 import { HeightVisualizer } from '@/components/HeightVisualizer';
+import { AnimatedBar, PressableScale, Reveal } from '@/components/motion';
 import { WeightVisualizer } from '@/components/WeightVisualizer';
 import { en } from '@/i18n/en';
 import { getItem, setItem, STORAGE_KEYS } from '@/lib/storage';
@@ -47,22 +47,23 @@ function OptionList<T extends string>({
   value: T;
   onChange: (next: T) => void;
 }) {
+  const { accent, accentSoft } = useAccent();
   return (
     <View style={styles.optionList}>
       {options.map((opt) => {
         const selected = opt.value === value;
         return (
-          <Pressable
+          <PressableScale
             key={opt.value}
             onPress={() => onChange(opt.value)}
-            style={[styles.optionCard, selected && styles.optionCardSelected]}>
+            style={[styles.optionCard, selected && { backgroundColor: accentSoft, borderColor: accent }]}>
             <Text style={[styles.optionText, selected && styles.optionTextSelected]}>
               {opt.label}
             </Text>
             {selected ? (
-              <Ionicons name="checkmark-circle" size={20} color={Theme.colors.accent} />
+              <Ionicons name="checkmark-circle" size={20} color={accent} />
             ) : null}
-          </Pressable>
+          </PressableScale>
         );
       })}
     </View>
@@ -95,8 +96,9 @@ const EXPERIENCE_OPTIONS: OptionItem<ExperienceLevel>[] = [
 
 export default function OnboardingScreen() {
   const { accent, setGenderTheme } = useAccent();
-  const scrollRef = useRef<ScrollView>(null);
+  const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
   const [step, setStep] = useState(1);
+  const [goingBack, setGoingBack] = useState(false);
 
   const [name, setName] = useState('');
   const [avatarId, setAvatarId] = useState(() => getRandomAvatarId());
@@ -162,11 +164,13 @@ export default function OnboardingScreen() {
         return;
       }
     }
+    setGoingBack(false);
     setStep((s) => Math.min(TOTAL_STEPS, s + 1));
   };
 
   const handleBack = () => {
     setError(null);
+    setGoingBack(true);
     setStep((s) => Math.max(1, s - 1));
   };
 
@@ -210,8 +214,7 @@ export default function OnboardingScreen() {
     }
   };
 
-  const progressPct = `${Math.round((step / TOTAL_STEPS) * 100)}%` as const;
-  const activeAccent = step === 1 ? Theme.colors.accent : accent;
+  const progressPct = Math.round((step / TOTAL_STEPS) * 100);
 
   return (
     <SafeAreaView style={styles.safe}>
@@ -221,148 +224,152 @@ export default function OnboardingScreen() {
         {/* Top progress bar */}
         <View style={styles.topBar}>
           <Text style={styles.brand}>
-            {en.app.name} <Text style={styles.hindi}>{en.app.hindiName}</Text>
+            {en.app.name} <Text style={[styles.hindi, { color: accent }]}>{en.app.hindiName}</Text>
           </Text>
           <Text style={styles.stepLabel}>
             {en.onboarding.stepOf} {step} / {TOTAL_STEPS}
           </Text>
         </View>
         <View style={styles.progressTrack}>
-          <View style={[styles.progressFill, { width: progressPct, backgroundColor: activeAccent }]} />
+          <AnimatedBar percent={progressPct} color={accent} height={6} />
         </View>
 
         <ScrollView
           ref={scrollRef}
           contentContainerStyle={styles.container}
           keyboardShouldPersistTaps="handled">
-          {step === 1 && (
-            <View style={styles.stepBlock}>
-              <Text style={styles.question}>{en.onboarding.nameLabel}</Text>
-              <AvatarPicker value={avatarId} onChange={setAvatarId} />
-              <TextInput
-                style={styles.bigInput}
-                value={name}
-                onChangeText={setName}
-                placeholder={en.onboarding.namePlaceholder}
-                placeholderTextColor={Theme.colors.textMuted}
-                autoFocus
-              />
-            </View>
-          )}
-
-          {step === 2 && (
-            <View style={styles.stepBlock}>
-              <Text style={styles.question}>{en.onboarding.genderLabel}</Text>
-              <OptionList
-                options={GENDER_OPTIONS}
-                value={gender}
-                onChange={(next) => {
-                  setGender(next);
-                  setGenderTheme(next);
-                }}
-              />
-            </View>
-          )}
-
-          {step === 3 && (
-            <View style={styles.stepBlock}>
-              <Text style={styles.question}>{en.onboarding.ageLabel}</Text>
-              <TextInput
-                style={styles.bigInput}
-                value={age}
-                onChangeText={setAge}
-                keyboardType="numeric"
-              />
-              <View style={styles.quickRow}>
-                {[-5, -1, 1, 5].map((d) => (
-                  <Pressable
-                    key={d}
-                    style={styles.quickBtn}
-                    onPress={() =>
-                      setAge((prev) =>
-                        String(Math.max(13, Math.min(90, (Number(prev) || 25) + d)))
-                      )
-                    }>
-                    <Text style={styles.quickText}>{d > 0 ? `+${d}` : d}</Text>
-                  </Pressable>
-                ))}
+          <Reveal key={step} from={goingBack ? 'left' : 'right'} distance={24}>
+            {step === 1 && (
+              <View style={styles.stepBlock}>
+                <Text style={styles.question}>{en.onboarding.nameLabel}</Text>
+                <AvatarPicker value={avatarId} onChange={setAvatarId} />
+                <TextInput
+                  style={styles.bigInput}
+                  value={name}
+                  onChangeText={setName}
+                  placeholder={en.onboarding.namePlaceholder}
+                  placeholderTextColor={Theme.colors.textMuted}
+                  autoFocus
+                />
               </View>
-            </View>
-          )}
+            )}
 
-          {step === 4 && (
-            <View style={styles.stepBlock}>
-              <Text style={styles.question}>{en.onboarding.heightLabel}</Text>
-              <HeightVisualizer heightCm={heightCm} onChange={setHeightCm} />
-            </View>
-          )}
-
-          {step === 5 && (
-            <View style={styles.stepBlock}>
-              <Text style={styles.question}>{en.onboarding.weightLabel}</Text>
-              <WeightVisualizer weightKg={weightKg} onChange={setWeightKg} />
-            </View>
-          )}
-
-          {step === 6 && (
-            <View style={styles.stepBlock}>
-              <Text style={styles.question}>{en.onboarding.goalLabel}</Text>
-              <OptionList options={GOAL_OPTIONS} value={goal} onChange={setGoal} />
-            </View>
-          )}
-
-          {step === 7 && (
-            <View style={styles.stepBlock}>
-              <Text style={styles.question}>{en.onboarding.activityLabel}</Text>
-              <OptionList
-                options={ACTIVITY_OPTIONS}
-                value={activityLevel}
-                onChange={setActivityLevel}
-              />
-            </View>
-          )}
-
-          {step === 8 && (
-            <View style={styles.stepBlock}>
-              <Text style={styles.question}>{en.onboarding.experienceLabel}</Text>
-              <OptionList
-                options={EXPERIENCE_OPTIONS}
-                value={experienceLevel}
-                onChange={setExperienceLevel}
-              />
-            </View>
-          )}
-
-          {step === 9 && (
-            <View style={styles.stepBlock}>
-              <Text style={styles.question}>{en.onboarding.bodyFatLabel}</Text>
-              <Text style={styles.hint}>{en.onboarding.bodyFatHint}</Text>
-              <BodyFatPicker
-                value={bodyFatPercent}
-                onChange={(next) => {
-                  setBodyFatPercent(next);
-                  setTimeout(() => {
-                    scrollRef.current?.scrollToEnd({ animated: true });
-                  }, 120);
-                }}
-              />
-
-              <View style={styles.disclaimerCard}>
-                <Text style={styles.disclaimerTitle}>{en.onboarding.disclaimerTitle}</Text>
-                <Text style={styles.disclaimerBody}>{en.onboarding.disclaimerBody}</Text>
-                <Pressable
-                  onPress={() => setAcceptedDisclaimer((prev) => !prev)}
-                  style={styles.checkRow}>
-                  <Ionicons
-                    name={acceptedDisclaimer ? 'checkbox' : 'square-outline'}
-                    size={22}
-                    color={acceptedDisclaimer ? Theme.colors.accent : Theme.colors.textSecondary}
-                  />
-                  <Text style={styles.checkText}>{en.onboarding.disclaimerAccept}</Text>
-                </Pressable>
+            {step === 2 && (
+              <View style={styles.stepBlock}>
+                <Text style={styles.question}>{en.onboarding.genderLabel}</Text>
+                <OptionList
+                  options={GENDER_OPTIONS}
+                  value={gender}
+                  onChange={(next) => {
+                    setGender(next);
+                    setGenderTheme(next);
+                  }}
+                />
               </View>
-            </View>
-          )}
+            )}
+
+            {step === 3 && (
+              <View style={styles.stepBlock}>
+                <Text style={styles.question}>{en.onboarding.ageLabel}</Text>
+                <TextInput
+                  style={styles.bigInput}
+                  value={age}
+                  onChangeText={setAge}
+                  keyboardType="numeric"
+                />
+                <View style={styles.quickRow}>
+                  {[-5, -1, 1, 5].map((d) => (
+                    <PressableScale
+                      key={d}
+                      style={styles.quickBtn}
+                      onPress={() =>
+                        setAge((prev) =>
+                          String(Math.max(13, Math.min(90, (Number(prev) || 25) + d)))
+                        )
+                      }>
+                      <Text style={styles.quickText}>{d > 0 ? `+${d}` : d}</Text>
+                    </PressableScale>
+                  ))}
+                </View>
+              </View>
+            )}
+
+            {step === 4 && (
+              <View style={styles.stepBlock}>
+                <Text style={styles.question}>{en.onboarding.heightLabel}</Text>
+                <HeightVisualizer heightCm={heightCm} onChange={setHeightCm} />
+              </View>
+            )}
+
+            {step === 5 && (
+              <View style={styles.stepBlock}>
+                <Text style={styles.question}>{en.onboarding.weightLabel}</Text>
+                <WeightVisualizer weightKg={weightKg} onChange={setWeightKg} />
+              </View>
+            )}
+
+            {step === 6 && (
+              <View style={styles.stepBlock}>
+                <Text style={styles.question}>{en.onboarding.goalLabel}</Text>
+                <OptionList options={GOAL_OPTIONS} value={goal} onChange={setGoal} />
+              </View>
+            )}
+
+            {step === 7 && (
+              <View style={styles.stepBlock}>
+                <Text style={styles.question}>{en.onboarding.activityLabel}</Text>
+                <OptionList
+                  options={ACTIVITY_OPTIONS}
+                  value={activityLevel}
+                  onChange={setActivityLevel}
+                />
+              </View>
+            )}
+
+            {step === 8 && (
+              <View style={styles.stepBlock}>
+                <Text style={styles.question}>{en.onboarding.experienceLabel}</Text>
+                <OptionList
+                  options={EXPERIENCE_OPTIONS}
+                  value={experienceLevel}
+                  onChange={setExperienceLevel}
+                />
+              </View>
+            )}
+
+            {step === 9 && (
+              <View style={styles.stepBlock}>
+                <Text style={styles.question}>{en.onboarding.bodyFatLabel}</Text>
+                <Text style={styles.hint}>{en.onboarding.bodyFatHint}</Text>
+                <BodyFatPicker
+                  value={bodyFatPercent}
+                  gender={gender}
+                  onChange={(next) => {
+                    setBodyFatPercent(next);
+                    setTimeout(() => {
+                      scrollRef.current?.scrollToEnd({ animated: true });
+                    }, 120);
+                  }}
+                />
+
+                <View style={styles.disclaimerCard}>
+                  <Text style={styles.disclaimerTitle}>{en.onboarding.disclaimerTitle}</Text>
+                  <Text style={styles.disclaimerBody}>{en.onboarding.disclaimerBody}</Text>
+                  <PressableScale
+                    onPress={() => setAcceptedDisclaimer((prev) => !prev)}
+                    style={styles.checkRow}>
+                    <Ionicons
+                      name={acceptedDisclaimer ? 'checkbox' : 'square-outline'}
+                      size={22}
+                      color={acceptedDisclaimer ? accent : Theme.colors.textSecondary}
+                    />
+                    <Text style={styles.checkText}>{en.onboarding.disclaimerAccept}</Text>
+                  </PressableScale>
+                </View>
+              </View>
+            )}
+
+          </Reveal>
 
           {error ? <Text style={styles.error}>{error}</Text> : null}
         </ScrollView>
@@ -370,35 +377,33 @@ export default function OnboardingScreen() {
         {/* Footer nav */}
         <View style={styles.footer}>
           {step > 1 ? (
-            <Pressable style={styles.backBtn} onPress={handleBack}>
+            <PressableScale style={styles.backBtn} onPress={handleBack}>
               <Text style={styles.backBtnText}>{en.common.back}</Text>
-            </Pressable>
+            </PressableScale>
           ) : (
             <View style={styles.backSpacer} />
           )}
 
           {step < TOTAL_STEPS ? (
-            <Pressable
-              style={({ pressed }) => [
+            <PressableScale
+              style={[
                 styles.nextBtn,
-                { backgroundColor: activeAccent },
-                pressed && { opacity: 0.85 },
+                { backgroundColor: accent },
               ]}
               onPress={handleNext}>
               <Text style={styles.nextBtnText}>{en.common.next}</Text>
-            </Pressable>
+            </PressableScale>
           ) : (
-            <Pressable
+            <PressableScale
               disabled={saving}
-              style={({ pressed }) => [
+              style={[
                 styles.nextBtn,
-                { backgroundColor: activeAccent },
-                pressed && { opacity: 0.85 },
+                { backgroundColor: accent },
                 saving && styles.buttonDisabled,
               ]}
               onPress={handleSave}>
               <Text style={styles.nextBtnText}>{en.onboarding.submitButton}</Text>
-            </Pressable>
+            </PressableScale>
           )}
         </View>
       </KeyboardAvoidingView>
@@ -429,7 +434,6 @@ const styles = StyleSheet.create({
     letterSpacing: 3,
   },
   hindi: {
-    color: Theme.colors.accent,
     fontWeight: '700',
     letterSpacing: 0,
   },
@@ -439,15 +443,7 @@ const styles = StyleSheet.create({
     color: Theme.colors.textSecondary,
   },
   progressTrack: {
-    height: 4,
-    backgroundColor: Theme.colors.surfaceElevated,
     marginHorizontal: Theme.spacing.lg,
-    borderRadius: Theme.radius.full,
-    overflow: 'hidden',
-  },
-  progressFill: {
-    height: '100%',
-    backgroundColor: Theme.colors.accent,
   },
   container: {
     flexGrow: 1,
@@ -511,10 +507,6 @@ const styles = StyleSheet.create({
     borderRadius: Theme.radius.lg,
     paddingHorizontal: Theme.spacing.md,
     paddingVertical: 16,
-  },
-  optionCardSelected: {
-    backgroundColor: Theme.colors.accentSoft,
-    borderColor: Theme.colors.accent,
   },
   optionText: {
     fontSize: Theme.fontSize.md,
@@ -589,13 +581,9 @@ const styles = StyleSheet.create({
   },
   nextBtn: {
     flex: 2,
-    backgroundColor: Theme.colors.accent,
     borderRadius: Theme.radius.md,
     paddingVertical: 14,
     alignItems: 'center',
-  },
-  buttonPressed: {
-    backgroundColor: Theme.colors.accentPressed,
   },
   buttonDisabled: {
     opacity: 0.6,

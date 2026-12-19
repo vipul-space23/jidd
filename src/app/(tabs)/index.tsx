@@ -1,21 +1,27 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Image, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { getAvatarById } from '@/components/AvatarPicker';
+import { UserAvatar } from '@/components/AvatarPicker';
+import { getBodyFatOption } from '@/components/BodyFatPicker';
 import { CalorieRing } from '@/components/CalorieRing';
+import { DrinkWaterCard } from '@/components/DrinkWaterCard';
+import { GlassCard } from '@/components/GlassCard';
 import { MacroBar } from '@/components/MacroBar';
+import { CountUp, PressableScale, Reveal } from '@/components/motion';
 import { en } from '@/i18n/en';
 import { getItem, STORAGE_KEYS } from '@/lib/storage';
 import { calculateTargets, getRecommendedSteps } from '@/logic/calculator';
+import { getDailyQuote } from '@/logic/quotes';
 import { useAccent } from '@/theme/AccentContext';
 import { Theme } from '@/theme/theme';
 import type { FoodLogsByDate } from '@/types/food';
 import type { UserProfile } from '@/types/profile';
 
 export default function HomeScreen() {
-  const { accent, setGenderTheme } = useAccent();
+  const { accent, accentSoft, setGenderTheme } = useAccent();
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [consumed, setConsumed] = useState({ calories: 0, protein: 0, carbs: 0, fat: 0 });
   const [loaded, setLoaded] = useState(false);
@@ -69,16 +75,17 @@ export default function HomeScreen() {
     return (
       <View style={styles.centerEmpty}>
         <Text style={styles.emptyText}>{en.dashboard.noProfile}</Text>
-        <Pressable style={styles.ctaBtn} onPress={() => router.push('/onboarding')}>
+        <PressableScale style={[styles.ctaBtn, { backgroundColor: accent }]} onPress={() => router.push('/onboarding')}>
           <Text style={styles.ctaText}>{en.dashboard.startOnboarding}</Text>
-        </Pressable>
+        </PressableScale>
       </View>
     );
   }
 
   const targets = calculateTargets(profile);
   const stepGoal = getRecommendedSteps(profile.goal, profile.activityLevel);
-  const avatar = getAvatarById(profile.avatarId ?? 'flame');
+  const dailyQuote = getDailyQuote();
+  const bodyFatOption = getBodyFatOption(profile.bodyFatPercent, profile.gender);
 
   const consumedCalories = consumed.calories;
   const consumedProtein = consumed.protein;
@@ -86,19 +93,14 @@ export default function HomeScreen() {
   const consumedFat = consumed.fat;
 
   return (
-    <ScrollView
-      style={styles.scroll}
-      contentContainerStyle={styles.container}>
+    <SafeAreaView style={styles.scroll} edges={['top']}>
+      <ScrollView
+        style={styles.scroll}
+        contentContainerStyle={styles.container}>
       {/* Header with Avatar & Name */}
-      <View style={styles.headerRow}>
+      <Reveal style={styles.headerRow}>
         <View style={styles.userRow}>
-          <View
-            style={[
-              styles.avatar,
-              { borderColor: avatar.color, backgroundColor: `${avatar.color}22` },
-            ]}>
-            <Ionicons name={avatar.icon} size={24} color={avatar.color} />
-          </View>
+          <UserAvatar id={profile.avatarId} size={48} borderColor={accent} />
           <View>
             <Text style={styles.greeting}>
               {en.dashboard.greeting}, {profile.name}
@@ -108,86 +110,103 @@ export default function HomeScreen() {
             </Text>
           </View>
         </View>
-      </View>
+      </Reveal>
+
+      {/* Daily Motivational Quote (Pure Black Card, auto-rotates daily) */}
+      <Reveal index={1} style={styles.quoteCard}>
+        <Text style={[styles.quoteMark, { color: accent }]}>&ldquo;</Text>
+        <Text style={styles.quoteText}>{dailyQuote.quote.replace(/^[“"]|[”"]$/g, '')}</Text>
+        <Text style={styles.quoteAuthor}>— {dailyQuote.author}</Text>
+      </Reveal>
 
       {/* Calorie Ring Card */}
-      <View style={styles.card}>
-        <Text style={styles.cardTitle}>{en.dashboard.dailyTargetsTitle}</Text>
-        <View style={styles.ringWrap}>
-          <CalorieRing
-            consumed={consumedCalories}
-            target={targets.targetCalories}
-          />
-        </View>
+      <Reveal index={2}>
+        <GlassCard style={styles.card}>
+          <Text style={styles.cardTitle}>{en.dashboard.dailyTargetsTitle}</Text>
+          <View style={styles.ringWrap}>
+            <CalorieRing
+              consumed={consumedCalories}
+              target={targets.targetCalories}
+            />
+          </View>
 
-        <View style={styles.macros}>
-          <MacroBar
-            label={en.dashboard.protein}
-            consumed={consumedProtein}
-            target={targets.proteinG}
-            color={accent}
-          />
-          <MacroBar
-            label={en.dashboard.carbs}
-            consumed={consumedCarbs}
-            target={targets.carbsG}
-            color={Theme.colors.success}
-          />
-          <MacroBar
-            label={en.dashboard.fat}
-            consumed={consumedFat}
-            target={targets.fatG}
-            color={Theme.colors.warning}
-          />
-        </View>
-      </View>
+          <View style={styles.macros}>
+            <MacroBar
+              label={en.dashboard.protein}
+              consumed={consumedProtein}
+              target={targets.proteinG}
+              color={accent}
+            />
+            <MacroBar
+              label={en.dashboard.carbs}
+              consumed={consumedCarbs}
+              target={targets.carbsG}
+              color={Theme.colors.success}
+            />
+            <MacroBar
+              label={en.dashboard.fat}
+              consumed={consumedFat}
+              target={targets.fatG}
+              color={Theme.colors.warning}
+            />
+          </View>
+        </GlassCard>
+      </Reveal>
 
       {/* Daily Steps Target Card */}
-      <View style={styles.card}>
-        <View style={styles.stepsHead}>
-          <View style={styles.stepsTitleRow}>
-            <Ionicons name="footsteps" size={18} color={accent} />
-            <Text style={styles.cardTitle}>Daily Steps Target</Text>
-          </View>
-          <Text style={[styles.stepsNum, { color: accent }]}>
-            {stepGoal.steps.toLocaleString()}
-          </Text>
-        </View>
-        <Text style={styles.stepsMeta}>
-          ~{stepGoal.approxKm} km / day • For {profile.goal.replace('_', ' ')}
-        </Text>
-        <Text style={styles.formulaNote}>{stepGoal.note}</Text>
-      </View>
+      <Reveal index={3}>
+        <GlassCard style={styles.stepsCard}>
+          <View style={styles.stepsRow}>
+            <View style={[styles.stepsIconBox, { backgroundColor: accentSoft }]}>
+              <Ionicons name="footsteps" size={24} color={accent} />
+            </View>
 
-      {/* Formula & Stats Breakdown */}
-      <View style={styles.card}>
-        <Text style={styles.cardTitle}>{en.dashboard.breakdownTitle}</Text>
+            <View style={styles.stepsInfo}>
+              <Text style={styles.cardTitle}>Daily Steps Target</Text>
+              <Text style={styles.stepsMeta}>
+                ~{stepGoal.approxKm} km / day • {profile.goal.replace('_', ' ')}
+              </Text>
+              <Text style={styles.stepsNote}>{stepGoal.note}</Text>
+            </View>
 
-        <View style={styles.statGrid}>
-          <View style={styles.statBox}>
-            <Text style={styles.statLabel}>{en.dashboard.leanMass}</Text>
-            <Text style={styles.statValue}>{targets.leanMassKg} kg</Text>
+            <View style={styles.stepsRight}>
+              <CountUp value={stepGoal.steps} style={[styles.stepsNum, { color: accent }]} />
+              <Text style={styles.stepsUnit}>steps</Text>
+            </View>
           </View>
-          <View style={styles.statBox}>
-            <Text style={styles.statLabel}>{en.dashboard.bmr}</Text>
-            <Text style={styles.statValue}>{targets.bmr} kcal</Text>
-          </View>
-          <View style={styles.statBox}>
-            <Text style={styles.statLabel}>{en.dashboard.tdee}</Text>
-            <Text style={styles.statValue}>{targets.tdee} kcal</Text>
-          </View>
-        </View>
+        </GlassCard>
+      </Reveal>
 
-        <Text style={styles.formulaNote}>
-          {targets.formulaUsed === 'katch_mcardle'
-            ? en.dashboard.formulaKatch
-            : en.dashboard.formulaMifflin}
-        </Text>
-        {targets.safetyFloorApplied ? (
-          <Text style={styles.floorNote}>{en.dashboard.safetyFloorNote}</Text>
-        ) : null}
-      </View>
-    </ScrollView>
+      {/* Drink Water Tracker with Animation Video */}
+      <Reveal index={4}>
+        <DrinkWaterCard />
+      </Reveal>
+
+      {/* Body Fat Estimate Card */}
+      {bodyFatOption ? (
+        <Reveal index={5}>
+          <GlassCard style={styles.bfCard}>
+            <View style={styles.bfRow}>
+              <Image
+                source={bodyFatOption.image}
+                style={[styles.bfThumb, { borderColor: accent }]}
+                resizeMode="cover"
+              />
+              <View style={styles.bfInfo}>
+                <Text style={styles.cardTitle}>Your Body Fat</Text>
+                <Text style={[styles.bfPct, { color: accent }]}>
+                  You&apos;re at {bodyFatOption.label} ({bodyFatOption.desc})
+                </Text>
+                <Text style={styles.stepsNote}>
+                  Lean mass: {targets.leanMassKg} kg • Used for your protein & calorie targets
+                </Text>
+              </View>
+            </View>
+          </GlassCard>
+        </Reveal>
+      ) : null}
+      </ScrollView>
+    </SafeAreaView>
   );
 }
 
@@ -214,7 +233,6 @@ const styles = StyleSheet.create({
     fontSize: Theme.fontSize.md,
   },
   ctaBtn: {
-    backgroundColor: Theme.colors.accent,
     paddingHorizontal: 20,
     paddingVertical: 12,
     borderRadius: Theme.radius.md,
@@ -266,11 +284,6 @@ const styles = StyleSheet.create({
     fontWeight: '700',
   },
   card: {
-    backgroundColor: Theme.colors.surface,
-    borderColor: Theme.colors.border,
-    borderWidth: 1,
-    borderRadius: Theme.radius.lg,
-    padding: Theme.spacing.md,
     gap: Theme.spacing.md,
   },
   cardTitle: {
@@ -317,24 +330,94 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     fontWeight: '600',
   },
-  stepsHead: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
+  stepsCard: {
+    paddingVertical: Theme.spacing.md,
   },
-  stepsTitleRow: {
+  stepsRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
+    gap: Theme.spacing.sm,
+  },
+  stepsIconBox: {
+    width: 46,
+    height: 46,
+    borderRadius: Theme.radius.full,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  stepsInfo: {
+    flex: 1,
+    gap: 2,
+  },
+  stepsRight: {
+    alignItems: 'flex-end',
   },
   stepsNum: {
-    fontSize: Theme.fontSize.xl,
+    fontSize: Theme.fontSize.lg,
     fontWeight: '900',
+  },
+  stepsUnit: {
+    fontSize: 10,
+    fontWeight: '700',
+    color: Theme.colors.textSecondary,
+    textTransform: 'uppercase',
   },
   stepsMeta: {
     fontSize: Theme.fontSize.xs,
     fontWeight: '700',
     color: Theme.colors.textSecondary,
     textTransform: 'capitalize',
+  },
+  stepsNote: {
+    fontSize: 11,
+    color: Theme.colors.textMuted,
+    lineHeight: 15,
+  },
+  quoteCard: {
+    backgroundColor: '#000000',
+    borderColor: '#1E1E28',
+    borderWidth: 1,
+    borderRadius: Theme.radius.lg,
+    padding: Theme.spacing.md,
+    gap: 4,
+  },
+  quoteMark: {
+    fontSize: 28,
+    fontWeight: '900',
+    lineHeight: 28,
+  },
+  quoteText: {
+    fontSize: Theme.fontSize.sm,
+    fontWeight: '600',
+    color: Theme.colors.text,
+    lineHeight: 20,
+  },
+  quoteAuthor: {
+    fontSize: Theme.fontSize.xs,
+    color: Theme.colors.textSecondary,
+    textAlign: 'right',
+    marginTop: 2,
+  },
+  bfCard: {
+    padding: Theme.spacing.sm,
+  },
+  bfRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Theme.spacing.md,
+  },
+  bfThumb: {
+    width: 64,
+    height: 76,
+    borderRadius: Theme.radius.md,
+    borderWidth: 1.5,
+  },
+  bfInfo: {
+    flex: 1,
+    gap: 3,
+  },
+  bfPct: {
+    fontSize: Theme.fontSize.sm,
+    fontWeight: '800',
   },
 });

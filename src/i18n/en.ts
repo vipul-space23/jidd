@@ -137,6 +137,8 @@ export const en = {
     repsPlaceholder: 'Reps',
     weightPlaceholder: 'kg',
     noExercisesToLog: 'No exercises planned for this day yet.',
+    playlistTitle: 'Gym Playlist',
+    playlistSubtitle: 'Open workout music on YouTube',
   },
   food: {
     meals: {
@@ -156,8 +158,6 @@ export const en = {
     dailyTotals: 'Today',
     generateCombo: 'Generate Meal Combo',
     nextCombo: 'Shuffle Combo',
-    addComboToday: 'Add All to Today',
-    comboAdded: 'Added to today!',
   },
   plan: {
     title: '90-Day Plan',

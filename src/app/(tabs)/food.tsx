@@ -4,7 +4,6 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   Animated,
   Platform,
-  Pressable,
   ScrollView,
   StyleSheet,
   Text,
@@ -12,15 +11,17 @@ import {
   View,
 } from 'react-native';
 
-import { FoodDishBadge } from '@/components/FoodDishBadge';
+import { FoodDishBadge, ProteinTag } from '@/components/FoodDishBadge';
+import { FoodSheet } from '@/components/FoodSheet';
+import { GlassCard } from '@/components/GlassCard';
 import { MacroBar } from '@/components/MacroBar';
+import { PressableScale, Reveal } from '@/components/motion';
 import foodsRaw from '@/data/foods.json';
 import { en } from '@/i18n/en';
 import { getItem, setItem, STORAGE_KEYS } from '@/lib/storage';
 import { calculateTargets } from '@/logic/calculator';
 import {
   comboToLoggedEntries,
-  type GeneratedDayCombo,
   generateDayCombo,
 } from '@/logic/mealGenerator';
 import { useAccent } from '@/theme/AccentContext';
@@ -37,10 +38,19 @@ const BASE_FOODS = foodsRaw as FoodItem[];
 const MEALS: MealType[] = ['breakfast', 'lunch', 'dinner', 'snacks'];
 const USE_NATIVE_DRIVER = Platform.OS !== 'web';
 
-type ActivePanel = 'none' | 'search' | 'combo' | 'custom';
+type ActivePanel = 'none' | 'search' | 'custom';
 
 function getTodayDateString(): string {
   return new Date().toISOString().slice(0, 10);
+}
+
+/** Meal most likely being logged right now, so the right tab is already open. */
+function getMealForNow(): MealType {
+  const hour = new Date().getHours();
+  if (hour < 11) return 'breakfast';
+  if (hour < 16) return 'lunch';
+  if (hour < 19) return 'snacks';
+  return 'dinner';
 }
 
 function makeEntryId(): string {
@@ -51,10 +61,12 @@ function FoodEntryRow({
   entry,
   onToggle,
   onRemove,
+  onOpenPhoto,
 }: {
   entry: LoggedFoodEntry;
   onToggle: () => void;
   onRemove: () => void;
+  onOpenPhoto: () => void;
 }) {
   const eaten = entry.eaten === true;
   const [pop] = useState(() => new Animated.Value(1));
@@ -74,25 +86,28 @@ function FoodEntryRow({
         eaten && styles.entryRowEaten,
         { transform: [{ scale: pop }] },
       ]}>
-      <Pressable onPress={handlePress} hitSlop={8}>
+      <PressableScale onPress={handlePress} hitSlop={8}>
         <Ionicons
           name={eaten ? 'checkbox' : 'square-outline'}
           size={22}
           color={eaten ? Theme.colors.success : Theme.colors.textMuted}
         />
-      </Pressable>
-      <FoodDishBadge name={entry.name} size={34} animate={eaten} />
-      <Pressable style={styles.flex1} onPress={handlePress}>
+      </PressableScale>
+      <PressableScale onPress={onOpenPhoto} accessibilityLabel={`View photo of ${entry.name}`}>
+        <FoodDishBadge foodId={entry.foodId} name={entry.name} size={52} popOn={eaten} />
+      </PressableScale>
+      <PressableScale style={styles.foodInfo} onPress={handlePress}>
         <Text style={[styles.foodName, eaten && styles.foodNameEaten]}>
           {entry.name} × {entry.qty}
         </Text>
         <Text style={styles.foodMeta}>
-          {entry.calories} kcal • {entry.protein}g P • {eaten ? 'Eaten' : 'Tap when eaten'}
+          {entry.calories} kcal • {eaten ? 'Eaten' : 'Tap when eaten'}
         </Text>
-      </Pressable>
-      <Pressable onPress={onRemove} hitSlop={8}>
+        <ProteinTag grams={entry.protein} />
+      </PressableScale>
+      <PressableScale onPress={onRemove} hitSlop={8}>
         <Ionicons name="trash-outline" size={18} color={Theme.colors.textMuted} />
-      </Pressable>
+      </PressableScale>
     </Animated.View>
   );
 }
@@ -100,7 +115,8 @@ function FoodEntryRow({
 export default function FoodScreen() {
   const { accent } = useAccent();
   const [date] = useState(getTodayDateString);
-  const [meal, setMeal] = useState<MealType>('breakfast');
+  const [meal, setMeal] = useState<MealType>(getMealForNow);
+  const [openFood, setOpenFood] = useState<FoodItem | null>(null);
   const [panel, setPanel] = useState<ActivePanel>('none');
 
   const [profile, setProfile] = useState<UserProfile | null>(null);
@@ -112,10 +128,6 @@ export default function FoodScreen() {
   const [selectedFood, setSelectedFood] = useState<FoodItem | null>(null);
   const [qty, setQty] = useState('1');
 
-  // Combo state
-  const [comboSeed, setComboSeed] = useState(0);
-  const [combo, setCombo] = useState<GeneratedDayCombo | null>(null);
-  const [comboAdded, setComboAdded] = useState(false);
   const [genPulse] = useState(() => new Animated.Value(1));
 
   const isFirstTimeEmpty = todayEntries.length === 0 && panel === 'none';
@@ -224,22 +236,21 @@ export default function FoodScreen() {
     await saveEntries(todayEntries.filter((e) => e.id !== id));
   };
 
-  const handleGenerateCombo = () => {
-    const nextSeed = combo ? comboSeed + 1 : comboSeed;
-    setComboSeed(nextSeed);
-    setCombo(generateDayCombo(targets, nextSeed));
-    setComboAdded(false);
-    setPanel('combo');
-  };
+  const hasGenerated = todayEntries.some((e) => e.generated);
+  // A generated meal that was already eaten is finished, so it is not filled again.
+  const finishedMeals = new Set(
+    todayEntries.filter((e) => e.generated && e.eaten === true).map((e) => e.meal)
+  );
+  const allFinished = finishedMeals.size === MEALS.length;
 
-  const handleGenerateAndFill = async () => {
-    const nextSeed = combo ? comboSeed + 1 : comboSeed;
-    setComboSeed(nextSeed);
-    const nextCombo = generateDayCombo(targets, nextSeed);
-    setCombo(nextCombo);
-    await saveEntries(comboToLoggedEntries(nextCombo));
-    setComboAdded(true);
+  /** Fills the day. Foods that were eaten or added by hand are always kept. */
+  const handleGenerate = async () => {
+    const kept = todayEntries.filter((e) => e.eaten === true || !e.generated);
+    const fresh = comboToLoggedEntries(generateDayCombo(targets, 0)).filter(
+      (e) => !finishedMeals.has(e.meal)
+    );
     setPanel('none');
+    await saveEntries([...kept, ...fresh]);
   };
 
   const handleSaveCustom = async () => {
@@ -269,7 +280,8 @@ export default function FoodScreen() {
   return (
     <ScrollView style={styles.scroll} contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
       {/* 1. Simple Daily Totals */}
-      <View style={styles.card}>
+      <Reveal>
+      <GlassCard style={styles.card}>
         <View style={styles.rowBetween}>
           <Text style={styles.cardTitle}>{en.food.dailyTotals}</Text>
           <Text style={[styles.kcalText, { color: accent }]}>
@@ -280,13 +292,14 @@ export default function FoodScreen() {
         <MacroBar label={en.dashboard.protein} consumed={Math.round(totals.protein)} target={targets?.proteinG ?? 120} color={accent} />
         <MacroBar label={en.dashboard.carbs} consumed={Math.round(totals.carbs)} target={targets?.carbsG ?? 220} color={Theme.colors.success} />
         <MacroBar label={en.dashboard.fat} consumed={Math.round(totals.fat)} target={targets?.fatG ?? 60} color={Theme.colors.warning} />
-      </View>
+      </GlassCard>
+      </Reveal>
 
       {/* First-time empty state: Big interactive Generate hero button */}
       {isFirstTimeEmpty ? (
         <Animated.View style={{ transform: [{ scale: genPulse }] }}>
-          <Pressable
-            onPress={() => void handleGenerateAndFill()}
+          <PressableScale
+            onPress={() => void handleGenerate()}
             style={[styles.heroGenBtn, { backgroundColor: accent }]}>
             <Ionicons name="sparkles" size={22} color={Theme.colors.text} />
             <View>
@@ -295,48 +308,44 @@ export default function FoodScreen() {
                 Natural Indian whole foods matched to your target
               </Text>
             </View>
-          </Pressable>
+          </PressableScale>
         </Animated.View>
       ) : null}
 
       {/* 2. Clean 3-Button Action Bar */}
       <View style={styles.actionRow}>
-        <Pressable
+        <PressableScale
           onPress={() => setPanel((p) => (p === 'search' ? 'none' : 'search'))}
-          style={[
-            styles.actionBtn,
-            panel === 'search' && { borderColor: accent, backgroundColor: Theme.colors.surfaceElevated },
-          ]}>
-          <Ionicons name="search" size={18} color={panel === 'search' ? accent : Theme.colors.text} />
-          <Text style={styles.actionText}>Add Food</Text>
-        </Pressable>
-
-        <Pressable
-          onPress={handleGenerateCombo}
-          style={[
-            styles.actionBtn,
-            panel === 'combo' && { borderColor: accent, backgroundColor: Theme.colors.surfaceElevated },
-          ]}>
-          <Ionicons name="shuffle" size={18} color={panel === 'combo' ? accent : Theme.colors.text} />
-          <Text style={styles.actionText}>Generate</Text>
-        </Pressable>
-
-        <Pressable
-          onPress={() => router.push('/foods-explore')}
           style={[styles.actionBtn, { backgroundColor: accent, borderColor: accent }]}>
+          <Ionicons name={panel === 'search' ? 'close' : 'add'} size={18} color={Theme.colors.text} />
+          <Text style={styles.actionText}>Add Food</Text>
+        </PressableScale>
+
+        <PressableScale
+          onPress={() => void handleGenerate()}
+          disabled={allFinished}
+          style={[styles.actionBtn, styles.generateBtn, allFinished && styles.disabled]}>
+          <Ionicons name="shuffle" size={18} color={Theme.colors.text} />
+          <Text style={styles.actionText}>{allFinished ? 'All Meals Eaten' : hasGenerated ? 'Generate Another' : 'Generate'}</Text>
+        </PressableScale>
+
+        <PressableScale
+          onPress={() => router.push('/foods-explore')}
+          style={styles.actionBtn}>
           <Ionicons name="restaurant-outline" size={18} color={Theme.colors.text} />
           <Text style={styles.actionText}>Explore</Text>
-        </Pressable>
+        </PressableScale>
       </View>
 
       {/* Active Panel (only ONE shows at a time) */}
       {panel === 'search' ? (
-        <View style={styles.card}>
+        <Reveal>
+        <GlassCard style={styles.card}>
           <View style={styles.rowBetween}>
             <Text style={styles.label}>Add to {en.food.meals[meal]}</Text>
-            <Pressable onPress={() => setPanel('custom')}>
+            <PressableScale onPress={() => setPanel('custom')}>
               <Text style={[styles.linkText, { color: accent }]}>+ Custom</Text>
-            </Pressable>
+            </PressableScale>
           </View>
           <TextInput
             style={styles.input}
@@ -351,19 +360,22 @@ export default function FoodScreen() {
           {filteredFoods.length > 0 && !selectedFood ? (
             <View style={styles.dropdown}>
               {filteredFoods.map((item) => (
-                <Pressable
+                <PressableScale
                   key={item.id}
                   style={styles.dropdownItem}
                   onPress={() => {
                     setSelectedFood(item);
                     setQuery(item.name);
                   }}>
-                  <FoodDishBadge name={item.name} size={30} />
-                  <View style={styles.flex1}>
+                  <PressableScale onPress={() => setOpenFood(item)} accessibilityLabel={`View photo of ${item.name}`}>
+                    <FoodDishBadge foodId={item.id} name={item.name} size={48} />
+                  </PressableScale>
+                  <View style={styles.foodInfo}>
                     <Text style={styles.foodName}>{item.name}</Text>
-                    <Text style={styles.foodMeta}>{item.unit} • {item.calories} kcal • {item.protein}g P</Text>
+                    <Text style={styles.foodMeta}>{item.unit} • {item.calories} kcal</Text>
+                    <ProteinTag grams={item.protein} />
                   </View>
-                </Pressable>
+                </PressableScale>
               ))}
             </View>
           ) : null}
@@ -373,22 +385,24 @@ export default function FoodScreen() {
               <View style={styles.qtyRow}>
                 <Text style={styles.foodMeta}>Qty</Text>
                 <TextInput style={styles.qtyInput} value={qty} onChangeText={setQty} keyboardType="decimal-pad" />
-                <Pressable style={[styles.primaryBtn, { backgroundColor: accent }]} onPress={() => void handleAddFood()}>
+                <PressableScale style={[styles.primaryBtn, { backgroundColor: accent }]} onPress={() => void handleAddFood()}>
                   <Text style={styles.primaryBtnText}>Add</Text>
-                </Pressable>
+                </PressableScale>
               </View>
             </View>
           ) : null}
-        </View>
+        </GlassCard>
+        </Reveal>
       ) : null}
 
       {panel === 'custom' ? (
-        <View style={styles.card}>
+        <Reveal>
+        <GlassCard style={styles.card}>
           <View style={styles.rowBetween}>
             <Text style={styles.label}>Custom Food</Text>
-            <Pressable onPress={() => setPanel('search')}>
+            <PressableScale onPress={() => setPanel('search')}>
               <Text style={styles.foodMeta}>Back</Text>
-            </Pressable>
+            </PressableScale>
           </View>
           <TextInput style={styles.input} placeholder="Food name" placeholderTextColor={Theme.colors.textMuted} value={cName} onChangeText={setCName} />
           <TextInput style={styles.input} placeholder="Unit (e.g. 1 bowl)" placeholderTextColor={Theme.colors.textMuted} value={cUnit} onChangeText={setCUnit} />
@@ -398,66 +412,11 @@ export default function FoodScreen() {
             <TextInput style={styles.macroInput} placeholder="C (g)" placeholderTextColor={Theme.colors.textMuted} keyboardType="decimal-pad" value={cCarb} onChangeText={setCCarb} />
             <TextInput style={styles.macroInput} placeholder="F (g)" placeholderTextColor={Theme.colors.textMuted} keyboardType="decimal-pad" value={cFat} onChangeText={setCFat} />
           </View>
-          <Pressable style={[styles.primaryBtn, { backgroundColor: accent }]} onPress={() => void handleSaveCustom()}>
+          <PressableScale style={[styles.primaryBtn, { backgroundColor: accent }]} onPress={() => void handleSaveCustom()}>
             <Text style={styles.primaryBtnText}>Save Food</Text>
-          </Pressable>
-        </View>
-      ) : null}
-
-      {panel === 'combo' && combo ? (
-        <View style={styles.card}>
-          <View style={styles.rowBetween}>
-            <View style={styles.flex1}>
-              <Text style={styles.cardTitle}>{combo.label}</Text>
-              <Text style={styles.foodMeta}>
-                {combo.totals.calories} kcal • {combo.totals.protein}g P • {combo.totals.carbs}g C • {combo.totals.fat}g F
-              </Text>
-            </View>
-            <Pressable
-              onPress={handleGenerateCombo}
-              style={[styles.shuffleChip, { borderColor: accent }]}>
-              <Ionicons name="shuffle" size={14} color={accent} />
-              <Text style={[styles.linkText, { color: accent }]}>Shuffle</Text>
-            </Pressable>
-          </View>
-
-          {MEALS.map((m) => (
-            <View key={m} style={styles.comboBlock}>
-              <Text style={[styles.label, { color: accent }]}>{en.food.meals[m]}</Text>
-              {combo.meals[m].map((it, idx) => (
-                <View key={`${m}-${it.food.id}-${idx}`} style={styles.comboItemCard}>
-                  <FoodDishBadge name={it.food.name} size={34} animate />
-                  <View style={styles.flex1}>
-                    <Text style={styles.foodName}>{it.food.name}</Text>
-                    <Text style={styles.foodMeta}>
-                      {Math.round(it.food.calories * it.qty)} kcal • {(it.food.protein * it.qty).toFixed(1)}g P
-                    </Text>
-                  </View>
-                  <View style={styles.qtyPill}>
-                    <Text style={styles.qtyPillText}>× {it.qty}</Text>
-                  </View>
-                </View>
-              ))}
-            </View>
-          ))}
-
-          <Pressable
-            disabled={comboAdded}
-            style={[
-              styles.primaryBtn,
-              { backgroundColor: comboAdded ? Theme.colors.success : accent },
-            ]}
-            onPress={async () => {
-              if (!combo || comboAdded) return;
-              await saveEntries(comboToLoggedEntries(combo));
-              setComboAdded(true);
-              setPanel('none');
-            }}>
-            <Text style={styles.primaryBtnText}>
-              {comboAdded ? en.food.comboAdded : en.food.addComboToday}
-            </Text>
-          </Pressable>
-        </View>
+          </PressableScale>
+        </GlassCard>
+        </Reveal>
       ) : null}
 
       {/* 3. Meal Tabs */}
@@ -465,7 +424,7 @@ export default function FoodScreen() {
         {MEALS.map((m) => {
           const active = m === meal;
           return (
-            <Pressable
+            <PressableScale
               key={m}
               onPress={() => setMeal(m)}
               style={[
@@ -475,7 +434,7 @@ export default function FoodScreen() {
               <Text style={[styles.mealTabText, active && styles.mealTabTextActive]}>
                 {en.food.meals[m]}
               </Text>
-            </Pressable>
+            </PressableScale>
           );
         })}
       </View>
@@ -486,20 +445,24 @@ export default function FoodScreen() {
           {en.food.meals[meal]} eaten: {mealEatenKcal} kcal
         </Text>
         {mealEntries.length === 0 ? (
-          <View style={styles.emptyCard}>
+          <Reveal key={meal} style={styles.emptyCard}>
             <Text style={styles.foodMeta}>{en.food.emptyMeal}</Text>
-          </View>
+          </Reveal>
         ) : (
-          mealEntries.map((entry) => (
-            <FoodEntryRow
-              key={entry.id}
-              entry={entry}
-              onToggle={() => void handleToggleEaten(entry.id)}
-              onRemove={() => void handleRemoveEntry(entry.id)}
-            />
+          mealEntries.map((entry, idx) => (
+            <Reveal key={entry.id} index={idx}>
+              <FoodEntryRow
+                entry={entry}
+                onToggle={() => void handleToggleEaten(entry.id)}
+                onRemove={() => void handleRemoveEntry(entry.id)}
+                onOpenPhoto={() => setOpenFood({ ...entry, id: entry.foodId })}
+              />
+            </Reveal>
           ))
         )}
       </View>
+
+      <FoodSheet food={openFood} onClose={() => setOpenFood(null)} />
     </ScrollView>
   );
 }
@@ -508,13 +471,9 @@ const styles = StyleSheet.create({
   scroll: { flex: 1, backgroundColor: Theme.colors.background },
   container: { padding: Theme.spacing.md, gap: Theme.spacing.md, paddingBottom: Theme.spacing.xl },
   flex1: { flex: 1 },
+  foodInfo: { flex: 1, gap: 3 },
   rowBetween: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   card: {
-    backgroundColor: Theme.colors.surface,
-    borderColor: Theme.colors.border,
-    borderWidth: 1,
-    borderRadius: Theme.radius.lg,
-    padding: Theme.spacing.md,
     gap: Theme.spacing.sm,
   },
   cardTitle: { fontSize: Theme.fontSize.md, fontWeight: '800', color: Theme.colors.text },
@@ -533,8 +492,10 @@ const styles = StyleSheet.create({
     borderColor: Theme.colors.border,
     borderWidth: 1,
     borderRadius: Theme.radius.md,
-    paddingVertical: 12,
+    paddingVertical: 14,
   },
+  generateBtn: { flex: 1.5 },
+  disabled: { opacity: 0.5 },
   actionText: { color: Theme.colors.text, fontSize: Theme.fontSize.xs, fontWeight: '800' },
   heroGenBtn: {
     flexDirection: 'row',
@@ -602,43 +563,10 @@ const styles = StyleSheet.create({
     fontSize: Theme.fontSize.xs,
     textAlign: 'center',
   },
-  comboBlock: { gap: 6, paddingTop: 6 },
-  shuffleChip: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-    borderWidth: 1,
-    borderRadius: Theme.radius.full,
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-  },
-  comboItemCard: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: Theme.spacing.sm,
-    backgroundColor: Theme.colors.surfaceElevated,
-    borderColor: Theme.colors.border,
-    borderWidth: 1,
-    borderRadius: Theme.radius.md,
-    padding: 8,
-  },
-  qtyPill: {
-    backgroundColor: Theme.colors.surface,
-    borderColor: Theme.colors.border,
-    borderWidth: 1,
-    borderRadius: Theme.radius.full,
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-  },
-  qtyPillText: {
-    fontSize: 11,
-    fontWeight: '800',
-    color: Theme.colors.text,
-  },
   mealTabs: { flexDirection: 'row', gap: Theme.spacing.xs },
   mealTab: {
     flex: 1,
-    paddingVertical: 9,
+    paddingVertical: 12,
     borderRadius: Theme.radius.full,
     backgroundColor: Theme.colors.surface,
     borderWidth: 1,

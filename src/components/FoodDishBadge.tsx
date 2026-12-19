@@ -1,70 +1,72 @@
-import { useEffect, useState } from 'react';
-import { Animated, Easing, Platform, StyleSheet, Text } from 'react-native';
+import { Image } from 'expo-image';
+import { StyleSheet, Text, View } from 'react-native';
 
+import { Pop } from '@/components/motion';
+import { FOOD_PHOTOS } from '@/logic/foodPhotos';
 import { getFoodEmoji } from '@/logic/mealGenerator';
+import { useAccent } from '@/theme/AccentContext';
 import { Theme } from '@/theme/theme';
 
-const USE_NATIVE_DRIVER = Platform.OS !== 'web';
-
 interface FoodDishBadgeProps {
+  foodId: string;
   name: string;
   size?: number;
-  animate?: boolean;
+  /** Bounces once each time this changes. */
+  popOn?: unknown;
 }
 
-export function FoodDishBadge({ name, size = 38, animate = false }: FoodDishBadgeProps) {
-  const [scale] = useState(() => new Animated.Value(animate ? 0.6 : 1));
-
-  useEffect(() => {
-    if (!animate) return;
-    Animated.spring(scale, {
-      toValue: 1,
-      friction: 5,
-      tension: 90,
-      useNativeDriver: USE_NATIVE_DRIVER,
-    }).start();
-    const bob = Animated.loop(
-      Animated.sequence([
-        Animated.timing(scale, {
-          toValue: 1.07,
-          duration: 1400,
-          easing: Easing.inOut(Easing.sin),
-          useNativeDriver: USE_NATIVE_DRIVER,
-        }),
-        Animated.timing(scale, {
-          toValue: 1,
-          duration: 1400,
-          easing: Easing.inOut(Easing.sin),
-          useNativeDriver: USE_NATIVE_DRIVER,
-        }),
-      ])
-    );
-    bob.start();
-    return () => bob.stop();
-  }, [animate, scale]);
-
+/** Real photo of the dish; foods the user added themselves fall back to an emoji. */
+export function FoodDishBadge({ foodId, name, size = 48, popOn }: FoodDishBadgeProps) {
+  const photo = FOOD_PHOTOS[foodId];
   return (
-    <Animated.View
-      style={[
-        styles.badge,
-        {
-          width: size,
-          height: size,
-          borderRadius: size / 2,
-          transform: [{ scale }],
-        },
-      ]}>
-      <Text style={{ fontSize: Math.round(size * 0.52) }}>{getFoodEmoji(name)}</Text>
-    </Animated.View>
+    <Pop trigger={popOn}>
+      <View style={[styles.badge, { width: size, height: size, borderRadius: size * 0.24 }]}>
+        {photo ? (
+          <Image
+            source={photo.source}
+            style={styles.photo}
+            contentFit="cover"
+            transition={150}
+            recyclingKey={foodId}
+            accessibilityLabel={name}
+          />
+        ) : (
+          <Text style={{ fontSize: Math.round(size * 0.52) }}>{getFoodEmoji(name)}</Text>
+        )}
+      </View>
+    </Pop>
+  );
+}
+
+/** Protein amount as a coloured tag, so it stands out from the other numbers. */
+export function ProteinTag({ grams }: { grams: number }) {
+  const { accent, accentSoft } = useAccent();
+  return (
+    <View style={[styles.tag, { backgroundColor: accentSoft }]}>
+      <Text style={[styles.tagText, { color: accent }]}>{Number(grams.toFixed(1))}g protein</Text>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
   badge: {
     backgroundColor: Theme.colors.surfaceElevated,
-    borderColor: Theme.colors.border,
-    borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
+    overflow: 'hidden',
+  },
+  photo: {
+    width: '100%',
+    height: '100%',
+  },
+  tag: {
+    alignSelf: 'flex-start',
+    borderRadius: Theme.radius.full,
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+  },
+  tagText: {
+    fontSize: Theme.fontSize.xs,
+    fontWeight: '800',
   },
 });

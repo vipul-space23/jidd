@@ -1,17 +1,30 @@
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useMemo, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 
-import { FoodDishBadge } from '@/components/FoodDishBadge';
+import { FoodDishBadge, ProteinTag } from '@/components/FoodDishBadge';
+import { FoodSheet } from '@/components/FoodSheet';
+import {
+  AllSectionsButton,
+  type FoodSection,
+  FoodSectionTiles,
+} from '@/components/FoodSectionTiles';
+import { Pop, PressableScale, Reveal } from '@/components/motion';
 import foodsRaw from '@/data/foods.json';
-import { en } from '@/i18n/en';
 import { getItem, setItem, STORAGE_KEYS } from '@/lib/storage';
+import { isNonVeg } from '@/logic/foodDiet';
 import { useAccent } from '@/theme/AccentContext';
 import { Theme } from '@/theme/theme';
 import type { FoodItem, FoodLogsByDate, LoggedFoodEntry, MealType } from '@/types/food';
 
 const BASE_FOODS = foodsRaw as FoodItem[];
-const MEALS: MealType[] = ['breakfast', 'lunch', 'dinner', 'snacks'];
+
+const DIETS = [
+  { key: 'veg', label: 'Veg', color: Theme.colors.success },
+  { key: 'nonveg', label: 'Non-Veg', color: Theme.colors.danger },
+] as const;
+
+type Diet = (typeof DIETS)[number]['key'];
 
 function makeEntryId(): string {
   return `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
@@ -108,9 +121,12 @@ function classifyMeal(food: FoodItem): MealType {
 
 export default function FoodsExploreScreen() {
   const { accent } = useAccent();
-  const [meal, setMeal] = useState<MealType>('breakfast');
+  const [section, setSection] = useState<FoodSection | null>(null);
+  // Protein list only: null shows both
+  const [diet, setDiet] = useState<Diet | null>(null);
   const [query, setQuery] = useState('');
   const [customFoods, setCustomFoods] = useState<FoodItem[]>([]);
+  const [openFood, setOpenFood] = useState<FoodItem | null>(null);
   const [addedId, setAddedId] = useState<string | null>(null);
 
   useFocusEffect(
@@ -125,14 +141,17 @@ export default function FoodsExploreScreen() {
     }, [])
   );
 
+  const allFoods = useMemo(() => [...customFoods, ...BASE_FOODS], [customFoods]);
   const items = useMemo(() => {
     const q = query.trim().toLowerCase();
-    const all = [...customFoods, ...BASE_FOODS];
-    return all.filter((f) => {
-      if (q) return f.name.toLowerCase().includes(q);
-      return classifyMeal(f) === meal;
-    });
-  }, [customFoods, meal, query]);
+    if (q) return allFoods.filter((f) => f.name.toLowerCase().includes(q));
+    if (section === 'protein') {
+      return allFoods
+        .filter((f) => !diet || isNonVeg(f) === (diet === 'nonveg'))
+        .sort((a, b) => b.protein - a.protein);
+    }
+    return allFoods.filter((f) => classifyMeal(f) === section);
+  }, [allFoods, diet, query, section]);
 
   const handleAdd = async (food: FoodItem) => {
     const today = new Date().toISOString().slice(0, 10);
@@ -143,7 +162,7 @@ export default function FoodsExploreScreen() {
       name: food.name,
       unit: food.unit,
       qty: 1,
-      meal,
+      meal: section && section !== 'protein' ? section : classifyMeal(food),
       calories: food.calories,
       protein: food.protein,
       carbs: food.carbs,
@@ -159,7 +178,7 @@ export default function FoodsExploreScreen() {
   };
 
   return (
-    <ScrollView style={styles.scroll} contentContainerStyle={styles.container}>
+    <ScrollView style={styles.scroll} contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
       <TextInput
         style={styles.search}
         value={query}
@@ -168,52 +187,82 @@ export default function FoodsExploreScreen() {
         placeholderTextColor={Theme.colors.textMuted}
       />
 
-      <View style={styles.tabs}>
-        {MEALS.map((m) => {
-          const active = m === meal;
-          return (
-            <Pressable
-              key={m}
-              onPress={() => setMeal(m)}
-              style={[
-                styles.tab,
-                active && { backgroundColor: accent, borderColor: accent },
-              ]}>
-              <Text style={[styles.tabText, active && styles.tabTextActive]}>
-                {en.food.meals[m]}
-              </Text>
-            </Pressable>
-          );
-        })}
-      </View>
+      {section ? <AllSectionsButton section={section} onPress={() => setSection(null)} /> : null}
 
-      <Text style={styles.count}>{items.length} foods</Text>
+      {section === 'protein' && !query.trim() ? (
+        <View style={styles.dietRow}>
+          {DIETS.map((d) => {
+            const active = diet === d.key;
+            return (
+              <PressableScale
+                key={d.key}
+                onPress={() => setDiet(active ? null : d.key)}
+                accessibilityState={{ selected: active }}
+                style={[
+                  styles.dietBtn,
+                  active && { backgroundColor: accent, borderColor: accent },
+                ]}>
+                <View style={[styles.dietMark, { borderColor: d.color }]}>
+                  <View style={[styles.dietDot, { backgroundColor: d.color }]} />
+                </View>
+                <Text style={styles.dietText}>{d.label}</Text>
+              </PressableScale>
+            );
+          })}
+        </View>
+      ) : null}
 
-      <View style={styles.list}>
+      {!section && !query.trim() ? (
+        <FoodSectionTiles
+          caption={(s) =>
+            s === 'protein'
+              ? 'Highest to lowest'
+              : `${allFoods.filter((f) => classifyMeal(f) === s).length} foods`
+          }
+          onSelect={setSection}
+        />
+      ) : (
+        <Text style={styles.count}>
+          {items.length} foods
+          {section === 'protein' && !query.trim() ? ' • most protein per serving first' : ''}
+        </Text>
+      )}
+
+      <Reveal key={`${section ?? 'search'}-${diet ?? 'all'}`} style={styles.list}>
         {items.map((food) => {
           const justAdded = addedId === food.id;
           return (
             <View key={food.id} style={styles.row}>
-              <FoodDishBadge name={food.name} size={40} />
-              <View style={styles.info}>
-                <Text style={styles.name}>{food.name}</Text>
-                <Text style={styles.unit}>{food.unit}</Text>
-                <Text style={styles.macros}>
-                  {food.calories} kcal • {food.protein}g P • {food.carbs}g C • {food.fat}g F
-                </Text>
-              </View>
-              <Pressable
-                onPress={() => void handleAdd(food)}
-                style={[
-                  styles.addBtn,
-                  { backgroundColor: justAdded ? Theme.colors.success : accent },
-                ]}>
-                <Text style={styles.addBtnText}>{justAdded ? 'Added' : '+ Add'}</Text>
-              </Pressable>
+              <PressableScale style={styles.open} onPress={() => setOpenFood(food)}>
+                <FoodDishBadge foodId={food.id} name={food.name} size={64} />
+                <View style={styles.info}>
+                  <Text style={styles.name}>{food.name}</Text>
+                  <Text style={styles.unit}>{food.unit}</Text>
+                  <Text style={styles.macros}>
+                    {food.calories} kcal • {food.carbs}g C • {food.fat}g F
+                  </Text>
+                  <ProteinTag grams={food.protein} />
+                </View>
+              </PressableScale>
+              <Pop trigger={justAdded}>
+                <PressableScale
+                  onPress={() => void handleAdd(food)}
+                  style={[
+                    styles.addBtn,
+                    { backgroundColor: justAdded ? Theme.colors.success : accent },
+                  ]}>
+                  <Text style={styles.addBtnText}>{justAdded ? 'Added' : '+ Add'}</Text>
+                </PressableScale>
+              </Pop>
             </View>
           );
         })}
-      </View>
+      </Reveal>
+      <FoodSheet
+        food={openFood}
+        onAdd={(food) => void handleAdd(food)}
+        onClose={() => setOpenFood(null)}
+      />
     </ScrollView>
   );
 }
@@ -238,26 +287,41 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
     fontSize: Theme.fontSize.sm,
   },
-  tabs: {
+  dietRow: {
     flexDirection: 'row',
-    gap: Theme.spacing.xs,
+    gap: Theme.spacing.sm,
   },
-  tab: {
+  dietBtn: {
     flex: 1,
-    paddingVertical: 8,
-    borderRadius: Theme.radius.full,
-    backgroundColor: Theme.colors.surface,
-    borderWidth: 1,
-    borderColor: Theme.colors.border,
+    flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'center',
+    gap: Theme.spacing.sm,
+    backgroundColor: Theme.colors.surface,
+    borderColor: Theme.colors.border,
+    borderWidth: 1,
+    borderRadius: Theme.radius.md,
+    paddingVertical: 14,
   },
-  tabText: {
-    fontSize: 12,
-    fontWeight: '700',
-    color: Theme.colors.textSecondary,
+  // Square-and-dot mark used on Indian food packets
+  dietMark: {
+    width: 18,
+    height: 18,
+    borderWidth: 2,
+    borderRadius: 4,
+    backgroundColor: '#FFFFFF',
+    alignItems: 'center',
+    justifyContent: 'center',
   },
-  tabTextActive: {
+  dietDot: {
+    width: 8,
+    height: 8,
+    borderRadius: Theme.radius.full,
+  },
+  dietText: {
     color: Theme.colors.text,
+    fontSize: Theme.fontSize.md,
+    fontWeight: '800',
   },
   count: {
     fontSize: Theme.fontSize.xs,
@@ -277,9 +341,15 @@ const styles = StyleSheet.create({
     padding: Theme.spacing.sm,
     gap: Theme.spacing.sm,
   },
+  open: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Theme.spacing.sm,
+  },
   info: {
     flex: 1,
-    gap: 2,
+    gap: 3,
   },
   name: {
     fontSize: Theme.fontSize.sm,
@@ -297,7 +367,7 @@ const styles = StyleSheet.create({
   },
   addBtn: {
     paddingHorizontal: 12,
-    paddingVertical: 7,
+    paddingVertical: 11,
     borderRadius: Theme.radius.sm,
   },
   addBtnText: {

@@ -23,6 +23,8 @@ export interface LoggedFoodEntry {
   carbs: number;
   fat: number;
   eaten?: boolean;
+  /** Added by the Generate button, so Generate Another may replace it. */
+  generated?: boolean;
 }
 
 export type FoodLogsByDate = Record<string, LoggedFoodEntry[]>;

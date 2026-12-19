@@ -9,6 +9,7 @@ export const STORAGE_KEYS = {
   CUSTOM_FOODS: 'jidd_custom_foods',
   PLAN_90_DAYS: 'jidd_plan_90_days',
   WEIGHT_LOGS: 'jidd_weight_logs',
+  WATER_LOGS: 'jidd_water_logs',
   REMINDERS: 'jidd_reminders',
   STEP1_CHECK: 'jidd_step1_check',
 } as const;

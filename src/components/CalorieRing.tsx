@@ -1,11 +1,16 @@
-import { useEffect, useState } from 'react';
-import { Animated, Easing, Platform, StyleSheet, Text, View } from 'react-native';
+import { useEffect } from 'react';
+import { StyleSheet, Text, View } from 'react-native';
+import Animated, {
+  Easing,
+  useAnimatedStyle,
+  useSharedValue,
+  withTiming,
+} from 'react-native-reanimated';
 
+import { CountUp } from '@/components/motion';
 import { en } from '@/i18n/en';
 import { useAccent } from '@/theme/AccentContext';
 import { Theme } from '@/theme/theme';
-
-const USE_NATIVE_DRIVER = Platform.OS !== 'web';
 
 interface CalorieRingProps {
   consumed: number;
@@ -27,42 +32,26 @@ export function CalorieRing({
   const over = consumed > safeTarget;
 
   const { accent } = useAccent();
-  const [intro] = useState(() => new Animated.Value(0));
+  const sweep = useSharedValue(0);
 
   useEffect(() => {
-    Animated.timing(intro, {
-      toValue: 1,
-      duration: 650,
-      easing: Easing.out(Easing.back(1.1)),
-      useNativeDriver: USE_NATIVE_DRIVER,
-    }).start();
-  }, [intro]);
+    sweep.set(withTiming(deg, { duration: 900, easing: Easing.out(Easing.cubic) }));
+  }, [deg, sweep]);
 
-  const rotateY = intro.interpolate({
-    inputRange: [0, 1],
-    outputRange: ['-22deg', '0deg'],
-  });
-  const scale = intro.interpolate({
-    inputRange: [0, 1],
-    outputRange: [0.88, 1],
-  });
+  // The ring is two clipped halves: the right one fills first, then the left.
+  const rightStyle = useAnimatedStyle(() => ({
+    transform: [{ rotate: `${Math.min(180, sweep.get()) - 180}deg` }],
+  }));
+  const leftStyle = useAnimatedStyle(() => ({
+    opacity: sweep.get() > 180 ? 1 : 0,
+    transform: [{ rotate: `${Math.max(0, sweep.get() - 180) - 180}deg` }],
+  }));
 
   const half = size / 2;
-  const rightDeg = Math.min(180, deg);
-  const leftDeg = Math.max(0, deg - 180);
   const ringColor = over ? Theme.colors.danger : accent;
 
   return (
-    <Animated.View
-      style={[
-        styles.wrap,
-        {
-          width: size,
-          height: size,
-          opacity: intro,
-          transform: [{ perspective: 800 }, { rotateY }, { scale }],
-        },
-      ]}>
+    <View style={[styles.wrap, { width: size, height: size }]}>
       {/* Background track */}
       <View
         style={[
@@ -78,16 +67,8 @@ export function CalorieRing({
 
       {/* Right half */}
       <View style={[styles.halfClip, { width: half, height: size, left: half }]}>
-        <View
-          style={[
-            styles.halfRotator,
-            {
-              width: size,
-              height: size,
-              left: -half,
-              transform: [{ rotate: `${rightDeg - 180}deg` }],
-            },
-          ]}>
+        <Animated.View
+          style={[styles.halfRotator, { width: size, height: size, left: -half }, rightStyle]}>
           <View
             style={[
               styles.halfArc,
@@ -103,46 +84,38 @@ export function CalorieRing({
               },
             ]}
           />
-        </View>
+        </Animated.View>
       </View>
 
       {/* Left half (only visible above 50%) */}
-      {deg > 180 ? (
-        <View style={[styles.halfClip, { width: half, height: size, left: 0 }]}>
+      <View style={[styles.halfClip, { width: half, height: size, left: 0 }]}>
+        <Animated.View
+          style={[styles.halfRotator, { width: size, height: size, left: 0 }, leftStyle]}>
           <View
             style={[
-              styles.halfRotator,
+              styles.halfArc,
               {
                 width: size,
                 height: size,
-                left: 0,
-                transform: [{ rotate: `${leftDeg - 180}deg` }],
+                borderRadius: half,
+                borderWidth: strokeWidth,
+                borderColor: ringColor,
+                borderRightColor: 'transparent',
+                borderTopColor: 'transparent',
+                transform: [{ rotate: '45deg' }],
               },
-            ]}>
-            <View
-              style={[
-                styles.halfArc,
-                {
-                  width: size,
-                  height: size,
-                  borderRadius: half,
-                  borderWidth: strokeWidth,
-                  borderColor: ringColor,
-                  borderRightColor: 'transparent',
-                  borderTopColor: 'transparent',
-                  transform: [{ rotate: '45deg' }],
-                },
-              ]}
-            />
-          </View>
-        </View>
-      ) : null}
+            ]}
+          />
+        </Animated.View>
+      </View>
 
       {/* Center text */}
       <View style={styles.center}>
-        <Text style={styles.remainingNum}>
-          {over ? `+${consumed - safeTarget}` : remaining}
-        </Text>
+        {over ? (
+          <Text style={styles.remainingNum}>+{consumed - safeTarget}</Text>
+        ) : (
+          <CountUp value={remaining} style={styles.remainingNum} />
+        )}
         <Text style={styles.remainingLabel}>
           {over ? en.dashboard.kcalOver : en.dashboard.kcalLeft}
         </Text>
@@ -150,7 +123,7 @@ export function CalorieRing({
           {consumed} / {safeTarget} kcal
         </Text>
       </View>
-    </Animated.View>
+    </View>
   );
 }
 

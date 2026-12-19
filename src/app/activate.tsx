@@ -16,10 +16,12 @@ import {
 import { en } from '@/i18n/en';
 import { activateWithCode, getOrCreateDeviceId } from '@/lib/license';
 import { getItem, STORAGE_KEYS } from '@/lib/storage';
+import { useAccent } from '@/theme/AccentContext';
 import { Theme } from '@/theme/theme';
 import type { UserProfile } from '@/types/profile';
 
 export default function ActivateScreen() {
+  const { accent, accentPressed, accentSoft } = useAccent();
   const [deviceId, setDeviceId] = useState<string>(en.common.loading);
   const [code, setCode] = useState('');
   const [error, setError] = useState<string | null>(null);
@@ -79,11 +81,11 @@ export default function ActivateScreen() {
         contentContainerStyle={styles.container}
         keyboardShouldPersistTaps="handled">
         <View style={styles.header}>
-          <View style={styles.iconCircle}>
-            <Ionicons name="lock-closed" size={28} color={Theme.colors.accent} />
+          <View style={[styles.iconCircle, { backgroundColor: accentSoft }]}>
+            <Ionicons name="lock-closed" size={28} color={accent} />
           </View>
           <Text style={styles.brand}>
-            {en.app.name} <Text style={styles.hindi}>{en.app.hindiName}</Text>
+            {en.app.name} <Text style={[styles.hindi, { color: accent }]}>{en.app.hindiName}</Text>
           </Text>
           <Text style={styles.title}>{en.license.title}</Text>
           <Text style={styles.subtitle}>{en.license.subtitle}</Text>
@@ -92,11 +94,11 @@ export default function ActivateScreen() {
         <View style={styles.card}>
           <Text style={styles.label}>{en.license.deviceIdLabel}</Text>
           <View style={styles.deviceRow}>
-            <Text selectable style={styles.deviceId}>
+            <Text selectable style={[styles.deviceId, { color: accent }]}>
               {deviceId}
             </Text>
-            <Pressable style={styles.copyBtn} onPress={handleCopy}>
-              <Text style={styles.copyBtnText}>
+            <Pressable style={[styles.copyBtn, { backgroundColor: accentSoft }]} onPress={handleCopy}>
+              <Text style={[styles.copyBtnText, { color: accent }]}>
                 {copied ? en.license.copied : en.license.copyButton}
               </Text>
             </Pressable>
@@ -126,7 +128,7 @@ export default function ActivateScreen() {
             disabled={submitting}
             style={({ pressed }) => [
               styles.button,
-              pressed && styles.buttonPressed,
+              { backgroundColor: pressed ? accentPressed : accent },
               submitting && styles.buttonDisabled,
             ]}
             onPress={handleActivate}>
@@ -162,7 +164,6 @@ const styles = StyleSheet.create({
     width: 60,
     height: 60,
     borderRadius: Theme.radius.full,
-    backgroundColor: Theme.colors.accentSoft,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: Theme.spacing.xs,
@@ -174,7 +175,6 @@ const styles = StyleSheet.create({
     letterSpacing: 3,
   },
   hindi: {
-    color: Theme.colors.accent,
     fontWeight: '700',
     letterSpacing: 0,
   },
@@ -220,17 +220,14 @@ const styles = StyleSheet.create({
     flex: 1,
     fontSize: Theme.fontSize.sm,
     fontWeight: '700',
-    color: Theme.colors.accent,
     letterSpacing: 1,
   },
   copyBtn: {
-    backgroundColor: Theme.colors.accentSoft,
     paddingHorizontal: 12,
     paddingVertical: 6,
     borderRadius: Theme.radius.sm,
   },
   copyBtnText: {
-    color: Theme.colors.accent,
     fontSize: Theme.fontSize.xs,
     fontWeight: '700',
   },
@@ -251,14 +248,10 @@ const styles = StyleSheet.create({
     fontWeight: '600',
   },
   button: {
-    backgroundColor: Theme.colors.accent,
     borderRadius: Theme.radius.md,
     paddingVertical: 14,
     alignItems: 'center',
     marginTop: Theme.spacing.xs,
-  },
-  buttonPressed: {
-    backgroundColor: Theme.colors.accentPressed,
   },
   buttonDisabled: {
     opacity: 0.6,

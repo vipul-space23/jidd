@@ -1,19 +1,20 @@
 import { StyleSheet, Text, View } from 'react-native';
 
+import { AnimatedBar } from '@/components/motion';
 import { Theme } from '@/theme/theme';
 
 interface MacroBarProps {
   label: string;
   consumed: number;
   target: number;
-  color?: string;
+  color: string;
 }
 
 export function MacroBar({
   label,
   consumed,
   target,
-  color = Theme.colors.accent,
+  color,
 }: MacroBarProps) {
   const safeTarget = Math.max(1, target);
   const pct = Math.min(100, Math.round((consumed / safeTarget) * 100));
@@ -26,9 +27,7 @@ export function MacroBar({
           {consumed}g <Text style={styles.target}>/ {safeTarget}g</Text>
         </Text>
       </View>
-      <View style={styles.track}>
-        <View style={[styles.fill, { width: `${pct}%`, backgroundColor: color }]} />
-      </View>
+      <AnimatedBar percent={pct} color={color} height={10} />
     </View>
   );
 }
@@ -55,15 +54,5 @@ const styles = StyleSheet.create({
   target: {
     color: Theme.colors.textSecondary,
     fontWeight: '600',
-  },
-  track: {
-    height: 10,
-    backgroundColor: Theme.colors.surfaceElevated,
-    borderRadius: Theme.radius.full,
-    overflow: 'hidden',
-  },
-  fill: {
-    height: '100%',
-    borderRadius: Theme.radius.full,
   },
 });

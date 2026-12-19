@@ -14,6 +14,8 @@ export interface Exercise {
   name: string;
   group: MuscleGroup;
   equipment: 'barbell' | 'dumbbell' | 'cable' | 'machine' | 'bodyweight';
+  target?: string;
+  steps?: string[];
   /** Ratio of user bodyweight for suggested starting weight */
   ratios: {
     beginner: number;

@@ -1,15 +1,19 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
+import { Image } from 'expo-image';
 import { router, useFocusEffect } from 'expo-router';
-import { useCallback, useState } from 'react';
-import { Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { type ComponentRef, useCallback, useRef, useState } from 'react';
+import { Linking, ScrollView, StyleSheet, Text, View } from 'react-native';
 
+import { ExerciseSheet } from '@/components/ExerciseSheet';
+import { GlassCard } from '@/components/GlassCard';
+import { Chevron, PressableScale, Reveal } from '@/components/motion';
 import { en } from '@/i18n/en';
 import { getItem, setItem, STORAGE_KEYS } from '@/lib/storage';
+import { EXERCISE_GIFS } from '@/logic/exerciseMedia';
 import {
   createDefaultWeeklyPlan,
   DAYS,
   EXERCISES,
-  getExerciseImageSearchUrl,
   getSetsReps,
   getStartingWeightLabel,
   getTodayDayKey,
@@ -18,16 +22,21 @@ import {
 import { useAccent } from '@/theme/AccentContext';
 import { Theme } from '@/theme/theme';
 import type { UserProfile } from '@/types/profile';
-import type { DayKey, ExerciseLog, MuscleGroup, WeeklyWorkoutPlan, WorkoutLogsByDate } from '@/types/workout';
+import type { DayKey, Exercise, ExerciseLog, MuscleGroup, WeeklyWorkoutPlan, WorkoutLogsByDate } from '@/types/workout';
+
+const GYM_PLAYLIST_URL =
+  'https://youtube.com/playlist?list=PLnMFmeD1auPUfISvAnEEpQhrzwV_dNmWH&si=At85zjoiVfYVBzO8';
 
 export default function WorkoutScreen() {
   const { accent, accentSoft } = useAccent();
+  const daysRef = useRef<ComponentRef<typeof ScrollView>>(null);
   const [selectedDay, setSelectedDay] = useState<DayKey>(getTodayDayKey);
   const [plan, setPlan] = useState<WeeklyWorkoutPlan>(createDefaultWeeklyPlan);
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [todayLog, setTodayLog] = useState<ExerciseLog[]>([]);
   const [showGroups, setShowGroups] = useState(false);
   const [showCustomise, setShowCustomise] = useState(false);
+  const [activeExercise, setActiveExercise] = useState<Exercise | null>(null);
 
   useFocusEffect(
     useCallback(() => {
@@ -54,6 +63,7 @@ export default function WorkoutScreen() {
     setItem(STORAGE_KEYS.WORKOUT_PLAN, next);
   };
 
+  const todayKey = getTodayDayKey();
   const dayPlan = plan[selectedDay];
   const bodyweight = profile?.weightKg ?? 70;
   const level = profile?.experienceLevel ?? 'beginner';
@@ -107,43 +117,56 @@ export default function WorkoutScreen() {
   return (
     <ScrollView style={styles.scroll} contentContainerStyle={styles.container}>
       {/* Day pills */}
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.daysRow}>
+      <ScrollView
+        ref={daysRef}
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        contentContainerStyle={styles.daysRow}>
         {DAYS.map((d) => {
           const active = d.key === selectedDay;
           return (
-            <Pressable
+            <PressableScale
               key={d.key}
               onPress={() => setSelectedDay(d.key)}
+              onLayout={(e) => {
+                // Bring today into view; late-week days start off screen on small phones.
+                if (d.key !== todayKey) return;
+                daysRef.current?.scrollTo({
+                  x: Math.max(0, e.nativeEvent.layout.x - 120),
+                  animated: false,
+                });
+              }}
               style={[
                 styles.dayPill,
                 active && { backgroundColor: accent, borderColor: accent },
               ]}>
               <Text style={[styles.dayText, active && styles.dayTextActive]}>{d.label}</Text>
-            </Pressable>
+              {d.key === todayKey ? (
+                <View
+                  style={[styles.todayDot, { backgroundColor: active ? Theme.colors.text : accent }]}
+                />
+              ) : null}
+            </PressableScale>
           );
         })}
       </ScrollView>
 
       {/* Muscle groups dropdown */}
-      <View style={styles.card}>
-        <Pressable style={styles.dropdownHeader} onPress={() => setShowGroups((v) => !v)}>
+      <GlassCard style={styles.card}>
+        <PressableScale style={styles.dropdownHeader} onPress={() => setShowGroups((v) => !v)}>
           <View>
             <Text style={styles.label}>{en.workout.selectGroups}</Text>
             <Text style={styles.summary}>{groupSummary}</Text>
           </View>
-          <Ionicons
-            name={showGroups ? 'chevron-up' : 'chevron-down'}
-            size={20}
-            color={Theme.colors.textSecondary}
-          />
-        </Pressable>
+          <Chevron open={showGroups} />
+        </PressableScale>
 
         {showGroups ? (
-          <View style={styles.chipsWrap}>
+          <Reveal distance={8} style={styles.chipsWrap}>
             {MUSCLE_GROUPS.map((m) => {
               const active = dayPlan.groups.includes(m.key);
               return (
-                <Pressable
+                <PressableScale
                   key={m.key}
                   onPress={() => toggleGroup(m.key)}
                   style={[
@@ -153,54 +176,61 @@ export default function WorkoutScreen() {
                   <Text style={[styles.chipText, active && { color: accent, fontWeight: '700' }]}>
                     {m.label}
                   </Text>
-                </Pressable>
+                </PressableScale>
               );
             })}
-          </View>
+          </Reveal>
         ) : null}
-      </View>
+      </GlassCard>
 
       {/* Selected exercises */}
       {selectedExercises.length === 0 ? (
-        <View style={styles.emptyCard}>
+        <Reveal key={selectedDay} style={styles.emptyCard}>
           <Text style={styles.emptyText}>{en.workout.restDay}</Text>
-        </View>
+        </Reveal>
       ) : (
         <View style={styles.list}>
           <Text style={styles.hint}>{en.workout.tapForForm}</Text>
-          {selectedExercises.map((ex) => (
-            <View key={ex.id} style={styles.exerciseRow}>
-              <Pressable
-                style={styles.exerciseMain}
-                onPress={() => Linking.openURL(getExerciseImageSearchUrl(ex.name))}>
-                <Text style={styles.exerciseName}>{ex.name}</Text>
-                <Text style={styles.exerciseMeta}>
-                  {setsReps.sets} × {setsReps.reps}  •  {getStartingWeightLabel(ex, bodyweight, level)} ({en.workout.startingGuide})
-                </Text>
-              </Pressable>
-              <Ionicons
-                name="open-outline"
-                size={16}
-                color={Theme.colors.textMuted}
-                onPress={() => Linking.openURL(getExerciseImageSearchUrl(ex.name))}
-              />
-            </View>
+          {selectedExercises.map((ex, idx) => (
+            <Reveal key={`${selectedDay}-${ex.id}`} index={idx}>
+              <PressableScale
+                style={styles.exerciseRow}
+                onPress={() => setActiveExercise(ex)}>
+                {EXERCISE_GIFS[ex.id] ? (
+                  <Image
+                    source={EXERCISE_GIFS[ex.id]}
+                    style={styles.thumbGif}
+                    contentFit="cover"
+                  />
+                ) : null}
+                <View style={styles.exerciseMain}>
+                  <Text style={styles.exerciseName}>{ex.name}</Text>
+                  <Text style={styles.exerciseMeta}>
+                    {setsReps.sets} × {setsReps.reps}  •  {getStartingWeightLabel(ex, bodyweight, level)} ({en.workout.startingGuide})
+                  </Text>
+                </View>
+                <Ionicons
+                  name="play-circle-outline"
+                  size={20}
+                  color={accent}
+                />
+              </PressableScale>
+            </Reveal>
           ))}
 
-          <Pressable
-            style={({ pressed }) => [
+          <PressableScale
+            style={[
               styles.logBtn,
               { backgroundColor: accent },
-              pressed && { opacity: 0.85 },
             ]}
             onPress={() => router.push(`/workout-log?day=${selectedDay}`)}>
             <Text style={styles.logBtnText}>
               {todayLog.length > 0 ? 'Edit Today\'s Log' : en.workout.logToday}
             </Text>
-          </Pressable>
+          </PressableScale>
 
           {todayLog.length > 0 ? (
-            <View style={styles.card}>
+            <GlassCard style={styles.card}>
               <Text style={styles.label}>Saved Today ({todayLog.length} exercises)</Text>
               {todayLog.map((entry) => {
                 const ex = EXERCISES.find((e) => e.id === entry.exerciseId);
@@ -217,29 +247,25 @@ export default function WorkoutScreen() {
                   </View>
                 );
               })}
-            </View>
+            </GlassCard>
           ) : null}
         </View>
       )}
 
       {/* Customise exercises dropdown */}
       {availableForGroups.length > 0 ? (
-        <View style={styles.card}>
-          <Pressable style={styles.dropdownHeader} onPress={() => setShowCustomise((v) => !v)}>
+        <GlassCard style={styles.card}>
+          <PressableScale style={styles.dropdownHeader} onPress={() => setShowCustomise((v) => !v)}>
             <Text style={styles.label}>{en.workout.addMore}</Text>
-            <Ionicons
-              name={showCustomise ? 'chevron-up' : 'chevron-down'}
-              size={20}
-              color={Theme.colors.textSecondary}
-            />
-          </Pressable>
+            <Chevron open={showCustomise} />
+          </PressableScale>
 
           {showCustomise ? (
-            <View style={styles.customiseList}>
+            <Reveal distance={8} style={styles.customiseList}>
               {availableForGroups.map((ex) => {
                 const checked = dayPlan.exerciseIds.includes(ex.id);
                 return (
-                  <Pressable
+                  <PressableScale
                     key={ex.id}
                     style={styles.customiseRow}
                     onPress={() => toggleExercise(ex.id)}>
@@ -251,13 +277,45 @@ export default function WorkoutScreen() {
                     <Text style={[styles.customiseText, checked && styles.customiseTextActive]}>
                       {ex.name}
                     </Text>
-                  </Pressable>
+                  </PressableScale>
                 );
               })}
-            </View>
+            </Reveal>
           ) : null}
-        </View>
+        </GlassCard>
       ) : null}
+
+      {/* Explore Exercises Button */}
+      <PressableScale
+        onPress={() => router.push('/exercises-explore')}
+        style={[styles.exploreBtn, { borderColor: accent }]}>
+        <Ionicons name="barbell-outline" size={20} color={accent} />
+        <Text style={[styles.exploreText, { color: accent }]}>Explore Exercises</Text>
+      </PressableScale>
+
+      {/* Gym Playlist */}
+      <PressableScale onPress={() => Linking.openURL(GYM_PLAYLIST_URL)}>
+        <GlassCard style={styles.playlistCard}>
+          <View style={[styles.playlistIcon, { backgroundColor: accentSoft }]}>
+            <Ionicons name="logo-youtube" size={22} color={accent} />
+          </View>
+          <View style={styles.exerciseMain}>
+            <Text style={styles.exerciseName}>{en.workout.playlistTitle}</Text>
+            <Text style={styles.exerciseMeta}>{en.workout.playlistSubtitle}</Text>
+          </View>
+          <Ionicons name="open-outline" size={18} color={Theme.colors.textSecondary} />
+        </GlassCard>
+      </PressableScale>
+
+      <ExerciseSheet
+        exercise={activeExercise}
+        guide={
+          activeExercise
+            ? `${setsReps.sets} × ${setsReps.reps} • ${getStartingWeightLabel(activeExercise, bodyweight, level)} (${en.workout.startingGuide})`
+            : undefined
+        }
+        onClose={() => setActiveExercise(null)}
+      />
     </ScrollView>
   );
 }
@@ -275,17 +333,22 @@ const styles = StyleSheet.create({
   daysRow: {
     gap: Theme.spacing.xs,
   },
+  todayDot: {
+    width: 5,
+    height: 5,
+    borderRadius: Theme.radius.full,
+  },
   dayPill: {
-    paddingHorizontal: 14,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    minHeight: 40,
+    paddingHorizontal: 16,
     paddingVertical: 8,
     borderRadius: Theme.radius.full,
     backgroundColor: Theme.colors.surface,
     borderWidth: 1,
     borderColor: Theme.colors.border,
-  },
-  dayPillActive: {
-    backgroundColor: Theme.colors.accent,
-    borderColor: Theme.colors.accent,
   },
   dayText: {
     fontSize: Theme.fontSize.xs,
@@ -296,11 +359,6 @@ const styles = StyleSheet.create({
     color: Theme.colors.text,
   },
   card: {
-    backgroundColor: Theme.colors.surface,
-    borderColor: Theme.colors.border,
-    borderWidth: 1,
-    borderRadius: Theme.radius.lg,
-    padding: Theme.spacing.md,
     gap: Theme.spacing.sm,
   },
   dropdownHeader: {
@@ -335,18 +393,10 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: Theme.colors.border,
   },
-  chipActive: {
-    backgroundColor: Theme.colors.accentSoft,
-    borderColor: Theme.colors.accent,
-  },
   chipText: {
     fontSize: Theme.fontSize.xs,
     fontWeight: '600',
     color: Theme.colors.textSecondary,
-  },
-  chipTextActive: {
-    color: Theme.colors.accent,
-    fontWeight: '700',
   },
   emptyCard: {
     backgroundColor: Theme.colors.surface,
@@ -400,7 +450,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: Theme.spacing.sm,
-    paddingVertical: 4,
+    paddingVertical: 10,
   },
   customiseText: {
     fontSize: Theme.fontSize.sm,
@@ -411,14 +461,10 @@ const styles = StyleSheet.create({
     fontWeight: '600',
   },
   logBtn: {
-    backgroundColor: Theme.colors.accent,
     borderRadius: Theme.radius.md,
     paddingVertical: 14,
     alignItems: 'center',
     marginTop: Theme.spacing.sm,
-  },
-  logBtnPressed: {
-    backgroundColor: Theme.colors.accentPressed,
   },
   logBtnText: {
     color: Theme.colors.text,
@@ -434,6 +480,38 @@ const styles = StyleSheet.create({
   savedName: {
     fontSize: Theme.fontSize.sm,
     fontWeight: '700',
+    color: Theme.colors.text,
+  },
+  playlistCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Theme.spacing.sm,
+  },
+  playlistIcon: {
+    width: 40,
+    height: 40,
+    borderRadius: Theme.radius.full,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  thumbGif: {
+    width: 52,
+    height: 52,
+    borderRadius: Theme.radius.sm,
+    backgroundColor: '#FFFFFF',
+  },
+  exploreBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+    borderWidth: 1,
+    borderRadius: Theme.radius.md,
+    paddingVertical: 14,
+  },
+  exploreText: {
+    fontSize: Theme.fontSize.md,
+    fontWeight: '800',
     color: Theme.colors.text,
   },
 });
