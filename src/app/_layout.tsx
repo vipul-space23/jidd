@@ -1,18 +1,77 @@
-import { DarkTheme, DefaultTheme, ThemeProvider } from 'expo-router';
+import { DarkTheme, Stack, ThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
-import { useColorScheme } from 'react-native';
+import { StatusBar } from 'expo-status-bar';
+import { useEffect } from 'react';
 
-import { AnimatedSplashOverlay } from '@/components/animated-icon';
-import AppTabs from '@/components/app-tabs';
+import { AccentProvider, useAccent } from '@/theme/AccentContext';
+import { Theme } from '@/theme/theme';
 
 SplashScreen.preventAutoHideAsync();
 
-export default function TabLayout() {
-  const colorScheme = useColorScheme();
+function RootNavigator() {
+  const { accent } = useAccent();
+
+  const jiddDarkTheme = {
+    ...DarkTheme,
+    colors: {
+      ...DarkTheme.colors,
+      primary: accent,
+      background: Theme.colors.background,
+      card: Theme.colors.surface,
+      text: Theme.colors.text,
+      border: Theme.colors.border,
+      notification: accent,
+    },
+  };
+
   return (
-    <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
-      <AnimatedSplashOverlay />
-      <AppTabs />
+    <ThemeProvider value={jiddDarkTheme}>
+      <StatusBar style="light" />
+      <Stack screenOptions={{ headerShown: false }}>
+        <Stack.Screen name="index" />
+        <Stack.Screen name="activate" />
+        <Stack.Screen name="onboarding" />
+        <Stack.Screen name="(tabs)" />
+        <Stack.Screen
+          name="workout-log"
+          options={{
+            headerShown: true,
+            title: 'Workout Log',
+            headerStyle: { backgroundColor: Theme.colors.surface },
+            headerTintColor: Theme.colors.text,
+          }}
+        />
+        <Stack.Screen
+          name="foods-explore"
+          options={{
+            headerShown: true,
+            title: 'Explore All Foods',
+            headerStyle: { backgroundColor: Theme.colors.surface },
+            headerTintColor: Theme.colors.text,
+          }}
+        />
+        <Stack.Screen
+          name="progress"
+          options={{
+            headerShown: true,
+            title: 'Progress',
+            headerStyle: { backgroundColor: Theme.colors.surface },
+            headerTintColor: Theme.colors.text,
+          }}
+        />
+      </Stack>
     </ThemeProvider>
+  );
+}
+
+export default function RootLayout() {
+  useEffect(() => {
+    SplashScreen.hideAsync();
+  }, []);
+
+  return (
+    <AccentProvider>
+      <RootNavigator />
+    </AccentProvider>
   );
 }
