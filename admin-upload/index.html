@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>JIDD Admin — License Generator</title>
+  <script src="./nacl.min.js"></script>
+  <style>
+    :root {
+      --bg: #0B0B0F;
+      --surface: #14141B;
+      --elevated: #1C1C26;
+      --border: #2A2A38;
+      --text: #F5F5F7;
+      --muted: #9CA3AF;
+      --accent: #FF5A1F;
+      --success: #22C55E;
+      --danger: #EF4444;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      display: flex;
+      justify-content: center;
+      padding: 20px;
+    }
+    .wrap {
+      width: 100%;
+      max-width: 440px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .header { text-align: center; padding: 12px 0; }
+    .brand { font-size: 28px; font-weight: 900; letter-spacing: 5px; margin: 0; }
+    .sub { color: var(--accent); font-size: 13px; font-weight: 700; margin-top: 4px; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+    }
+    input, textarea {
+      width: 100%;
+      background: var(--elevated);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: var(--text);
+      padding: 12px;
+      font-size: 15px;
+      outline: none;
+    }
+    input:focus, textarea:focus { border-color: var(--accent); }
+    button {
+      width: 100%;
+      border: none;
+      border-radius: 12px;
+      padding: 14px;
+      font-size: 15px;
+      font-weight: 800;
+      color: #fff;
+      background: var(--accent);
+      cursor: pointer;
+    }
+    button.secondary {
+      background: var(--elevated);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+    button.whatsapp {
+      background: #16A34A;
+    }
+    .code-box {
+      background: var(--elevated);
+      border: 1px solid var(--accent);
+      border-radius: 10px;
+      padding: 12px;
+      font-family: ui-monospace, SFMono-Regular, monospace;
+      font-size: 13px;
+      word-break: break-all;
+      color: #fff;
+    }
+    .msg { font-size: 13px; font-weight: 600; text-align: center; }
+    .msg.ok { color: var(--success); }
+    .msg.err { color: var(--danger); }
+    .hidden { display: none !important; }
+    .row { display: flex; gap: 8px; }
+    .note { font-size: 12px; color: var(--muted); line-height: 1.5; text-align: center; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="header">
+      <h1 class="brand">JIDD</h1>
+      <div class="sub">PRIVATE ADMIN • LICENSE GENERATOR</div>
+    </div>
+
+    <!-- Step 1: Unlock with PIN (local to your phone/browser) -->
+    <div id="lockScreen" class="card">
+      <label for="pinInput">Admin PIN</label>
+      <input id="pinInput" type="password" inputmode="numeric" placeholder="Enter PIN (default: 1234)" />
+      <button onclick="unlock()">Unlock Admin</button>
+      <div id="lockMsg" class="msg err"></div>
+      <p class="note">Keep this file private. Never share it with customers.</p>
+    </div>
+
+    <!-- Step 2: Generator UI -->
+    <div id="adminApp" class="hidden" style="display:flex;flex-direction:column;gap:16px;">
+      <!-- Private key setup (saved only in YOUR browser localStorage) -->
+      <div class="card">
+        <label for="privKeyInput">Your Private Key (from admin/private.key)</label>
+        <input id="privKeyInput" type="password" placeholder="Paste base64 private key once..." />
+        <div class="row">
+          <button class="secondary" onclick="saveKey()">Save Key on This Device</button>
+          <button class="secondary" onclick="clearKey()">Clear</button>
+        </div>
+        <div id="keyMsg" class="msg"></div>
+      </div>
+
+      <!-- Generate code -->
+      <div class="card">
+        <label for="deviceInput">Customer Device ID</label>
+        <input id="deviceInput" type="text" placeholder="JIDD-XXXX-XXXX-XXXX" autocapitalize="characters" />
+        <button onclick="generateCode()">Generate License Code</button>
+        <div id="genMsg" class="msg"></div>
+
+        <div id="outputWrap" class="hidden" style="display:flex;flex-direction:column;gap:10px;">
+          <label>Generated License Code</label>
+          <div id="codeBox" class="code-box"></div>
+          <div class="row">
+            <button class="secondary" onclick="copyCode()">Copy Code</button>
+            <button class="whatsapp" onclick="shareWhatsApp()">Send on WhatsApp</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Change PIN -->
+      <div class="card">
+        <label for="newPinInput">Change Admin PIN</label>
+        <div class="row">
+          <input id="newPinInput" type="password" inputmode="numeric" placeholder="New PIN" />
+          <button class="secondary" onclick="changePin()">Update</button>
+        </div>
+        <div id="pinMsg" class="msg"></div>
+      </div>
+
+      <button class="secondary" onclick="lock()">Lock Admin</button>
+    </div>
+  </div>
+
+  <script>
+    const KEY_STORAGE = 'jidd_admin_privkey';
+    const PIN_STORAGE = 'jidd_admin_pin';
+    let lastCode = '';
+
+    function getStoredPin() {
+      return localStorage.getItem(PIN_STORAGE) || '1234';
+    }
+
+    function unlock() {
+      const val = document.getElementById('pinInput').value.trim();
+      const msg = document.getElementById('lockMsg');
+      if (val !== getStoredPin()) {
+        msg.textContent = 'Wrong PIN.';
+        return;
+      }
+      msg.textContent = '';
+      document.getElementById('lockScreen').classList.add('hidden');
+      document.getElementById('adminApp').classList.remove('hidden');
+      const existingKey = localStorage.getItem(KEY_STORAGE);
+      if (existingKey) {
+        document.getElementById('privKeyInput').value = existingKey;
+        setMsg('keyMsg', 'Private key loaded from this device.', true);
+      }
+    }
+
+    function lock() {
+      document.getElementById('pinInput').value = '';
+      document.getElementById('adminApp').classList.add('hidden');
+      document.getElementById('lockScreen').classList.remove('hidden');
+    }
+
+    function setMsg(id, text, ok) {
+      const el = document.getElementById(id);
+      el.textContent = text;
+      el.className = 'msg ' + (ok ? 'ok' : 'err');
+    }
+
+    function saveKey() {
+      const key = document.getElementById('privKeyInput').value.trim();
+      if (!key) {
+        setMsg('keyMsg', 'Paste your private key first.', false);
+        return;
+      }
+      localStorage.setItem(KEY_STORAGE, key);
+      setMsg('keyMsg', 'Private key saved on this phone/browser only.', true);
+    }
+
+    function clearKey() {
+      localStorage.removeItem(KEY_STORAGE);
+      document.getElementById('privKeyInput').value = '';
+      setMsg('keyMsg', 'Key cleared.', true);
+    }
+
+    function changePin() {
+      const p = document.getElementById('newPinInput').value.trim();
+      if (p.length < 4) {
+        setMsg('pinMsg', 'PIN must be at least 4 digits.', false);
+        return;
+      }
+      localStorage.setItem(PIN_STORAGE, p);
+      document.getElementById('newPinInput').value = '';
+      setMsg('pinMsg', 'PIN updated.', true);
+    }
+
+    function base64ToBytes(b64) {
+      const bin = atob(b64.trim());
+      const out = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+      return out;
+    }
+
+    function bytesToBase64Url(bytes) {
+      let bin = '';
+      for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+      return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    }
+
+    function generateCode() {
+      const privB64 = (document.getElementById('privKeyInput').value || localStorage.getItem(KEY_STORAGE) || '').trim();
+      const deviceId = document.getElementById('deviceInput').value.trim().toUpperCase();
+
+      if (!privB64) {
+        setMsg('genMsg', 'Please paste and save your private key above.', false);
+        return;
+      }
+      if (!deviceId || !deviceId.startsWith('JIDD-')) {
+        setMsg('genMsg', 'Enter a valid Device ID (starts with JIDD-).', false);
+        return;
+      }
+
+      try {
+        const secretKey = base64ToBytes(privB64);
+        if (secretKey.length !== nacl.sign.secretKeyLength) {
+          setMsg('genMsg', 'Invalid private key length.', false);
+          return;
+        }
+        const message = new TextEncoder().encode('JIDD|' + deviceId);
+        const signature = nacl.sign.detached(message, secretKey);
+        lastCode = 'JIDD1.' + deviceId + '.' + bytesToBase64Url(signature);
+
+        document.getElementById('codeBox').textContent = lastCode;
+        document.getElementById('outputWrap').classList.remove('hidden');
+        setMsg('genMsg', 'License generated!', true);
+      } catch (e) {
+        setMsg('genMsg', 'Error: ' + e.message, false);
+      }
+    }
+
+    async function copyCode() {
+      if (!lastCode) return;
+      try {
+        await navigator.clipboard.writeText(lastCode);
+        setMsg('genMsg', 'Copied to clipboard!', true);
+      } catch {
+        setMsg('genMsg', 'Select and copy the code above manually.', false);
+      }
+    }
+
+    function shareWhatsApp() {
+      if (!lastCode) return;
+      const text = encodeURIComponent('Your JIDD (जिद्द) activation code:\n\n' + lastCode + '\n\nPaste this inside the app to unlock.');
+      window.open('https://wa.me/?text=' + text, '_blank');
+    }
+  </script>
+</body>
+</html>
