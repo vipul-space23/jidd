@@ -3,8 +3,12 @@ export interface Plan90State {
   completedDates: string[]; // YYYY-MM-DD[]
 }
 
+/** Today's date on the user's own clock, so the day changes at local midnight. */
 export function getTodayIso(): string {
-  return new Date().toISOString().slice(0, 10);
+  const now = new Date();
+  const month = String(now.getMonth() + 1).padStart(2, '0');
+  const day = String(now.getDate()).padStart(2, '0');
+  return `${now.getFullYear()}-${month}-${day}`;
 }
 
 export function addDays(isoDate: string, days: number): string {
@@ -29,6 +33,12 @@ export function getPhaseInfo(dayIndex: number): {
   if (dayIndex < 28) return { week, phase: 1 };
   if (dayIndex < 56) return { week, phase: 2 };
   return { week, phase: 3 };
+}
+
+/** 1 on the start date, 2 the day after, and so on. */
+export function getJourneyDay(startDate: string, today: string): number {
+  const ms = Date.parse(`${today}T00:00:00Z`) - Date.parse(`${startDate}T00:00:00Z`);
+  return Math.max(1, Math.round(ms / 86_400_000) + 1);
 }
 
 export function calculateStreak(completedDates: string[]): number {

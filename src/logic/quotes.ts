@@ -1,4 +1,5 @@
 import quotesRaw from '@/data/quotes.json';
+import { getTodayIso } from '@/logic/plan90';
 
 export interface DailyQuote {
   quote: string;
@@ -12,7 +13,7 @@ const QUOTES = quotesRaw as DailyQuote[];
  * automatically shows a fresh quote without any manual shuffle button.
  */
 export function getDailyQuote(isoDate?: string): DailyQuote {
-  const dateStr = isoDate ?? new Date().toISOString().slice(0, 10);
+  const dateStr = isoDate ?? getTodayIso();
   let hash = 0;
   for (let i = 0; i < dateStr.length; i++) {
     hash = (hash * 31 + dateStr.charCodeAt(i)) >>> 0;

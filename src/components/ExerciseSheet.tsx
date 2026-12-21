@@ -9,10 +9,10 @@ import { EXERCISE_GIFS } from '@/logic/exerciseMedia';
 import { getExerciseImageSearchUrl } from '@/logic/workout';
 import { useAccent } from '@/theme/AccentContext';
 import { Theme } from '@/theme/theme';
-import type { Exercise } from '@/types/workout';
+import type { Exercise, WarmupMove } from '@/types/workout';
 
 interface ExerciseSheetProps {
-  exercise: Exercise | null;
+  exercise: Exercise | WarmupMove | null;
   /** Optional sets / reps / weight line. */
   guide?: string;
   onClose: () => void;
@@ -47,7 +47,7 @@ export function ExerciseSheet({ exercise, guide, onClose }: ExerciseSheetProps) 
               <View style={styles.headerText}>
                 <Text style={styles.title}>{shown.name}</Text>
                 <Text style={styles.meta}>
-                  {shown.target ?? shown.group} • {shown.equipment}
+                  {shown.target ?? ('group' in shown ? shown.group : '')} • {shown.equipment}
                 </Text>
               </View>
               <PressableScale

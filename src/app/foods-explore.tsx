@@ -13,6 +13,7 @@ import { Pop, PressableScale, Reveal } from '@/components/motion';
 import foodsRaw from '@/data/foods.json';
 import { getItem, setItem, STORAGE_KEYS } from '@/lib/storage';
 import { isNonVeg } from '@/logic/foodDiet';
+import { getTodayIso } from '@/logic/plan90';
 import { useAccent } from '@/theme/AccentContext';
 import { Theme } from '@/theme/theme';
 import type { FoodItem, FoodLogsByDate, LoggedFoodEntry, MealType } from '@/types/food';
@@ -154,7 +155,7 @@ export default function FoodsExploreScreen() {
   }, [allFoods, diet, query, section]);
 
   const handleAdd = async (food: FoodItem) => {
-    const today = new Date().toISOString().slice(0, 10);
+    const today = getTodayIso();
     const allLogs = (await getItem<FoodLogsByDate>(STORAGE_KEYS.FOOD_LOGS)) ?? {};
     const entry: LoggedFoodEntry = {
       id: makeEntryId(),

@@ -10,6 +10,7 @@ import { Chevron, PressableScale, Reveal } from '@/components/motion';
 import { en } from '@/i18n/en';
 import { getItem, setItem, STORAGE_KEYS } from '@/lib/storage';
 import { EXERCISE_GIFS } from '@/logic/exerciseMedia';
+import { getTodayIso } from '@/logic/plan90';
 import {
   createDefaultWeeklyPlan,
   DAYS,
@@ -18,11 +19,12 @@ import {
   getStartingWeightLabel,
   getTodayDayKey,
   MUSCLE_GROUPS,
+  WARMUPS,
 } from '@/logic/workout';
 import { useAccent } from '@/theme/AccentContext';
 import { Theme } from '@/theme/theme';
 import type { UserProfile } from '@/types/profile';
-import type { DayKey, Exercise, ExerciseLog, MuscleGroup, WeeklyWorkoutPlan, WorkoutLogsByDate } from '@/types/workout';
+import type { DayKey, Exercise, ExerciseLog, MuscleGroup, WarmupMove, WeeklyWorkoutPlan, WorkoutLogsByDate } from '@/types/workout';
 
 const GYM_PLAYLIST_URL =
   'https://youtube.com/playlist?list=PLnMFmeD1auPUfISvAnEEpQhrzwV_dNmWH&si=At85zjoiVfYVBzO8';
@@ -35,13 +37,15 @@ export default function WorkoutScreen() {
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [todayLog, setTodayLog] = useState<ExerciseLog[]>([]);
   const [showGroups, setShowGroups] = useState(false);
+  const [showWarmup, setShowWarmup] = useState(false);
+  const [activeWarmup, setActiveWarmup] = useState<WarmupMove | null>(null);
   const [showCustomise, setShowCustomise] = useState(false);
   const [activeExercise, setActiveExercise] = useState<Exercise | null>(null);
 
   useFocusEffect(
     useCallback(() => {
       let active = true;
-      const today = new Date().toISOString().slice(0, 10);
+      const today = getTodayIso();
       Promise.all([
         getItem<WeeklyWorkoutPlan>(STORAGE_KEYS.WORKOUT_PLAN),
         getItem<UserProfile>(STORAGE_KEYS.PROFILE),
@@ -183,6 +187,53 @@ export default function WorkoutScreen() {
         ) : null}
       </GlassCard>
 
+      {/* Warm-up, hidden on rest days */}
+      {selectedExercises.length > 0 ? (
+        <GlassCard style={styles.card}>
+          <PressableScale
+            style={styles.dropdownHeader}
+            accessibilityState={{ expanded: showWarmup }}
+            onPress={() => setShowWarmup((v) => !v)}>
+            <View>
+              <Text style={styles.label}>{en.workout.warmupTitle}</Text>
+              <Text style={styles.summary}>{en.workout.warmupSummary(WARMUPS.length)}</Text>
+            </View>
+            <Chevron open={showWarmup} />
+          </PressableScale>
+
+          {showWarmup ? (
+            <Reveal distance={8} style={styles.customiseList}>
+              <Text style={styles.exerciseMeta}>{en.workout.warmupHint}</Text>
+              {WARMUPS.map((move, idx) => (
+                <PressableScale
+                  key={move.id}
+                  style={styles.warmupRow}
+                  onPress={() => setActiveWarmup(move)}>
+                  {EXERCISE_GIFS[move.id] ? (
+                    <Image
+                      source={EXERCISE_GIFS[move.id]}
+                      style={styles.thumbGif}
+                      contentFit="cover"
+                    />
+                  ) : (
+                    <View style={[styles.thumbIcon, { backgroundColor: accentSoft }]}>
+                      <Ionicons name="body" size={26} color={accent} />
+                    </View>
+                  )}
+                  <View style={styles.exerciseMain}>
+                    <Text style={styles.exerciseName}>
+                      {idx + 1}. {move.name}
+                    </Text>
+                    <Text style={styles.exerciseMeta}>{move.dose}</Text>
+                  </View>
+                  <Ionicons name="play-circle-outline" size={20} color={accent} />
+                </PressableScale>
+              ))}
+            </Reveal>
+          ) : null}
+        </GlassCard>
+      ) : null}
+
       {/* Selected exercises */}
       {selectedExercises.length === 0 ? (
         <Reveal key={selectedDay} style={styles.emptyCard}>
@@ -315,6 +366,11 @@ export default function WorkoutScreen() {
             : undefined
         }
         onClose={() => setActiveExercise(null)}
+      />
+      <ExerciseSheet
+        exercise={activeWarmup}
+        guide={activeWarmup?.dose}
+        onClose={() => setActiveWarmup(null)}
       />
     </ScrollView>
   );
@@ -452,6 +508,12 @@ const styles = StyleSheet.create({
     gap: Theme.spacing.sm,
     paddingVertical: 10,
   },
+  warmupRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Theme.spacing.sm,
+    paddingVertical: 6,
+  },
   customiseText: {
     fontSize: Theme.fontSize.sm,
     color: Theme.colors.textSecondary,
@@ -499,6 +561,13 @@ const styles = StyleSheet.create({
     height: 52,
     borderRadius: Theme.radius.sm,
     backgroundColor: '#FFFFFF',
+  },
+  thumbIcon: {
+    width: 52,
+    height: 52,
+    borderRadius: Theme.radius.sm,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   exploreBtn: {
     flexDirection: 'row',

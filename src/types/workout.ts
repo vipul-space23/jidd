@@ -24,6 +24,17 @@ export interface Exercise {
   };
 }
 
+/** A warm-up move. Kept apart from Exercise because it is never planned or logged. */
+export interface WarmupMove {
+  id: string;
+  name: string;
+  equipment: Exercise['equipment'];
+  target: string;
+  /** How much to do, for example "30 sec". */
+  dose: string;
+  steps: string[];
+}
+
 export interface DayPlan {
   groups: MuscleGroup[];
   exerciseIds: string[];

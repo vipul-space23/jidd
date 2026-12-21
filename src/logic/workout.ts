@@ -1,8 +1,12 @@
 import exercisesRaw from '@/data/exercises.json';
+import warmupsRaw from '@/data/warmups.json';
 import type { ExperienceLevel } from '@/types/profile';
-import type { DayKey, Exercise, MuscleGroup, WeeklyWorkoutPlan } from '@/types/workout';
+import type { DayKey, Exercise, MuscleGroup, WarmupMove, WeeklyWorkoutPlan } from '@/types/workout';
 
 export const EXERCISES = exercisesRaw as Exercise[];
+
+/** In the order to do them: light cardio, then joints, then full-body moves. */
+export const WARMUPS = warmupsRaw as WarmupMove[];
 
 export const DAYS: { key: DayKey; label: string }[] = [
   { key: 'mon', label: 'Mon' },

@@ -14,6 +14,7 @@ import {
 } from 'react-native';
 
 import { UserAvatar } from '@/components/AvatarPicker';
+import { BodyFatCard, StepGoalCard } from '@/components/BodyStatCards';
 import { GlassCard } from '@/components/GlassCard';
 import { PressableScale, Reveal } from '@/components/motion';
 import {
@@ -24,6 +25,7 @@ import {
   saveReminders,
 } from '@/lib/reminders';
 import { clearAll, exportAll, getItem, importAll, setItem, STORAGE_KEYS } from '@/lib/storage';
+import { getTodayIso } from '@/logic/plan90';
 import { useAccent } from '@/theme/AccentContext';
 import { Theme } from '@/theme/theme';
 import type {
@@ -162,7 +164,7 @@ export default function ProfileSettingsScreen() {
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `jidd-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      a.download = `jidd-backup-${getTodayIso()}.json`;
       a.click();
       URL.revokeObjectURL(url);
       setBackupMsg('Backup downloaded!');
@@ -349,6 +351,13 @@ export default function ProfileSettingsScreen() {
         ) : null}
       </GlassCard>
       </Reveal>
+
+      {profile && !editing ? (
+        <>
+          <StepGoalCard profile={profile} />
+          <BodyFatCard profile={profile} />
+        </>
+      ) : null}
 
       {/* Progress Screen Link */}
       <PressableScale

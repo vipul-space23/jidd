@@ -21,7 +21,7 @@ import {
   getTodayDayKey,
   roundToNearest2_5,
 } from '@/logic/workout';
-import { addDays, createInitialPlan90, type Plan90State } from '@/logic/plan90';
+import { addDays, createInitialPlan90, getTodayIso, type Plan90State } from '@/logic/plan90';
 import { useAccent } from '@/theme/AccentContext';
 import { Theme } from '@/theme/theme';
 import type { UserProfile } from '@/types/profile';
@@ -33,15 +33,11 @@ import type {
   WorkoutSetLog,
 } from '@/types/workout';
 
-function getTodayDateString(): string {
-  return new Date().toISOString().slice(0, 10);
-}
-
 export default function WorkoutLogScreen() {
   const { accent, accentSoft } = useAccent();
   const params = useLocalSearchParams<{ day?: string }>();
   const dayKey = (params.day as DayKey | undefined) ?? getTodayDayKey();
-  const [date, setDate] = useState(getTodayDateString);
+  const [date, setDate] = useState(getTodayIso);
   const [logs, setLogs] = useState<ExerciseLog[]>([]);
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [savedMsg, setSavedMsg] = useState(false);

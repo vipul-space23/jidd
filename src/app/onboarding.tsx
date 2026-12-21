@@ -19,6 +19,7 @@ import { AnimatedBar, PressableScale, Reveal } from '@/components/motion';
 import { WeightVisualizer } from '@/components/WeightVisualizer';
 import { en } from '@/i18n/en';
 import { getItem, setItem, STORAGE_KEYS } from '@/lib/storage';
+import { getTodayIso } from '@/logic/plan90';
 import { useAccent } from '@/theme/AccentContext';
 import { Theme } from '@/theme/theme';
 import type {
@@ -202,7 +203,7 @@ export default function OnboardingScreen() {
 
       const existingWeights = await getItem<WeightEntry[]>(STORAGE_KEYS.WEIGHT_LOGS);
       if (!existingWeights || existingWeights.length === 0) {
-        const today = new Date().toISOString().slice(0, 10);
+        const today = getTodayIso();
         await setItem<WeightEntry[]>(STORAGE_KEYS.WEIGHT_LOGS, [
           { date: today, weightKg: profile.weightKg },
         ]);

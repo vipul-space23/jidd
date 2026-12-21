@@ -1,69 +1,123 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { Image, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { AppState, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { UserAvatar } from '@/components/AvatarPicker';
-import { getBodyFatOption } from '@/components/BodyFatPicker';
-import { CalorieRing } from '@/components/CalorieRing';
 import { DrinkWaterCard } from '@/components/DrinkWaterCard';
 import { GlassCard } from '@/components/GlassCard';
 import { MacroBar } from '@/components/MacroBar';
-import { CountUp, PressableScale, Reveal } from '@/components/motion';
+import { AnimatedBar, CountUp, PressableScale, Reveal } from '@/components/motion';
 import { en } from '@/i18n/en';
-import { getItem, STORAGE_KEYS } from '@/lib/storage';
-import { calculateTargets, getRecommendedSteps } from '@/logic/calculator';
+import { getItem, setItem, STORAGE_KEYS } from '@/lib/storage';
+import { calculateTargets } from '@/logic/calculator';
+import { getNextStep } from '@/logic/coach';
+import { comboToLoggedEntries, generateDayCombo } from '@/logic/mealGenerator';
+import {
+  calculateStreak,
+  createInitialPlan90,
+  getJourneyDay,
+  getTodayIso,
+  type Plan90State,
+} from '@/logic/plan90';
 import { getDailyQuote } from '@/logic/quotes';
+import { createDefaultWeeklyPlan, getTodayDayKey, MUSCLE_GROUPS } from '@/logic/workout';
 import { useAccent } from '@/theme/AccentContext';
 import { Theme } from '@/theme/theme';
-import type { FoodLogsByDate } from '@/types/food';
+import type { FoodLogsByDate, LoggedFoodEntry } from '@/types/food';
 import type { UserProfile } from '@/types/profile';
+import type { DayKey, DayPlan, WeeklyWorkoutPlan, WorkoutLogsByDate } from '@/types/workout';
+
+const TOTAL_DAYS = 90;
+const MAX_GLASSES = 20;
+
+type WaterLogsByDate = Record<string, number>;
+
+interface HomeData {
+  profile: UserProfile | null;
+  /** The day and hour this data was loaded for. */
+  today: string;
+  hour: number;
+  dayKey: DayKey;
+  entries: LoggedFoodEntry[];
+  glasses: number;
+  dayPlan: DayPlan;
+  workoutDone: boolean;
+  plan90: Plan90State;
+}
+
+interface CoachCard {
+  icon: keyof typeof Ionicons.glyphMap;
+  title: string;
+  note: string;
+  button?: string;
+  onPress?: () => void;
+}
+
+async function loadHome(): Promise<HomeData> {
+  const today = getTodayIso();
+  const hour = new Date().getHours();
+  const dayKey = getTodayDayKey();
+  const [profile, foodLogs, waterLogs, weekPlan, workoutLogs, savedPlan90] = await Promise.all([
+    getItem<UserProfile>(STORAGE_KEYS.PROFILE),
+    getItem<FoodLogsByDate>(STORAGE_KEYS.FOOD_LOGS),
+    getItem<WaterLogsByDate>(STORAGE_KEYS.WATER_LOGS),
+    getItem<WeeklyWorkoutPlan>(STORAGE_KEYS.WORKOUT_PLAN),
+    getItem<WorkoutLogsByDate>(STORAGE_KEYS.WORKOUT_LOGS),
+    getItem<Plan90State>(STORAGE_KEYS.PLAN_90_DAYS),
+  ]);
+
+  const plan90 = savedPlan90 ?? createInitialPlan90();
+  // Save the start date, or every day would be day 1.
+  if (profile && !savedPlan90) await setItem(STORAGE_KEYS.PLAN_90_DAYS, plan90);
+
+  return {
+    profile,
+    today,
+    hour,
+    dayKey,
+    entries: foodLogs?.[today] ?? [],
+    glasses: waterLogs?.[today] ?? 0,
+    dayPlan: (weekPlan ?? createDefaultWeeklyPlan())[dayKey],
+    workoutDone: (workoutLogs?.[today]?.length ?? 0) > 0 || plan90.completedDates.includes(today),
+    plan90,
+  };
+}
+
+function getGreeting(hour: number): string {
+  if (hour >= 4 && hour < 12) return en.dashboard.goodMorning;
+  if (hour >= 12 && hour < 17) return en.dashboard.goodAfternoon;
+  return en.dashboard.goodEvening;
+}
 
 export default function HomeScreen() {
   const { accent, accentSoft, setGenderTheme } = useAccent();
-  const [profile, setProfile] = useState<UserProfile | null>(null);
-  const [consumed, setConsumed] = useState({ calories: 0, protein: 0, carbs: 0, fat: 0 });
-  const [loaded, setLoaded] = useState(false);
+  const [data, setData] = useState<HomeData | null>(null);
 
   useFocusEffect(
     useCallback(() => {
       let active = true;
-      const today = new Date().toISOString().slice(0, 10);
-      Promise.all([
-        getItem<UserProfile>(STORAGE_KEYS.PROFILE),
-        getItem<FoodLogsByDate>(STORAGE_KEYS.FOOD_LOGS),
-      ]).then(([data, foodLogs]) => {
-        if (!active) return;
-        setProfile(data);
-        if (data?.gender) setGenderTheme(data.gender);
-        const entries = foodLogs?.[today] ?? [];
-        const sum = entries
-          .filter((e) => e.eaten === true)
-          .reduce(
-            (acc, e) => ({
-              calories: acc.calories + e.calories,
-              protein: acc.protein + e.protein,
-              carbs: acc.carbs + e.carbs,
-              fat: acc.fat + e.fat,
-            }),
-            { calories: 0, protein: 0, carbs: 0, fat: 0 }
-          );
-        setConsumed({
-          calories: Math.round(sum.calories),
-          protein: Math.round(sum.protein),
-          carbs: Math.round(sum.carbs),
-          fat: Math.round(sum.fat),
+      const refresh = () => {
+        void loadHome().then((next) => {
+          if (!active) return;
+          setData(next);
+          if (next.profile) setGenderTheme(next.profile.gender);
         });
-        setLoaded(true);
+      };
+      refresh();
+      // Coming back to the app later can mean a new hour or a new day.
+      const sub = AppState.addEventListener('change', (state) => {
+        if (state === 'active') refresh();
       });
       return () => {
         active = false;
+        sub.remove();
       };
-      }, [setGenderTheme])
-    );
+    }, [setGenderTheme])
+  );
 
-  if (!loaded) {
+  if (!data) {
     return (
       <View style={styles.centerEmpty}>
         <Text style={styles.emptyText}>{en.common.loading}</Text>
@@ -71,140 +125,232 @@ export default function HomeScreen() {
     );
   }
 
+  const { profile, today, hour, dayKey, entries, glasses, dayPlan, workoutDone, plan90 } = data;
+
   if (!profile) {
     return (
       <View style={styles.centerEmpty}>
         <Text style={styles.emptyText}>{en.dashboard.noProfile}</Text>
-        <PressableScale style={[styles.ctaBtn, { backgroundColor: accent }]} onPress={() => router.push('/onboarding')}>
-          <Text style={styles.ctaText}>{en.dashboard.startOnboarding}</Text>
+        <PressableScale
+          style={[styles.button, { backgroundColor: accent }]}
+          onPress={() => router.push('/onboarding')}>
+          <Text style={styles.buttonText}>{en.dashboard.startOnboarding}</Text>
         </PressableScale>
       </View>
     );
   }
 
   const targets = calculateTargets(profile);
-  const stepGoal = getRecommendedSteps(profile.goal, profile.activityLevel);
-  const dailyQuote = getDailyQuote();
-  const bodyFatOption = getBodyFatOption(profile.bodyFatPercent, profile.gender);
+  const eaten = entries.filter((e) => e.eaten === true);
+  const calories = Math.round(eaten.reduce((sum, e) => sum + e.calories, 0));
+  const protein = Math.round(eaten.reduce((sum, e) => sum + e.protein, 0));
+  const kcalLeft = targets.targetCalories - calories;
 
-  const consumedCalories = consumed.calories;
-  const consumedProtein = consumed.protein;
-  const consumedCarbs = consumed.carbs;
-  const consumedFat = consumed.fat;
+  const workoutPlanned = dayPlan.exerciseIds.length > 0;
+  const workoutName =
+    MUSCLE_GROUPS.filter((m) => dayPlan.groups.includes(m.key))
+      .map((m) => m.label)
+      .join(' & ') || en.tabs.workout;
+
+  const journeyDay = getJourneyDay(plan90.startDate, today);
+  const daysDone = plan90.completedDates.length;
+  const streak = calculateStreak(plan90.completedDates);
+  const quote = getDailyQuote(today);
+
+  const changeWater = async (delta: number) => {
+    const next = Math.max(0, Math.min(MAX_GLASSES, glasses + delta));
+    setData({ ...data, glasses: next });
+    const all = (await getItem<WaterLogsByDate>(STORAGE_KEYS.WATER_LOGS)) ?? {};
+    await setItem(STORAGE_KEYS.WATER_LOGS, { ...all, [today]: next });
+  };
+
+  const generateMeals = async () => {
+    const all = (await getItem<FoodLogsByDate>(STORAGE_KEYS.FOOD_LOGS)) ?? {};
+    // Never replace food that is already there, for example after a double tap.
+    if (!all[today]?.length) {
+      const meals = comboToLoggedEntries(generateDayCombo(targets, 0));
+      await setItem(STORAGE_KEYS.FOOD_LOGS, { ...all, [today]: meals });
+    }
+    router.navigate('/food');
+  };
+
+  const openWorkoutLog = () => router.push(`/workout-log?day=${dayKey}`);
+
+  const step = getNextStep({ hour, entries, glasses, workoutPlanned, workoutDone });
+
+  const getCoachCard = (): CoachCard => {
+    switch (step.kind) {
+      case 'plan_meals':
+        return {
+          icon: 'restaurant',
+          title: en.coach.planMealsTitle,
+          note: en.coach.planMealsNote,
+          button: en.coach.planMealsButton,
+          onPress: () => void generateMeals(),
+        };
+      case 'log_meal':
+        return {
+          icon: 'checkbox',
+          title: en.coach.logMealTitle(en.food.meals[step.meal].toLowerCase()),
+          note: en.coach.logMealNote,
+          button: en.coach.logMealButton,
+          onPress: () => router.navigate(`/food?meal=${step.meal}`),
+        };
+      case 'workout':
+        return {
+          icon: 'barbell',
+          title: en.coach.workoutTitle(workoutName),
+          note: en.coach.workoutNote,
+          button: en.dashboard.startWorkout,
+          onPress: openWorkoutLog,
+        };
+      case 'water':
+        return {
+          icon: 'water',
+          title: en.coach.waterTitle,
+          note: en.coach.waterNote,
+          button: en.coach.waterButton,
+          onPress: () => void changeWater(1),
+        };
+      case 'on_track':
+        return { icon: 'thumbs-up', title: en.coach.onTrackTitle, note: en.coach.onTrackNote };
+      case 'all_done':
+        return { icon: 'trophy', title: en.coach.allDoneTitle, note: en.coach.allDoneNote };
+    }
+  };
+  const coach = getCoachCard();
 
   return (
     <SafeAreaView style={styles.scroll} edges={['top']}>
-      <ScrollView
-        style={styles.scroll}
-        contentContainerStyle={styles.container}>
-      {/* Header with Avatar & Name */}
-      <Reveal style={styles.headerRow}>
-        <View style={styles.userRow}>
+      <ScrollView style={styles.scroll} contentContainerStyle={styles.container}>
+        <Reveal style={styles.header}>
           <UserAvatar id={profile.avatarId} size={48} borderColor={accent} />
-          <View>
+          <View style={styles.flex}>
             <Text style={styles.greeting}>
-              {en.dashboard.greeting}, {profile.name}
+              {getGreeting(hour)}, {profile.name} 👋
             </Text>
-            <Text style={styles.subGreeting}>
-              {profile.weightKg} kg • {profile.experienceLevel}
+            <Text style={styles.secondary}>
+              {journeyDay > TOTAL_DAYS
+                ? en.dashboard.journeyComplete
+                : en.dashboard.journeyDay(journeyDay)}
             </Text>
           </View>
-        </View>
-      </Reveal>
+        </Reveal>
 
-      {/* Daily Motivational Quote (Pure Black Card, auto-rotates daily) */}
-      <Reveal index={1} style={styles.quoteCard}>
-        <Text style={[styles.quoteMark, { color: accent }]}>&ldquo;</Text>
-        <Text style={styles.quoteText}>{dailyQuote.quote.replace(/^[“"]|[”"]$/g, '')}</Text>
-        <Text style={styles.quoteAuthor}>— {dailyQuote.author}</Text>
-      </Reveal>
-
-      {/* Calorie Ring Card */}
-      <Reveal index={2}>
-        <GlassCard style={styles.card}>
-          <Text style={styles.cardTitle}>{en.dashboard.dailyTargetsTitle}</Text>
-          <View style={styles.ringWrap}>
-            <CalorieRing
-              consumed={consumedCalories}
-              target={targets.targetCalories}
-            />
-          </View>
-
-          <View style={styles.macros}>
-            <MacroBar
-              label={en.dashboard.protein}
-              consumed={consumedProtein}
-              target={targets.proteinG}
-              color={accent}
-            />
-            <MacroBar
-              label={en.dashboard.carbs}
-              consumed={consumedCarbs}
-              target={targets.carbsG}
-              color={Theme.colors.success}
-            />
-            <MacroBar
-              label={en.dashboard.fat}
-              consumed={consumedFat}
-              target={targets.fatG}
-              color={Theme.colors.warning}
-            />
-          </View>
-        </GlassCard>
-      </Reveal>
-
-      {/* Daily Steps Target Card */}
-      <Reveal index={3}>
-        <GlassCard style={styles.stepsCard}>
-          <View style={styles.stepsRow}>
-            <View style={[styles.stepsIconBox, { backgroundColor: accentSoft }]}>
-              <Ionicons name="footsteps" size={24} color={accent} />
-            </View>
-
-            <View style={styles.stepsInfo}>
-              <Text style={styles.cardTitle}>Daily Steps Target</Text>
-              <Text style={styles.stepsMeta}>
-                ~{stepGoal.approxKm} km / day • {profile.goal.replace('_', ' ')}
-              </Text>
-              <Text style={styles.stepsNote}>{stepGoal.note}</Text>
-            </View>
-
-            <View style={styles.stepsRight}>
-              <CountUp value={stepGoal.steps} style={[styles.stepsNum, { color: accent }]} />
-              <Text style={styles.stepsUnit}>steps</Text>
-            </View>
-          </View>
-        </GlassCard>
-      </Reveal>
-
-      {/* Drink Water Tracker with Animation Video */}
-      <Reveal index={4}>
-        <DrinkWaterCard />
-      </Reveal>
-
-      {/* Body Fat Estimate Card */}
-      {bodyFatOption ? (
-        <Reveal index={5}>
-          <GlassCard style={styles.bfCard}>
-            <View style={styles.bfRow}>
-              <Image
-                source={bodyFatOption.image}
-                style={[styles.bfThumb, { borderColor: accent }]}
-                resizeMode="cover"
-              />
-              <View style={styles.bfInfo}>
-                <Text style={styles.cardTitle}>Your Body Fat</Text>
-                <Text style={[styles.bfPct, { color: accent }]}>
-                  You&apos;re at {bodyFatOption.label} ({bodyFatOption.desc})
-                </Text>
-                <Text style={styles.stepsNote}>
-                  Lean mass: {targets.leanMassKg} kg • Used for your protein & calorie targets
-                </Text>
+        <Reveal index={1}>
+          <GlassCard style={[styles.card, { borderColor: accent }]}>
+            <View style={styles.row}>
+              <View style={[styles.iconBox, { backgroundColor: accentSoft }]}>
+                <Ionicons name={coach.icon} size={22} color={accent} />
+              </View>
+              <View style={styles.flex}>
+                {coach.button ? (
+                  <Text style={[styles.eyebrow, { color: accent }]}>{en.coach.label}</Text>
+                ) : null}
+                <Text style={styles.heading}>{coach.title}</Text>
+                <Text style={styles.secondary}>{coach.note}</Text>
               </View>
             </View>
+            {coach.button ? (
+              <PressableScale
+                style={[styles.button, { backgroundColor: accent }]}
+                onPress={coach.onPress}>
+                <Text style={styles.buttonText}>{coach.button}</Text>
+              </PressableScale>
+            ) : null}
           </GlassCard>
         </Reveal>
-      ) : null}
+
+        <Reveal index={2}>
+          <PressableScale onPress={() => router.navigate('/food')}>
+            <GlassCard style={styles.card}>
+              <View style={styles.between}>
+                <Text style={styles.cardTitle}>{en.dashboard.nutrition}</Text>
+                <Text style={styles.secondary}>
+                  {Math.abs(kcalLeft).toLocaleString()}{' '}
+                  {kcalLeft >= 0 ? en.dashboard.kcalLeft : en.dashboard.kcalOver}
+                </Text>
+              </View>
+              <View style={styles.bigLine}>
+                <CountUp value={calories} style={styles.bigNumber} />
+                <Text style={styles.bigSub}>/ {targets.targetCalories.toLocaleString()} kcal</Text>
+              </View>
+              <AnimatedBar
+                percent={Math.min(100, (calories / targets.targetCalories) * 100)}
+                color={kcalLeft >= 0 ? accent : Theme.colors.warning}
+                height={10}
+              />
+              <MacroBar
+                label={en.dashboard.protein}
+                consumed={protein}
+                target={targets.proteinG}
+                color={Theme.colors.success}
+              />
+            </GlassCard>
+          </PressableScale>
+        </Reveal>
+
+        <Reveal index={3}>
+          <GlassCard style={styles.card}>
+            <View style={styles.between}>
+              <Text style={styles.cardTitle}>{en.dashboard.todaysWorkout}</Text>
+              {workoutPlanned && workoutDone ? (
+                <Text style={styles.done}>✓ {en.dashboard.workoutDone}</Text>
+              ) : null}
+            </View>
+            <View>
+              <Text style={styles.heading}>
+                {workoutPlanned ? workoutName : en.dashboard.restDay}
+              </Text>
+              <Text style={styles.secondary}>
+                {workoutPlanned
+                  ? en.dashboard.exercises(dayPlan.exerciseIds.length)
+                  : en.dashboard.restDayNote}
+              </Text>
+            </View>
+            {/* The coach card may already show the start button; do not repeat it. */}
+            {workoutPlanned && step.kind !== 'workout' ? (
+              <PressableScale
+                style={[styles.button, styles.outline, { borderColor: accent }]}
+                onPress={openWorkoutLog}>
+                <Text style={[styles.buttonText, { color: accent }]}>
+                  {workoutDone ? en.dashboard.editLog : en.dashboard.startWorkout}
+                </Text>
+              </PressableScale>
+            ) : null}
+          </GlassCard>
+        </Reveal>
+
+        <Reveal index={4}>
+          <DrinkWaterCard glasses={glasses} onChange={(delta) => void changeWater(delta)} />
+        </Reveal>
+
+        <Reveal index={5}>
+          <PressableScale onPress={() => router.navigate('/plan')}>
+            <GlassCard style={styles.card}>
+              <View style={styles.between}>
+                <Text style={styles.cardTitle}>{en.dashboard.planProgress}</Text>
+                {streak > 0 ? (
+                  <Text style={[styles.streak, { color: accent }]}>
+                    {en.dashboard.streak(streak)}
+                  </Text>
+                ) : null}
+              </View>
+              <View style={styles.bigLine}>
+                <CountUp value={daysDone} style={styles.bigNumber} />
+                <Text style={styles.bigSub}>
+                  / {TOTAL_DAYS} {en.dashboard.daysDone}
+                </Text>
+              </View>
+              <AnimatedBar percent={Math.min(100, (daysDone / TOTAL_DAYS) * 100)} color={accent} />
+              <Text style={styles.secondary}>{en.dashboard.keepGoing}</Text>
+            </GlassCard>
+          </PressableScale>
+        </Reveal>
+
+        <Text style={styles.quote}>
+          {quote.quote} — {quote.author}
+        </Text>
       </ScrollView>
     </SafeAreaView>
   );
@@ -216,9 +362,12 @@ const styles = StyleSheet.create({
     backgroundColor: Theme.colors.background,
   },
   container: {
-    padding: Theme.spacing.lg,
+    padding: Theme.spacing.md,
     gap: Theme.spacing.md,
     paddingBottom: Theme.spacing.xl,
+  },
+  flex: {
+    flex: 1,
   },
   centerEmpty: {
     flex: 1,
@@ -232,192 +381,100 @@ const styles = StyleSheet.create({
     color: Theme.colors.textSecondary,
     fontSize: Theme.fontSize.md,
   },
-  ctaBtn: {
-    paddingHorizontal: 20,
-    paddingVertical: 12,
-    borderRadius: Theme.radius.md,
-  },
-  ctaText: {
-    color: Theme.colors.text,
-    fontWeight: '700',
-    fontSize: Theme.fontSize.md,
-  },
-  headerRow: {
+  header: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
-  },
-  userRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: Theme.spacing.sm,
-  },
-  avatar: {
-    width: 48,
-    height: 48,
-    borderRadius: Theme.radius.full,
-    borderWidth: 2,
-    alignItems: 'center',
-    justifyContent: 'center',
+    gap: Theme.spacing.md,
+    paddingVertical: Theme.spacing.xs,
   },
   greeting: {
     fontSize: Theme.fontSize.lg,
     fontWeight: '800',
     color: Theme.colors.text,
   },
-  subGreeting: {
-    fontSize: Theme.fontSize.xs,
+  secondary: {
+    fontSize: Theme.fontSize.sm,
     color: Theme.colors.textSecondary,
-    textTransform: 'capitalize',
-  },
-  editBtn: {
-    backgroundColor: Theme.colors.surface,
-    borderColor: Theme.colors.border,
-    borderWidth: 1,
-    paddingHorizontal: 12,
-    paddingVertical: 7,
-    borderRadius: Theme.radius.full,
-  },
-  editBtnText: {
-    color: Theme.colors.textSecondary,
-    fontSize: Theme.fontSize.xs,
-    fontWeight: '700',
   },
   card: {
     gap: Theme.spacing.md,
   },
-  cardTitle: {
-    fontSize: Theme.fontSize.md,
-    fontWeight: '800',
-    color: Theme.colors.text,
-  },
-  ringWrap: {
-    alignItems: 'center',
-    paddingVertical: Theme.spacing.xs,
-  },
-  macros: {
-    gap: Theme.spacing.sm,
-  },
-  statGrid: {
-    flexDirection: 'row',
-    gap: Theme.spacing.sm,
-  },
-  statBox: {
-    flex: 1,
-    backgroundColor: Theme.colors.surfaceElevated,
-    borderRadius: Theme.radius.md,
-    padding: Theme.spacing.sm,
-    alignItems: 'center',
-    gap: 2,
-  },
-  statLabel: {
-    fontSize: Theme.fontSize.xs,
-    color: Theme.colors.textSecondary,
-  },
-  statValue: {
-    fontSize: Theme.fontSize.md,
-    fontWeight: '800',
-    color: Theme.colors.text,
-  },
-  formulaNote: {
-    fontSize: Theme.fontSize.xs,
-    color: Theme.colors.textMuted,
-    textAlign: 'center',
-  },
-  floorNote: {
-    fontSize: Theme.fontSize.xs,
-    color: Theme.colors.warning,
-    textAlign: 'center',
-    fontWeight: '600',
-  },
-  stepsCard: {
-    paddingVertical: Theme.spacing.md,
-  },
-  stepsRow: {
+  row: {
     flexDirection: 'row',
     alignItems: 'center',
+    gap: Theme.spacing.md,
+  },
+  between: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
     gap: Theme.spacing.sm,
   },
-  stepsIconBox: {
+  iconBox: {
     width: 46,
     height: 46,
     borderRadius: Theme.radius.full,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  stepsInfo: {
-    flex: 1,
-    gap: 2,
+  eyebrow: {
+    fontSize: Theme.fontSize.xs,
+    fontWeight: '800',
   },
-  stepsRight: {
-    alignItems: 'flex-end',
-  },
-  stepsNum: {
+  heading: {
     fontSize: Theme.fontSize.lg,
-    fontWeight: '900',
-  },
-  stepsUnit: {
-    fontSize: 10,
-    fontWeight: '700',
-    color: Theme.colors.textSecondary,
-    textTransform: 'uppercase',
-  },
-  stepsMeta: {
-    fontSize: Theme.fontSize.xs,
-    fontWeight: '700',
-    color: Theme.colors.textSecondary,
-    textTransform: 'capitalize',
-  },
-  stepsNote: {
-    fontSize: 11,
-    color: Theme.colors.textMuted,
-    lineHeight: 15,
-  },
-  quoteCard: {
-    backgroundColor: '#000000',
-    borderColor: '#1E1E28',
-    borderWidth: 1,
-    borderRadius: Theme.radius.lg,
-    padding: Theme.spacing.md,
-    gap: 4,
-  },
-  quoteMark: {
-    fontSize: 28,
-    fontWeight: '900',
-    lineHeight: 28,
-  },
-  quoteText: {
-    fontSize: Theme.fontSize.sm,
-    fontWeight: '600',
+    fontWeight: '800',
     color: Theme.colors.text,
-    lineHeight: 20,
   },
-  quoteAuthor: {
-    fontSize: Theme.fontSize.xs,
-    color: Theme.colors.textSecondary,
-    textAlign: 'right',
-    marginTop: 2,
-  },
-  bfCard: {
-    padding: Theme.spacing.sm,
-  },
-  bfRow: {
-    flexDirection: 'row',
+  button: {
+    minHeight: 48,
     alignItems: 'center',
-    gap: Theme.spacing.md,
-  },
-  bfThumb: {
-    width: 64,
-    height: 76,
+    justifyContent: 'center',
+    paddingHorizontal: Theme.spacing.lg,
     borderRadius: Theme.radius.md,
-    borderWidth: 1.5,
   },
-  bfInfo: {
-    flex: 1,
-    gap: 3,
+  outline: {
+    borderWidth: 1,
   },
-  bfPct: {
+  buttonText: {
+    fontSize: Theme.fontSize.md,
+    fontWeight: '800',
+    color: Theme.colors.text,
+  },
+  cardTitle: {
+    fontSize: Theme.fontSize.md,
+    fontWeight: '800',
+    color: Theme.colors.text,
+  },
+  bigLine: {
+    flexDirection: 'row',
+    alignItems: 'baseline',
+    gap: 6,
+  },
+  bigNumber: {
+    fontSize: Theme.fontSize.hero,
+    fontWeight: '900',
+    color: Theme.colors.text,
+  },
+  bigSub: {
+    fontSize: Theme.fontSize.md,
+    fontWeight: '600',
+    color: Theme.colors.textSecondary,
+  },
+  done: {
+    fontSize: Theme.fontSize.sm,
+    fontWeight: '700',
+    color: Theme.colors.success,
+  },
+  streak: {
     fontSize: Theme.fontSize.sm,
     fontWeight: '800',
+  },
+  quote: {
+    fontSize: Theme.fontSize.xs,
+    lineHeight: 18,
+    color: Theme.colors.textSecondary,
+    textAlign: 'center',
+    paddingHorizontal: Theme.spacing.md,
   },
 });

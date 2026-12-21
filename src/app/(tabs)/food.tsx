@@ -1,5 +1,5 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { router, useFocusEffect } from 'expo-router';
+import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   Animated,
@@ -24,6 +24,7 @@ import {
   comboToLoggedEntries,
   generateDayCombo,
 } from '@/logic/mealGenerator';
+import { getTodayIso } from '@/logic/plan90';
 import { useAccent } from '@/theme/AccentContext';
 import { Theme } from '@/theme/theme';
 import type {
@@ -39,10 +40,6 @@ const MEALS: MealType[] = ['breakfast', 'lunch', 'dinner', 'snacks'];
 const USE_NATIVE_DRIVER = Platform.OS !== 'web';
 
 type ActivePanel = 'none' | 'search' | 'custom';
-
-function getTodayDateString(): string {
-  return new Date().toISOString().slice(0, 10);
-}
 
 /** Meal most likely being logged right now, so the right tab is already open. */
 function getMealForNow(): MealType {
@@ -114,7 +111,8 @@ function FoodEntryRow({
 
 export default function FoodScreen() {
   const { accent } = useAccent();
-  const [date] = useState(getTodayDateString);
+  const params = useLocalSearchParams<{ meal?: MealType }>();
+  const [date, setDate] = useState(getTodayIso);
   const [meal, setMeal] = useState<MealType>(getMealForNow);
   const [openFood, setOpenFood] = useState<FoodItem | null>(null);
   const [panel, setPanel] = useState<ActivePanel>('none');
@@ -155,6 +153,14 @@ export default function FoodScreen() {
   useFocusEffect(
     useCallback(() => {
       let active = true;
+      // This tab stays mounted overnight, so pick up a new day on every visit.
+      const today = getTodayIso();
+      setDate(today);
+      // Home links here with the meal to log. Clear it so later visits keep the chosen tab.
+      if (params.meal && MEALS.includes(params.meal)) {
+        setMeal(params.meal);
+        router.setParams({ meal: undefined });
+      }
       Promise.all([
         getItem<UserProfile>(STORAGE_KEYS.PROFILE),
         getItem<FoodItem[]>(STORAGE_KEYS.CUSTOM_FOODS),
@@ -163,12 +169,12 @@ export default function FoodScreen() {
         if (!active) return;
         setProfile(savedProfile);
         setCustomFoods(savedCustom ?? []);
-        setTodayEntries(savedLogs?.[date] ?? []);
+        setTodayEntries(savedLogs?.[today] ?? []);
       });
       return () => {
         active = false;
       };
-    }, [date])
+    }, [params.meal])
   );
 
   const allFoods = useMemo(() => [...customFoods, ...BASE_FOODS], [customFoods]);

@@ -1,23 +1,23 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useVideoPlayer, VideoView } from 'expo-video';
-import { useEffect, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { GlassCard } from '@/components/GlassCard';
 import { AnimatedBar, Pop, PressableScale } from '@/components/motion';
-import { getItem, setItem, STORAGE_KEYS } from '@/lib/storage';
+import { WATER_TARGET_GLASSES } from '@/logic/coach';
 import { useAccent } from '@/theme/AccentContext';
 import { Theme } from '@/theme/theme';
 
 const WATER_VIDEO = require('@/assets/videos/drink-water.mp4');
-const DAILY_TARGET_GLASSES = 8;
+const ML_PER_GLASS = 250;
 
-type WaterLogsByDate = Record<string, number>;
+interface DrinkWaterCardProps {
+  glasses: number;
+  onChange: (delta: number) => void;
+}
 
-export function DrinkWaterCard() {
+export function DrinkWaterCard({ glasses, onChange }: DrinkWaterCardProps) {
   const { accent, accentSoft } = useAccent();
-  const [glasses, setGlasses] = useState(0);
-  const today = new Date().toISOString().slice(0, 10);
 
   const player = useVideoPlayer(WATER_VIDEO, (p) => {
     p.loop = true;
@@ -25,27 +25,7 @@ export function DrinkWaterCard() {
     p.play();
   });
 
-  useEffect(() => {
-    let active = true;
-    getItem<WaterLogsByDate>(STORAGE_KEYS.WATER_LOGS).then((logs) => {
-      if (active && logs?.[today] !== undefined) {
-        setGlasses(logs[today]);
-      }
-    });
-    return () => {
-      active = false;
-    };
-  }, [today]);
-
-  const updateGlasses = async (delta: number) => {
-    const next = Math.max(0, Math.min(20, glasses + delta));
-    setGlasses(next);
-    const all = (await getItem<WaterLogsByDate>(STORAGE_KEYS.WATER_LOGS)) ?? {};
-    await setItem(STORAGE_KEYS.WATER_LOGS, { ...all, [today]: next });
-  };
-
-  const liters = ((glasses * 250) / 1000).toFixed(2);
-  const pct = Math.min(100, Math.round((glasses / DAILY_TARGET_GLASSES) * 100));
+  const pct = Math.min(100, Math.round((glasses / WATER_TARGET_GLASSES) * 100));
 
   return (
     <GlassCard style={styles.card}>
@@ -64,25 +44,25 @@ export function DrinkWaterCard() {
             <Text style={styles.title}>Drink Water</Text>
             <Pop trigger={glasses}>
               <Text style={[styles.count, { color: accent }]}>
-                {glasses} / {DAILY_TARGET_GLASSES}
+                {glasses} / {WATER_TARGET_GLASSES}
               </Text>
             </Pop>
           </View>
-          <Text style={styles.sub}>{liters} L today (250ml / glass)</Text>
+          <Text style={styles.sub}>{glasses * ML_PER_GLASS} / {WATER_TARGET_GLASSES * ML_PER_GLASS} ml</Text>
 
           <AnimatedBar percent={pct} color={accent} />
 
           <View style={styles.actions}>
             <PressableScale
               style={styles.minusBtn}
-              onPress={() => void updateGlasses(-1)}
+              onPress={() => onChange(-1)}
               hitSlop={6}
               accessibilityLabel="Remove one glass">
               <Ionicons name="remove" size={16} color={Theme.colors.textSecondary} />
             </PressableScale>
             <PressableScale
               style={[styles.plusBtn, { backgroundColor: accentSoft, borderColor: accent }]}
-              onPress={() => void updateGlasses(1)}>
+              onPress={() => onChange(1)}>
               <Ionicons name="water" size={14} color={accent} />
               <Text style={[styles.plusText, { color: accent }]}>+1 Glass</Text>
             </PressableScale>
