@@ -8,6 +8,7 @@ import { UserAvatar } from '@/components/AvatarPicker';
 import { DrinkWaterCard } from '@/components/DrinkWaterCard';
 import { GlassCard } from '@/components/GlassCard';
 import { MacroBar } from '@/components/MacroBar';
+import { SuggestionBox } from '@/components/SuggestionBox';
 import { AnimatedBar, CountUp, PressableScale, Reveal } from '@/components/motion';
 import { en } from '@/i18n/en';
 import { getItem, setItem, STORAGE_KEYS } from '@/lib/storage';
@@ -346,6 +347,10 @@ export default function HomeScreen() {
               <Text style={styles.secondary}>{en.dashboard.keepGoing}</Text>
             </GlassCard>
           </PressableScale>
+        </Reveal>
+
+        <Reveal index={6}>
+          <SuggestionBox userName={profile.name} />
         </Reveal>
 
         <Text style={styles.quote}>

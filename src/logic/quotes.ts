@@ -20,3 +20,8 @@ export function getDailyQuote(isoDate?: string): DailyQuote {
   }
   return QUOTES[hash % QUOTES.length];
 }
+
+/** Picks a random motivational quote for celebrations and popups. */
+export function getRandomQuote(): DailyQuote {
+  return QUOTES[Math.floor(Math.random() * QUOTES.length)];
+}

@@ -29,9 +29,9 @@ export function getPhaseInfo(dayIndex: number): {
   week: number;
   phase: 1 | 2 | 3;
 } {
-  const week = Math.min(12, Math.floor(dayIndex / 7) + 1);
-  if (dayIndex < 28) return { week, phase: 1 };
-  if (dayIndex < 56) return { week, phase: 2 };
+  const week = Math.min(13, Math.floor(dayIndex / 7) + 1);
+  if (dayIndex < 30) return { week, phase: 1 };
+  if (dayIndex < 60) return { week, phase: 2 };
   return { week, phase: 3 };
 }
 

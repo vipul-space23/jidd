@@ -3,6 +3,7 @@ import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 
+import { useOtaUpdates } from '@/lib/useOtaUpdates';
 import { AccentProvider, useAccent } from '@/theme/AccentContext';
 import { Theme } from '@/theme/theme';
 
@@ -74,6 +75,8 @@ function RootNavigator() {
 }
 
 export default function RootLayout() {
+  useOtaUpdates();
+
   useEffect(() => {
     SplashScreen.hideAsync();
   }, []);
