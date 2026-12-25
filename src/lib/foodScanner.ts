@@ -1,7 +1,8 @@
+import { Asset } from 'expo-asset';
 import * as ImageManipulator from 'expo-image-manipulator';
 import * as jpeg from 'jpeg-js';
 import { TurboModuleRegistry } from 'react-native';
-import type { TfliteModel } from 'react-native-fast-tflite';
+import type { ModelSource, TfliteModel } from 'react-native-fast-tflite';
 
 import {
   applyTemperature,
@@ -20,7 +21,7 @@ let cachedModel: TfliteModel | null = null;
 let loadPromise: Promise<TfliteModel> | null = null;
 let cachedSupport: boolean | null = null;
 
-function getTfliteLoader(): ((source: number, delegates: never[]) => Promise<TfliteModel>) | null {
+function getTfliteLoader(): ((source: ModelSource, delegates: never[]) => Promise<TfliteModel>) | null {
   try {
     if (TurboModuleRegistry.get('NitroModules') == null) {
       return null;
@@ -45,17 +46,29 @@ export async function loadFoodModel(): Promise<TfliteModel> {
         'On-device food scanner requires the installed JIDD mobile build (not supported in Expo Go).'
       );
     }
-    // eslint-disable-next-line @typescript-eslint/no-require-imports
-    const modelAsset = require('../../assets/food-scanner/food_model.tflite') as number;
-    loadPromise = loader(modelAsset, [])
-      .then((model) => {
-        cachedModel = model;
-        return model;
-      })
-      .catch((err) => {
-        loadPromise = null;
-        throw err;
-      });
+    // Resolve via expo-asset so Android release APKs get a real file:// URI
+    // instead of a bare resource name ("assets_foodscanner_food_model") that
+    // causes java.net.MalformedURLException inside react-native-fast-tflite.
+    loadPromise = (async () => {
+      // eslint-disable-next-line @typescript-eslint/no-require-imports
+      const modelModule = require('../../assets/food-scanner/food_model.tflite') as number;
+      const asset = Asset.fromModule(modelModule);
+      if (!asset.localUri) {
+        await asset.downloadAsync();
+      }
+      const resolvedUri = asset.localUri ?? asset.uri;
+      if (!resolvedUri || !resolvedUri.includes('://')) {
+        throw new Error(
+          `Could not resolve offline food model URI (got "${resolvedUri || 'empty'}").`
+        );
+      }
+      const model = await loader({ url: resolvedUri }, []);
+      cachedModel = model;
+      return model;
+    })().catch((err) => {
+      loadPromise = null;
+      throw err;
+    });
   }
   return loadPromise;
 }
