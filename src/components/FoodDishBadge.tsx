@@ -62,11 +62,13 @@ const styles = StyleSheet.create({
   tag: {
     alignSelf: 'flex-start',
     borderRadius: Theme.radius.full,
-    paddingHorizontal: 8,
-    paddingVertical: 3,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    marginTop: 2,
   },
   tagText: {
-    fontSize: Theme.fontSize.xs,
-    fontWeight: '800',
+    fontSize: 15,
+    fontWeight: '900',
+    letterSpacing: 0.2,
   },
 });

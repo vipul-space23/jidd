@@ -12,6 +12,7 @@ export const STORAGE_KEYS = {
   WATER_LOGS: 'jidd_water_logs',
   REMINDERS: 'jidd_reminders',
   STEP1_CHECK: 'jidd_step1_check',
+  FOOD_PREFS: 'jidd_food_prefs',
 } as const;
 
 export type StorageKey = (typeof STORAGE_KEYS)[keyof typeof STORAGE_KEYS];

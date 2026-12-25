@@ -110,7 +110,8 @@ export default function OnboardingScreen() {
   const [goal, setGoal] = useState<Goal>('fat_loss');
   const [activityLevel, setActivityLevel] = useState<ActivityLevel>('moderate');
   const [experienceLevel, setExperienceLevel] = useState<ExperienceLevel>('beginner');
-  const [bodyFatPercent, setBodyFatPercent] = useState<BodyFatPercent>(20);
+  const [bodyFatPercent, setBodyFatPercent] = useState<BodyFatPercent>(null);
+  const [bodyFatChosen, setBodyFatChosen] = useState(false);
   const [acceptedDisclaimer, setAcceptedDisclaimer] = useState(false);
 
   const [error, setError] = useState<string | null>(null);
@@ -132,6 +133,7 @@ export default function OnboardingScreen() {
       setActivityLevel(saved.activityLevel);
       setExperienceLevel(saved.experienceLevel);
       setBodyFatPercent(saved.bodyFatPercent);
+      setBodyFatChosen(true);
       setAcceptedDisclaimer(saved.acceptedDisclaimer);
     });
     return () => {
@@ -167,12 +169,14 @@ export default function OnboardingScreen() {
     }
     setGoingBack(false);
     setStep((s) => Math.min(TOTAL_STEPS, s + 1));
+    setTimeout(() => scrollRef.current?.scrollTo({ y: 0, animated: true }), 80);
   };
 
   const handleBack = () => {
     setError(null);
     setGoingBack(true);
     setStep((s) => Math.max(1, s - 1));
+    setTimeout(() => scrollRef.current?.scrollTo({ y: 0, animated: true }), 80);
   };
 
   const handleSave = async () => {
@@ -345,8 +349,10 @@ export default function OnboardingScreen() {
                 <BodyFatPicker
                   value={bodyFatPercent}
                   gender={gender}
+                  hasSelection={bodyFatChosen}
                   onChange={(next) => {
                     setBodyFatPercent(next);
+                    setBodyFatChosen(true);
                     setTimeout(() => {
                       scrollRef.current?.scrollToEnd({ animated: true });
                     }, 120);

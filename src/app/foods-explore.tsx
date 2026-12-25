@@ -12,7 +12,7 @@ import {
 import { Pop, PressableScale, Reveal } from '@/components/motion';
 import foodsRaw from '@/data/foods.json';
 import { getItem, setItem, STORAGE_KEYS } from '@/lib/storage';
-import { isNonVeg } from '@/logic/foodDiet';
+import { estimateFoodPriceInr, type FoodPrefs, isNonVeg } from '@/logic/foodDiet';
 import { getTodayIso } from '@/logic/plan90';
 import { useAccent } from '@/theme/AccentContext';
 import { Theme } from '@/theme/theme';
@@ -23,6 +23,7 @@ const BASE_FOODS = foodsRaw as FoodItem[];
 const DIETS = [
   { key: 'veg', label: 'Veg', color: Theme.colors.success },
   { key: 'nonveg', label: 'Non-Veg', color: Theme.colors.danger },
+  { key: 'mixed', label: 'Mixed', color: Theme.colors.warning },
 ] as const;
 
 type Diet = (typeof DIETS)[number]['key'];
@@ -127,14 +128,23 @@ export default function FoodsExploreScreen() {
   const [diet, setDiet] = useState<Diet | null>(null);
   const [query, setQuery] = useState('');
   const [customFoods, setCustomFoods] = useState<FoodItem[]>([]);
+  const [foodPrefs, setFoodPrefs] = useState<FoodPrefs | null>(null);
   const [openFood, setOpenFood] = useState<FoodItem | null>(null);
   const [addedId, setAddedId] = useState<string | null>(null);
 
   useFocusEffect(
     useCallback(() => {
       let active = true;
-      getItem<FoodItem[]>(STORAGE_KEYS.CUSTOM_FOODS).then((saved) => {
-        if (active) setCustomFoods(saved ?? []);
+      Promise.all([
+        getItem<FoodItem[]>(STORAGE_KEYS.CUSTOM_FOODS),
+        getItem<FoodPrefs>(STORAGE_KEYS.FOOD_PREFS),
+      ]).then(([saved, prefs]) => {
+        if (!active) return;
+        setCustomFoods(saved ?? []);
+        if (prefs) {
+          setFoodPrefs(prefs);
+          setDiet((cur) => cur ?? prefs.diet);
+        }
       });
       return () => {
         active = false;
@@ -142,17 +152,23 @@ export default function FoodsExploreScreen() {
     }, [])
   );
 
+  const isStrictVeg = foodPrefs?.diet === 'veg';
   const allFoods = useMemo(() => [...customFoods, ...BASE_FOODS], [customFoods]);
   const items = useMemo(() => {
     const q = query.trim().toLowerCase();
-    if (q) return allFoods.filter((f) => f.name.toLowerCase().includes(q));
+    const matchesDiet = (f: FoodItem) => {
+      if (isStrictVeg) return !isNonVeg(f);
+      if (!diet || diet === 'mixed') return true;
+      return isNonVeg(f) === (diet === 'nonveg');
+    };
+    if (q) return allFoods.filter((f) => f.name.toLowerCase().includes(q) && matchesDiet(f));
     if (section === 'protein') {
       return allFoods
-        .filter((f) => !diet || isNonVeg(f) === (diet === 'nonveg'))
+        .filter(matchesDiet)
         .sort((a, b) => b.protein - a.protein);
     }
-    return allFoods.filter((f) => classifyMeal(f) === section);
-  }, [allFoods, diet, query, section]);
+    return allFoods.filter((f) => classifyMeal(f) === section && matchesDiet(f));
+  }, [allFoods, diet, isStrictVeg, query, section]);
 
   const handleAdd = async (food: FoodItem) => {
     const today = getTodayIso();
@@ -188,9 +204,22 @@ export default function FoodsExploreScreen() {
         placeholderTextColor={Theme.colors.textMuted}
       />
 
+      {foodPrefs ? (
+        <View style={styles.prefBanner}>
+          <Text style={styles.prefBannerText}>
+            {foodPrefs.diet === 'veg'
+              ? 'Veg'
+              : foodPrefs.diet === 'nonveg'
+                ? 'Non-Veg'
+                : 'Mixed (Veg + Non-Veg)'}{' '}
+            • Daily budget: <Text style={{ color: Theme.colors.success, fontWeight: '800' }}>₹{foodPrefs.budgetInr}/day</Text>
+          </Text>
+        </View>
+      ) : null}
+
       {section ? <AllSectionsButton section={section} onPress={() => setSection(null)} /> : null}
 
-      {section === 'protein' && !query.trim() ? (
+      {section === 'protein' && !query.trim() && !isStrictVeg ? (
         <View style={styles.dietRow}>
           {DIETS.map((d) => {
             const active = diet === d.key;
@@ -238,7 +267,9 @@ export default function FoodsExploreScreen() {
                 <FoodDishBadge foodId={food.id} name={food.name} size={64} />
                 <View style={styles.info}>
                   <Text style={styles.name}>{food.name}</Text>
-                  <Text style={styles.unit}>{food.unit}</Text>
+                  <Text style={styles.unit}>
+                    {food.unit} • <Text style={{ color: Theme.colors.success, fontWeight: '700' }}>~₹{estimateFoodPriceInr(food)}</Text>
+                  </Text>
                   <Text style={styles.macros}>
                     {food.calories} kcal • {food.carbs}g C • {food.fat}g F
                   </Text>
@@ -287,6 +318,19 @@ const styles = StyleSheet.create({
     paddingHorizontal: Theme.spacing.sm,
     paddingVertical: 10,
     fontSize: Theme.fontSize.sm,
+  },
+  prefBanner: {
+    backgroundColor: Theme.colors.surfaceElevated,
+    borderRadius: Theme.radius.md,
+    borderWidth: 1,
+    borderColor: Theme.colors.border,
+    paddingHorizontal: Theme.spacing.sm,
+    paddingVertical: 8,
+  },
+  prefBannerText: {
+    fontSize: Theme.fontSize.xs,
+    color: Theme.colors.textSecondary,
+    fontWeight: '600',
   },
   dietRow: {
     flexDirection: 'row',

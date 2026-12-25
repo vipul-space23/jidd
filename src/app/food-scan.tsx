@@ -1,7 +1,7 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import * as ImagePicker from 'expo-image-picker';
 import { router } from 'expo-router';
-import { Component, type ErrorInfo, type ReactNode, useRef, useState } from 'react';
+import { Component, type ErrorInfo, type ReactNode, useCallback, useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   Image,
@@ -114,6 +114,7 @@ function FoodScanContent() {
   const [meal, setMeal] = useState<MealType>(getMealForNow);
   const [saving, setSaving] = useState(false);
   const saveLockRef = useRef(false);
+  const autoLaunchedRef = useRef(false);
 
   const activePrediction: FoodPrediction | null =
     result?.topPredictions[selectedIdx] ?? null;
@@ -146,12 +147,17 @@ function FoodScanContent() {
     }
   };
 
-  const handlePickCamera = async () => {
+  const handlePickCamera = useCallback(async () => {
     setError(null);
     setPermissionDenied(false);
     try {
-      const perm = await ImagePicker.requestCameraPermissionsAsync();
-      if (!perm.granted) {
+      const existing = await ImagePicker.getCameraPermissionsAsync();
+      let granted = existing.granted;
+      if (!granted) {
+        const perm = await ImagePicker.requestCameraPermissionsAsync();
+        granted = perm.granted;
+      }
+      if (!granted) {
         setPermissionDenied(true);
         setError('Camera permission is needed to take a food photo.');
         return;
@@ -162,18 +168,32 @@ function FoodScanContent() {
         exif: false,
       });
       if (res.canceled || !res.assets?.[0]?.uri) return;
-      await runModelOnUri(res.assets[0].uri);
+      setPhotoUri(res.assets[0].uri);
+      setResult(null);
+      setError(null);
     } catch {
       setError('Could not open camera. Please try choosing from gallery.');
     }
-  };
+  }, []);
+
+  // Auto-open phone camera directly when entering Scan Food (asks permission only on first time).
+  useEffect(() => {
+    if (!supported || autoLaunchedRef.current) return;
+    autoLaunchedRef.current = true;
+    void handlePickCamera();
+  }, [handlePickCamera, supported]);
 
   const handlePickGallery = async () => {
     setError(null);
     setPermissionDenied(false);
     try {
-      const perm = await ImagePicker.requestMediaLibraryPermissionsAsync();
-      if (!perm.granted) {
+      const existing = await ImagePicker.getMediaLibraryPermissionsAsync();
+      let granted = existing.granted;
+      if (!granted) {
+        const perm = await ImagePicker.requestMediaLibraryPermissionsAsync();
+        granted = perm.granted;
+      }
+      if (!granted) {
         setPermissionDenied(true);
         setError('Gallery permission is needed to pick a food photo.');
         return;
@@ -184,7 +204,9 @@ function FoodScanContent() {
         exif: false,
       });
       if (res.canceled || !res.assets?.[0]?.uri) return;
-      await runModelOnUri(res.assets[0].uri);
+      setPhotoUri(res.assets[0].uri);
+      setResult(null);
+      setError(null);
     } catch {
       setError('Could not open gallery. Please try again.');
     }
@@ -317,6 +339,32 @@ function FoodScanContent() {
               <ActivityIndicator size="large" color={accent} />
               <Text style={styles.title}>Analysing photo...</Text>
               <Text style={styles.sub}>Running offline food model on your device.</Text>
+            </GlassCard>
+          ) : !result && !error ? (
+            <GlassCard style={styles.card}>
+              <Text style={styles.title}>Ready to Scan</Text>
+              <Text style={styles.sub}>
+                Tap Scan Food below to estimate calories, protein, carbs & fat offline.
+              </Text>
+              <Pressable
+                style={[styles.primaryBtn, { backgroundColor: accent }]}
+                onPress={() => void runModelOnUri(photoUri)}>
+                <Ionicons name="scan-outline" size={18} color={Theme.colors.text} />
+                <Text style={styles.primaryBtnText}>Scan Food</Text>
+              </Pressable>
+              <View style={styles.rowGap}>
+                <Pressable
+                  style={[styles.outlineBtn, styles.flex1, { borderColor: Theme.colors.border }]}
+                  onPress={() => void handlePickCamera()}>
+                  <Ionicons name="camera-outline" size={16} color={Theme.colors.text} />
+                  <Text style={styles.outlineBtnText}>Retake</Text>
+                </Pressable>
+                <Pressable
+                  style={[styles.outlineBtn, styles.flex1, { borderColor: Theme.colors.border }]}
+                  onPress={() => router.back()}>
+                  <Text style={styles.outlineBtnText}>Cancel</Text>
+                </Pressable>
+              </View>
             </GlassCard>
           ) : error ? (
             <GlassCard style={styles.card}>

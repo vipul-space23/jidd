@@ -353,6 +353,28 @@ export default function HomeScreen() {
           <SuggestionBox userName={profile.name} />
         </Reveal>
 
+        {profile.goal === 'muscle_gain' ? (
+          <Reveal index={7}>
+            <GlassCard style={[styles.noteCard, { borderColor: accent }]}>
+              <View style={styles.noteHeader}>
+                <View style={[styles.noteBadge, { backgroundColor: accentSoft }]}>
+                  <Text style={[styles.noteBadgeText, { color: accent }]}>DISCIPLINE NOTE</Text>
+                </View>
+              </View>
+              <Text style={styles.noteTitle}>Read This Before You Quit</Text>
+              <Text style={styles.noteBody}>
+                If you are just passing time, close this app right now. If you don&apos;t put in the work, nothing changes — you will stay in the exact same place.
+              </Text>
+              <Text style={styles.noteBody}>
+                Week 1, Week 2, Week 3 — without a system, everyone quits. Habits are built slowly, one day at a time. Logging your food and workouts removes friction and saves your mental energy.
+              </Text>
+              <Text style={[styles.noteHighlight, { color: accent }]}>
+                It is never just laziness — it is a lack of system. An athletic calisthenics physique only comes from discipline. Otherwise, don&apos;t bother.
+              </Text>
+            </GlassCard>
+          </Reveal>
+        ) : null}
+
         <Text style={styles.quote}>
           {quote.quote} — {quote.author}
         </Text>
@@ -481,5 +503,40 @@ const styles = StyleSheet.create({
     color: Theme.colors.textSecondary,
     textAlign: 'center',
     paddingHorizontal: Theme.spacing.md,
+  },
+  noteCard: {
+    gap: Theme.spacing.xs,
+    backgroundColor: 'rgba(14, 14, 20, 0.96)',
+  },
+  noteHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  noteBadge: {
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: Theme.radius.full,
+  },
+  noteBadgeText: {
+    fontSize: 10,
+    fontWeight: '900',
+    letterSpacing: 0.9,
+  },
+  noteTitle: {
+    fontSize: Theme.fontSize.md,
+    fontWeight: '900',
+    color: Theme.colors.text,
+    marginTop: 2,
+  },
+  noteBody: {
+    fontSize: Theme.fontSize.xs,
+    color: Theme.colors.textSecondary,
+    lineHeight: 19,
+  },
+  noteHighlight: {
+    fontSize: Theme.fontSize.xs,
+    fontWeight: '800',
+    lineHeight: 19,
+    marginTop: 2,
   },
 });

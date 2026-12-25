@@ -1,5 +1,6 @@
 import foodsRaw from '@/data/foods.json';
 import type { NutritionTargets } from '@/logic/calculator';
+import { type DietPreference, isNonVeg } from '@/logic/foodDiet';
 import type { FoodItem, LoggedFoodEntry, MealType } from '@/types/food';
 
 const FOODS = foodsRaw as FoodItem[];
@@ -69,21 +70,36 @@ const LABELS = [
   'Energy & Recovery Menu',
 ];
 
+function pickByDiet(pool: FoodItem[], diet?: DietPreference): FoodItem {
+  if (diet === 'veg') {
+    const vegOnly = pool.filter((f) => !isNonVeg(f));
+    if (vegOnly.length > 0) return pickRandom(vegOnly);
+    const anyVeg = FOODS.filter((f) => !isNonVeg(f));
+    return pickRandom(anyVeg.length > 0 ? anyVeg : pool);
+  }
+  if (diet === 'nonveg') {
+    const nonVegOnly = pool.filter((f) => isNonVeg(f));
+    if (nonVegOnly.length > 0) return pickRandom(nonVegOnly);
+  }
+  return pickRandom(pool);
+}
+
 export function generateDayCombo(
   targets: NutritionTargets | null,
-  seedIndex: number
+  seedIndex: number,
+  diet?: DietPreference
 ): GeneratedDayCombo {
   const chosen: { food: FoodItem; qty: number; meal: MealType }[] = [
-    { food: pickRandom(BREAKFAST_MAIN), qty: 1.5, meal: 'breakfast' },
-    { food: pickRandom(BREAKFAST_SIDE), qty: 1, meal: 'breakfast' },
-    { food: pickRandom(LUNCH_CARB), qty: 2, meal: 'lunch' },
-    { food: pickRandom(LUNCH_PROTEIN), qty: 1, meal: 'lunch' },
-    { food: pickRandom(VEGGIES), qty: 1, meal: 'lunch' },
-    { food: pickRandom(DINNER_CARB), qty: 2, meal: 'dinner' },
-    { food: pickRandom(DINNER_PROTEIN), qty: 1, meal: 'dinner' },
-    { food: pickRandom(VEGGIES), qty: 1, meal: 'dinner' },
-    { food: pickRandom(SNACK_FRUIT), qty: 1, meal: 'snacks' },
-    { food: pickRandom(SNACK_NUTS), qty: 1, meal: 'snacks' },
+    { food: pickByDiet(BREAKFAST_MAIN, diet), qty: 1.5, meal: 'breakfast' },
+    { food: pickByDiet(BREAKFAST_SIDE, diet), qty: 1, meal: 'breakfast' },
+    { food: pickByDiet(LUNCH_CARB, diet), qty: 2, meal: 'lunch' },
+    { food: pickByDiet(LUNCH_PROTEIN, diet), qty: 1, meal: 'lunch' },
+    { food: pickByDiet(VEGGIES, diet), qty: 1, meal: 'lunch' },
+    { food: pickByDiet(DINNER_CARB, diet), qty: 2, meal: 'dinner' },
+    { food: pickByDiet(DINNER_PROTEIN, diet), qty: 1, meal: 'dinner' },
+    { food: pickByDiet(VEGGIES, diet), qty: 1, meal: 'dinner' },
+    { food: pickByDiet(SNACK_FRUIT, diet), qty: 1, meal: 'snacks' },
+    { food: pickByDiet(SNACK_NUTS, diet), qty: 1, meal: 'snacks' },
   ];
 
   const baseCal = chosen.reduce((s, it) => s + it.food.calories * it.qty, 0);

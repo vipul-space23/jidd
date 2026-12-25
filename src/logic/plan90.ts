@@ -1,6 +1,7 @@
 export interface Plan90State {
   startDate: string; // YYYY-MM-DD
   completedDates: string[]; // YYYY-MM-DD[]
+  started?: boolean;
 }
 
 /** Today's date on the user's own clock, so the day changes at local midnight. */
@@ -22,6 +23,7 @@ export function createInitialPlan90(): Plan90State {
   return {
     startDate: getTodayIso(),
     completedDates: [],
+    started: false,
   };
 }
 

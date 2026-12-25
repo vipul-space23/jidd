@@ -21,6 +21,7 @@ import foodsRaw from '@/data/foods.json';
 import { en } from '@/i18n/en';
 import { getItem, setItem, STORAGE_KEYS } from '@/lib/storage';
 import { calculateTargets } from '@/logic/calculator';
+import { type DietPreference, type FoodPrefs, isNonVeg } from '@/logic/foodDiet';
 import {
   comboToLoggedEntries,
   generateDayCombo,
@@ -120,13 +121,48 @@ function FoodEntryRow({
   );
 }
 
+const DIET_CHOICES: { key: DietPreference; emoji: string; title: string; sub: string }[] = [
+  {
+    key: 'veg',
+    emoji: '🥗',
+    title: 'Vegetarian (Veg)',
+    sub: 'Paneer, dal, curd, soy chunks, chana, oats & tofu',
+  },
+  {
+    key: 'nonveg',
+    emoji: '🍗',
+    title: 'Non-Vegetarian (Non-Veg)',
+    sub: 'Eggs, chicken, fish + high-protein veg staples',
+  },
+  {
+    key: 'mixed',
+    emoji: '🍳',
+    title: 'Mixed (Veg + Non-Veg)',
+    sub: 'Daily combined routine most people follow best',
+  },
+];
+
+const BUDGET_PRESETS = [
+  { value: 100, label: '₹100 / day', tag: 'Suggested' },
+  { value: 150, label: '₹150 / day', tag: 'Balanced' },
+  { value: 200, label: '₹200 / day', tag: 'Flexible' },
+  { value: 300, label: '₹300+ / day', tag: 'High Protein' },
+];
+
 export default function FoodScreen() {
-  const { accent } = useAccent();
+  const { accent, accentSoft } = useAccent();
   const params = useLocalSearchParams<{ meal?: MealType }>();
   const [date, setDate] = useState(getTodayIso);
   const [meal, setMeal] = useState<MealType>(getMealForNow);
   const [openFood, setOpenFood] = useState<FoodItem | null>(null);
   const [panel, setPanel] = useState<ActivePanel>('none');
+
+  const [prefsLoaded, setPrefsLoaded] = useState(false);
+  const [foodPrefs, setFoodPrefs] = useState<FoodPrefs | null>(null);
+  const [setupStep, setSetupStep] = useState<0 | 1>(0);
+  const [draftDiet, setDraftDiet] = useState<DietPreference>('mixed');
+  const [draftBudget, setDraftBudget] = useState('100');
+  const [editingPrefs, setEditingPrefs] = useState(false);
 
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [customFoods, setCustomFoods] = useState<FoodItem[]>([]);
@@ -176,11 +212,18 @@ export default function FoodScreen() {
         getItem<UserProfile>(STORAGE_KEYS.PROFILE),
         getItem<FoodItem[]>(STORAGE_KEYS.CUSTOM_FOODS),
         getItem<FoodLogsByDate>(STORAGE_KEYS.FOOD_LOGS),
-      ]).then(([savedProfile, savedCustom, savedLogs]) => {
+        getItem<FoodPrefs>(STORAGE_KEYS.FOOD_PREFS),
+      ]).then(([savedProfile, savedCustom, savedLogs, savedPrefs]) => {
         if (!active) return;
         setProfile(savedProfile);
         setCustomFoods(savedCustom ?? []);
         setTodayEntries(savedLogs?.[today] ?? []);
+        if (savedPrefs) {
+          setFoodPrefs(savedPrefs);
+          setDraftDiet(savedPrefs.diet);
+          setDraftBudget(String(savedPrefs.budgetInr));
+        }
+        setPrefsLoaded(true);
       });
       return () => {
         active = false;
@@ -192,8 +235,10 @@ export default function FoodScreen() {
   const filteredFoods = useMemo(() => {
     const q = query.trim().toLowerCase();
     if (!q) return [];
-    return allFoods.filter((f) => f.name.toLowerCase().includes(q)).slice(0, 10);
-  }, [allFoods, query]);
+    return allFoods
+      .filter((f) => f.name.toLowerCase().includes(q) && (foodPrefs?.diet !== 'veg' || !isNonVeg(f)))
+      .slice(0, 10);
+  }, [allFoods, foodPrefs?.diet, query]);
 
   const targets = profile ? calculateTargets(profile) : null;
 
@@ -263,7 +308,7 @@ export default function FoodScreen() {
   /** Fills the day. Foods that were eaten or added by hand are always kept. */
   const handleGenerate = async () => {
     const kept = todayEntries.filter((e) => e.eaten === true || !e.generated);
-    const fresh = comboToLoggedEntries(generateDayCombo(targets, 0)).filter(
+    const fresh = comboToLoggedEntries(generateDayCombo(targets, 0, foodPrefs?.diet)).filter(
       (e) => !finishedMeals.has(e.meal)
     );
     setPanel('none');
@@ -294,8 +339,140 @@ export default function FoodScreen() {
     setCFat('');
   };
 
+  const handleSaveFoodPrefs = async () => {
+    const budgetInr = Math.max(50, Math.round(Number(draftBudget) || 100));
+    const next: FoodPrefs = {
+      diet: draftDiet,
+      budgetInr,
+      completedSetup: true,
+    };
+    setFoodPrefs(next);
+    setEditingPrefs(false);
+    await setItem(STORAGE_KEYS.FOOD_PREFS, next);
+  };
+
+  // First-time Food Setup Wizard (Diet -> Daily Budget INR)
+  if (prefsLoaded && (!foodPrefs?.completedSetup || editingPrefs)) {
+    return (
+      <ScrollView style={styles.scroll} contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
+        <Reveal key={`food-setup-${setupStep}`} style={styles.wizardWrap}>
+          <View style={styles.dotsRow}>
+            <View style={[styles.dot, setupStep === 0 ? { width: 22, backgroundColor: accent } : styles.dotOff]} />
+            <View style={[styles.dot, setupStep === 1 ? { width: 22, backgroundColor: accent } : styles.dotOff]} />
+          </View>
+
+          {setupStep === 0 ? (
+            <GlassCard style={styles.card}>
+              <Text style={[styles.setupKicker, { color: accent }]}>STEP 1 OF 2 • DIET</Text>
+              <Text style={styles.setupTitle}>What do you eat?</Text>
+              <Text style={styles.setupSub}>
+                We&apos;ll tailor your daily food list & combos to match your routine.
+              </Text>
+              <View style={styles.choiceList}>
+                {DIET_CHOICES.map((c) => {
+                  const active = draftDiet === c.key;
+                  return (
+                    <PressableScale
+                      key={c.key}
+                      onPress={() => setDraftDiet(c.key)}
+                      style={[
+                        styles.choiceCard,
+                        active && { borderColor: accent, backgroundColor: accentSoft },
+                      ]}>
+                      <Text style={styles.choiceEmoji}>{c.emoji}</Text>
+                      <View style={styles.flex1}>
+                        <Text style={[styles.choiceTitle, active && { color: accent }]}>{c.title}</Text>
+                        <Text style={styles.choiceSub}>{c.sub}</Text>
+                      </View>
+                      {active ? <Ionicons name="checkmark-circle" size={22} color={accent} /> : null}
+                    </PressableScale>
+                  );
+                })}
+              </View>
+              <PressableScale
+                onPress={() => setSetupStep(1)}
+                style={[styles.setupNextBtn, { backgroundColor: accent }]}>
+                <Text style={styles.setupNextText}>Next: Daily Budget →</Text>
+              </PressableScale>
+            </GlassCard>
+          ) : (
+            <GlassCard style={styles.card}>
+              <Text style={[styles.setupKicker, { color: accent }]}>STEP 2 OF 2 • BUDGET (INR)</Text>
+              <Text style={styles.setupTitle}>Daily Food Budget</Text>
+              <Text style={styles.setupSub}>
+                Even <Text style={{ color: Theme.colors.success, fontWeight: '800' }}>~₹100 / day</Text> works great with eggs, soy chunks, dal, oats, banana & roasted chana.
+              </Text>
+
+              <View style={styles.budgetGrid}>
+                {BUDGET_PRESETS.map((b) => {
+                  const active = Number(draftBudget) === b.value;
+                  return (
+                    <PressableScale
+                      key={b.value}
+                      onPress={() => setDraftBudget(String(b.value))}
+                      style={[
+                        styles.budgetPill,
+                        active && { borderColor: accent, backgroundColor: accentSoft },
+                      ]}>
+                      <Text style={[styles.budgetVal, active && { color: accent }]}>{b.label}</Text>
+                      <Text style={styles.budgetTag}>{b.tag}</Text>
+                    </PressableScale>
+                  );
+                })}
+              </View>
+
+              <View style={styles.customBudgetRow}>
+                <Text style={styles.setupSub}>Or enter custom INR/day:</Text>
+                <TextInput
+                  style={styles.customBudgetInput}
+                  value={draftBudget}
+                  onChangeText={setDraftBudget}
+                  keyboardType="numeric"
+                  maxLength={5}
+                  placeholder="100"
+                  placeholderTextColor={Theme.colors.textMuted}
+                />
+              </View>
+
+              <View style={styles.setupNavRow}>
+                <PressableScale style={styles.setupBackBtn} onPress={() => setSetupStep(0)}>
+                  <Text style={styles.setupBackText}>← Back</Text>
+                </PressableScale>
+                <PressableScale
+                  style={[styles.setupNextBtn, styles.flex1, { backgroundColor: accent }]}
+                  onPress={() => void handleSaveFoodPrefs()}>
+                  <Text style={styles.setupNextText}>Show My Food Plan →</Text>
+                </PressableScale>
+              </View>
+            </GlassCard>
+          )}
+        </Reveal>
+      </ScrollView>
+    );
+  }
+
   return (
     <ScrollView style={styles.scroll} contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
+      {/* Editable Diet & Budget Chip */}
+      {foodPrefs ? (
+        <PressableScale
+          onPress={() => {
+            setSetupStep(0);
+            setEditingPrefs(true);
+          }}
+          style={styles.prefChip}>
+          <Text style={styles.prefChipText}>
+            {foodPrefs.diet === 'veg'
+              ? '🥗 Veg'
+              : foodPrefs.diet === 'nonveg'
+                ? '🍗 Non-Veg'
+                : '🍳 Mixed (Veg + Non-Veg)'}{' '}
+            • ₹{foodPrefs.budgetInr}/day
+          </Text>
+          <Ionicons name="create-outline" size={16} color={accent} />
+        </PressableScale>
+      ) : null}
+
       {/* 1. Simple Daily Totals */}
       <Reveal>
       <GlassCard style={styles.card}>
@@ -635,4 +812,81 @@ const styles = StyleSheet.create({
     height: 52,
     borderRadius: 12,
   },
+  wizardWrap: { gap: Theme.spacing.md, paddingTop: Theme.spacing.sm },
+  dotsRow: { flexDirection: 'row', justifyContent: 'center', gap: 6 },
+  dot: { height: 6, width: 6, borderRadius: 3 },
+  dotOff: { backgroundColor: Theme.colors.border },
+  setupKicker: { fontSize: 10, fontWeight: '800', letterSpacing: 0.8 },
+  setupTitle: { fontSize: Theme.fontSize.xl, fontWeight: '900', color: Theme.colors.text },
+  setupSub: { fontSize: Theme.fontSize.xs, color: Theme.colors.textSecondary, lineHeight: 18 },
+  choiceList: { gap: Theme.spacing.xs, marginTop: 4 },
+  choiceCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Theme.spacing.sm,
+    backgroundColor: Theme.colors.surfaceElevated,
+    borderColor: Theme.colors.border,
+    borderWidth: 1,
+    borderRadius: Theme.radius.md,
+    padding: Theme.spacing.md,
+  },
+  choiceEmoji: { fontSize: 24 },
+  choiceTitle: { fontSize: Theme.fontSize.sm, fontWeight: '800', color: Theme.colors.text },
+  choiceSub: { fontSize: 11, color: Theme.colors.textSecondary, marginTop: 1 },
+  budgetGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: Theme.spacing.xs, marginTop: 4 },
+  budgetPill: {
+    width: '48.5%',
+    backgroundColor: Theme.colors.surfaceElevated,
+    borderColor: Theme.colors.border,
+    borderWidth: 1,
+    borderRadius: Theme.radius.md,
+    paddingVertical: 14,
+    alignItems: 'center',
+    gap: 2,
+  },
+  budgetVal: { fontSize: Theme.fontSize.md, fontWeight: '900', color: Theme.colors.text },
+  budgetTag: { fontSize: 11, color: Theme.colors.textSecondary, fontWeight: '600' },
+  customBudgetRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 6 },
+  customBudgetInput: {
+    width: 96,
+    backgroundColor: Theme.colors.surfaceElevated,
+    borderColor: Theme.colors.border,
+    borderWidth: 1,
+    borderRadius: Theme.radius.sm,
+    color: Theme.colors.text,
+    textAlign: 'center',
+    paddingVertical: 8,
+    fontSize: Theme.fontSize.sm,
+    fontWeight: '800',
+  },
+  setupNavRow: { flexDirection: 'row', gap: Theme.spacing.sm, marginTop: 6 },
+  setupBackBtn: {
+    paddingHorizontal: 18,
+    paddingVertical: 14,
+    borderRadius: Theme.radius.md,
+    borderWidth: 1,
+    borderColor: Theme.colors.border,
+    backgroundColor: Theme.colors.surface,
+    justifyContent: 'center',
+  },
+  setupBackText: { color: Theme.colors.text, fontSize: Theme.fontSize.sm, fontWeight: '800' },
+  setupNextBtn: {
+    borderRadius: Theme.radius.md,
+    paddingVertical: 14,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  setupNextText: { color: Theme.colors.text, fontSize: Theme.fontSize.sm, fontWeight: '900' },
+  prefChip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    backgroundColor: Theme.colors.surface,
+    borderColor: Theme.colors.border,
+    borderWidth: 1,
+    borderRadius: Theme.radius.full,
+    paddingHorizontal: Theme.spacing.md,
+    paddingVertical: 9,
+  },
+  prefChipText: { color: Theme.colors.text, fontSize: Theme.fontSize.xs, fontWeight: '700' },
 });

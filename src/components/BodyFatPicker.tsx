@@ -46,12 +46,14 @@ export function getBodyFatOption(
 interface BodyFatPickerProps {
   value: BodyFatPercent;
   gender?: Gender;
+  hasSelection?: boolean;
   onChange: (next: BodyFatPercent) => void;
 }
 
 export function BodyFatPicker({
   value,
   gender = 'male',
+  hasSelection = true,
   onChange,
 }: BodyFatPickerProps) {
   const { accent, accentSoft } = useAccent();
@@ -61,7 +63,7 @@ export function BodyFatPicker({
     <View style={styles.wrapper}>
       <View style={styles.grid}>
         {options.map((opt) => {
-          const selected = value === opt.value;
+          const selected = hasSelection && value === opt.value;
           return (
             <Pressable
               key={opt.value}
@@ -84,9 +86,9 @@ export function BodyFatPicker({
         onPress={() => onChange(null)}
         style={[
           styles.skipBtn,
-          value === null && { borderColor: accent, backgroundColor: accentSoft },
+          hasSelection && value === null && { borderColor: accent, backgroundColor: accentSoft },
         ]}>
-        <Text style={[styles.skipText, value === null && { color: accent }]}>
+        <Text style={[styles.skipText, hasSelection && value === null && { color: accent }]}>
           {en.onboarding.bodyFatSkip}
         </Text>
       </Pressable>
