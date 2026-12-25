@@ -37,6 +37,7 @@ import type { WorkoutLogsByDate } from '@/types/workout';
 
 const TOTAL_DAYS = 90;
 const USE_NATIVE_DRIVER = Platform.OS !== 'web';
+const V_SHAPE_IMAGE = require('../../../assets/images/v_shape.png');
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
 /** "2026-12-22" -> "22 Dec" */
@@ -276,12 +277,26 @@ export default function PlanScreen() {
       {/* Program header */}
       <Reveal index={1}>
         <GlassCard style={styles.card}>
-          <Text style={styles.programKicker}>90-DAY V-SHAPE TRANSFORMATION</Text>
-          <Text style={styles.programTitle}>The V-Taper Challenge • 3 Phases × 30 Days</Text>
-          <Text style={styles.phaseSub}>
-            Day {todayIndex} of {TOTAL_DAYS} • Started {shortDate(state.startDate)} • Finishes{' '}
-            {shortDate(addDays(state.startDate, TOTAL_DAYS - 1))}
-          </Text>
+          <View style={styles.heroRow}>
+            <Image
+              source={V_SHAPE_IMAGE}
+              style={[styles.heroImage, { borderColor: accent }]}
+              contentFit="cover"
+              contentPosition="center"
+              accessibilityLabel="V-Shape Transformation goal"
+            />
+            <View style={styles.heroText}>
+              <Text style={styles.programKicker}>90-DAY V-SHAPE TRANSFORMATION</Text>
+              <Text style={styles.programTitle}>The V-Taper Challenge</Text>
+              <Text style={styles.heroMeta}>3 Phases × 30 Days</Text>
+              <Text style={styles.phaseSub}>
+                Day {todayIndex} of {TOTAL_DAYS} • Started {shortDate(state.startDate)}
+              </Text>
+              <Text style={styles.phaseSub}>
+                Finishes {shortDate(addDays(state.startDate, TOTAL_DAYS - 1))}
+              </Text>
+            </View>
+          </View>
 
           <View
             style={[
@@ -663,6 +678,27 @@ const styles = StyleSheet.create({
   },
   card: {
     gap: Theme.spacing.sm,
+  },
+  heroRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Theme.spacing.md,
+  },
+  heroImage: {
+    width: 108,
+    height: 152,
+    borderRadius: Theme.radius.md,
+    borderWidth: 1.5,
+    backgroundColor: Theme.colors.surfaceElevated,
+  },
+  heroText: {
+    flex: 1,
+    gap: 4,
+  },
+  heroMeta: {
+    fontSize: Theme.fontSize.xs,
+    color: Theme.colors.text,
+    fontWeight: '700',
   },
   phaseHeader: {
     flexDirection: 'row',

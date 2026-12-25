@@ -12,6 +12,9 @@ npx expo start
 
 # Start Web directly
 npx expo start --web
+
+# Start Web with cleared cache (use after adding routes like +html.tsx)
+npx expo start --web -c
 ```
 
 ---
@@ -56,21 +59,34 @@ git push
 ```powershell
 npx expo export -p web
 ```
-*(Then drag `d:\jidd\dist` into Cloudflare Pages Direct Upload or preview locally with `npx serve dist`.)*
+*(Then drag `d:\jidd\dist` into Cloudflare Pages Direct Upload or preview locally with `npx serve dist`. To verify the PWA icon/manifest in Chrome/Edge: press `F12` → **Application** → **Manifest**. On iPhone Safari, remove and re-add the home screen shortcut once to see a new icon.)*
 
 ---
 
 ## 5. Update Installed Android APKs (OTA Auto-Update — Fast!)
 
-Use this whenever you edit screens, foods, exercises, quotes, or logic:
+### Automatic (Recommended — already set up!)
+Just push to `main`:
+```powershell
+git add .
+git commit -m "Describe your change"
+git push
+```
+GitHub Actions (`.github/workflows/eas-update.yml`) automatically runs `eas update --channel preview` using your `EXPO_TOKEN` GitHub secret.
+
+### Manual (from your laptop)
 ```powershell
 npm run update:preview
 ```
-*(Anyone who already installed your APK gets the update automatically next time they open the app online.)*
+*(If `npx eas-cli@latest` hits a `MODULE_NOT_FOUND` cache error on Windows, install it globally once: `npm install -g eas-cli`, then run `eas update --channel preview --auto`.)*
+
+*(Anyone who already installed your APK gets JS/UI/asset updates automatically next time they open the app online. Note: keep `"version": "1.0.0"` in `app.json` so `runtimeVersion` matches the installed APK.)*
 
 ---
 
 ## 6. Build a New Android APK (Only Needed for Native / Icon / Version Changes)
+
+Needed when adding native libraries (like `react-native-fast-tflite` for the offline camera food scanner), changing app icons, or bumping `version`.
 
 ```powershell
 # Log in to Expo (once)
@@ -81,4 +97,13 @@ npx eas-cli@latest build -p android --profile preview
 
 # List recent builds and get APK download URLs
 npx eas-cli@latest build:list --platform android --limit 3
+```
+*(When EAS asks to install/run the build on an emulator, pick **No** — otherwise Windows without Android Studio prints `spawn adb ENOENT`. Download/install the APK directly from your build link/QR code at https://expo.dev/accounts/vipul.space23/projects/jidd/builds.)*
+
+---
+
+## 7. Rebuild Food Scanner Dataset (Only if Updating CSVs / Labels)
+
+```powershell
+node scripts/build-food-scanner-data.js
 ```

@@ -6,14 +6,15 @@ This file explains what every folder and file in **JIDD** does, in simple words.
 
 ## 1. How the App Starts (Flow)
 
-1. **`src/app/_layout.tsx`** — Root wrapper for the whole app. Loads the dark theme, gender accent color (`AccentProvider`), and checks for OTA updates (`useOtaUpdates`).
-2. **`src/app/index.tsx`** — **Animated Splash Screen** (`JIDD` → glowing `जिद्द` → `made by @vipul.space`). After ~2.6 seconds it checks:
+1. **`src/app/_layout.tsx`** — Root wrapper for the whole app. Loads the dark theme, gender accent color (`AccentProvider`), registers stack screens (including `food-scan`), and checks for OTA updates (`useOtaUpdates`).
+2. **`src/app/+html.tsx`** — Web-only HTML shell (`expo export -p web`). Links `public/manifest.json`, `apple-touch-icon.png`, `icon-192.png`, `icon-512.png`, and mobile web-app meta tags so installed PWAs show your `icon.png` symbol.
+3. **`src/app/index.tsx`** — **Animated Splash Screen** (`JIDD` → glowing `जिद्द` → `made by @vipul.space`). After ~2.6 seconds it checks:
    - No valid license → goes to `activate.tsx`
    - Valid license, no profile → goes to `onboarding.tsx`
    - Valid license + profile → goes to `(tabs)` (Home)
-3. **`src/app/activate.tsx`** — **License Activation Screen**. Shows the user's Device ID (`JIDD-XXXX-XXXX-XXXX`) and verifies the license code offline using Ed25519 (`src/lib/license.ts`).
-4. **`src/app/onboarding.tsx`** — **9-Step Profile Setup** (Name + random avatar, Gender, Age, Height visualizer, 3D Weight visualizer, Goal, Activity, Experience, Body Fat photos + Disclaimer).
-5. **`src/app/(tabs)/_layout.tsx`** — **Bottom Tab Bar** with 5 tabs: **Home**, **Workout**, **Food**, **90 Days**, **Profile**.
+4. **`src/app/activate.tsx`** — **License Activation Screen**. Shows the user's Device ID (`JIDD-XXXX-XXXX-XXXX`) and verifies the license code offline using Ed25519 (`src/lib/license.ts`).
+5. **`src/app/onboarding.tsx`** — **9-Step Profile Setup** (Name + random avatar, Gender, Age, Height visualizer, 3D Weight visualizer, Goal, Activity, Experience, Body Fat photos + Disclaimer).
+6. **`src/app/(tabs)/_layout.tsx`** — **Bottom Tab Bar** with 5 tabs: **Home**, **Workout**, **Food**, **90 Days**, **Profile**.
 
 ---
 
@@ -28,7 +29,8 @@ This file explains what every folder and file in **JIDD** does, in simple words.
 - **`src/app/exercises-explore.tsx`** — **Explore Exercises**: 7 big muscle-group cards (Chest, Back, Shoulders, Biceps, Triceps, Legs, Core) with live GIF previews and search across all 70 curated exercises.
 
 ### Food & Nutrition
-- **`src/app/(tabs)/food.tsx`** — **Food Tracker**: Daily calorie/macro progress, 3-button bar (**Add Food**, **Generate**, **Explore**), 4 meal tabs (Breakfast, Lunch, Dinner, Snacks), custom food form, and tap-when-eaten checkboxes.
+- **`src/app/(tabs)/food.tsx`** — **Food Tracker**: Daily calorie/macro progress, action bar (**Add**, **Camera Scan**, **Generate/Shuffle**, **Explore**), 4 meal tabs (Breakfast, Lunch, Dinner, Snacks), custom food form, scanned photo thumbnails/estimated tags, and tap-when-eaten checkboxes.
+- **`src/app/food-scan.tsx`** — **On-Device Food Photo Scanner**: Camera/gallery picker, permission-denied **Open Settings** button, loading spinner, top-3 dish guesses, portion picker (`portions.csv` + custom grams), low-confidence **"Not sure"** warning, **"Estimated"** labels, meal selector preselected by time, double-tap save lock, and `ScannerErrorBoundary` fallback (never crashes to a blank screen).
 - **`src/app/foods-explore.tsx`** — **Explore All Foods**: Browse all 240+ Indian whole foods by meal (Breakfast, Lunch, Dinner, Snacks) or **High Protein**, with veg/non-veg filter and dish detail sheet (`FoodSheet.tsx`).
 
 ### 90-Day V-Shape Plan
@@ -40,7 +42,7 @@ This file explains what every folder and file in **JIDD** does, in simple words.
 
 ### Profile, Progress & Settings
 - **`src/app/(tabs)/settings.tsx`** — **Profile & Settings Tab**: View/edit your profile inline, toggle meal/workout/water/weigh-in reminders, Export/Import JSON backup, or reset all local data.
-- **`src/app/progress.tsx`** — **Progress Screen**: Streak, days done, workouts count, weight logging with `-0.5` / `+0.5` steppers, weight chart over time, and history list.
+- **`src/app/progress.tsx`** — **Progress Screen**: Streak, days done, workouts count, weight logging with `-0.5` / `+0.5` steppers, weight chart over time, **Calories Eaten (Recent)** chart, and history list.
 
 ---
 
@@ -85,17 +87,24 @@ This file explains what every folder and file in **JIDD** does, in simple words.
 
 ---
 
-## 5. Datasets, Storage, Theme & Admin
+## 5. Datasets, Scanner, Storage, Theme, PWA & CI/CD
 
-- **`src/data/`**: Local JSON files (`exercises.json`, `foods.json`, `quotes.json`, `warmups.json`) — 100% offline.
+- **`src/data/`**: Local JSON files (`exercises.json`, `foods.json`, `quotes.json`, `warmups.json`, `foodScannerData.json`) — 100% offline.
+- **`src/lib/foodScanner.types.ts`**: Shared food-scanner types, `formatDishName`, `getPortionsForLabel`, `scaleNutrition`, `applyTemperature`, and `LOW_CONFIDENCE_THRESHOLD`.
+- **`src/lib/foodScanner.ts`**: On-device TFLite inference (`react-native-fast-tflite` + `jpeg-js` + `expo-image-manipulator`). Lazily checks `TurboModuleRegistry.get('NitroModules')` and dynamically loads the model so **Expo Go never crashes** (requires a native APK/dev build to run inference).
+- **`src/lib/foodScanner.web.ts`**: Web stub returning `isFoodScannerSupported() === false`.
 - **`src/lib/storage.ts`**: All local data saving/loading (`AsyncStorage` on phone, `localStorage` on web).
 - **`src/lib/secureStore.ts`**: Device ID & license code storage (`expo-secure-store` on phone, `localStorage` on web).
 - **`src/lib/license.ts`**: Offline Ed25519 signature verification using embedded `PUBLIC_KEY_B64`.
 - **`src/lib/reminders.ts`**: Saves notification preferences locally.
-- **`src/lib/useOtaUpdates.ts`**: Checks & applies `eas update` OTA updates automatically.
+- **`src/lib/useOtaUpdates.ts`**: Checks & applies `eas update` OTA updates automatically on launch and foreground resume.
 - **`src/theme/theme.ts` & `src/theme/AccentContext.tsx`**: Dark theme colors + Orange (male) / Pink (female) dynamic accent.
 - **`src/i18n/en.ts`**: All UI text in one place.
-- **`src/types/`**: TypeScript types (`food.ts`, `profile.ts`, `workout.ts`).
+- **`src/types/`**: TypeScript types (`food.ts` with optional `grams`/`time`/`photoUri`/`estimated`, `profile.ts`, `workout.ts`).
+- **`metro.config.js`**: Adds `tflite` to Metro's `assetExts` so the offline model bundles into native builds.
+- **`public/`**: Web PWA assets (`manifest.json`, `apple-touch-icon.png`, `icon-192.png`, `icon-512.png`).
+- **`.github/workflows/eas-update.yml`**: GitHub Action that automatically publishes an EAS OTA update to the `preview` channel on every push to `main` (uses GitHub secret `EXPO_TOKEN`).
+- **`scripts/build-food-scanner-data.js`**: Converts raw `assets/food-scanner/` files (`labels.txt`, `nutrition.csv`, `portions.csv`, `model_info.json`) into `src/data/foodScannerData.json`.
 - **`admin/`**: **PRIVATE** owner-only tools (`keygen.mjs`, `generator.html`, `nacl.min.js`, `private.key`, `public.key`). **Never share `private.key`!**
-- **`assets/`**: App icons (`assets/images/`), body-fat photos (`assets/images/bodyfat/`), 70 exercise GIFs (`assets/exercises/`), water video (`assets/videos/drink-water.mp4`), celebration sound (`assets/sounds/complete.wav`).
+- **`assets/`**: App icons (`assets/images/`), body-fat photos (`assets/images/bodyfat/`), 70 exercise GIFs (`assets/exercises/`), water video (`assets/videos/drink-water.mp4`), celebration sound (`assets/sounds/complete.wav`), food scanner model & CSVs (`assets/food-scanner/`).
 - **`avatars/`**: Your 5 random user avatar photos.
