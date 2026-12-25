@@ -16,9 +16,6 @@ import {
 
 export * from '@/lib/foodScanner.types';
 
-// Bundled offline model asset (requires `tflite` in metro.config.js assetExts).
-const MODEL_ASSET = require('../../assets/food-scanner/food_model.tflite');
-
 let cachedModel: TfliteModel | null = null;
 let loadPromise: Promise<TfliteModel> | null = null;
 let cachedSupport: boolean | null = null;
@@ -48,7 +45,9 @@ export async function loadFoodModel(): Promise<TfliteModel> {
         'On-device food scanner requires the installed JIDD mobile build (not supported in Expo Go).'
       );
     }
-    loadPromise = loader(MODEL_ASSET, [])
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const modelAsset = require('../../assets/food-scanner/food_model.tflite') as number;
+    loadPromise = loader(modelAsset, [])
       .then((model) => {
         cachedModel = model;
         return model;

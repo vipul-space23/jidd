@@ -1,7 +1,7 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import * as ImagePicker from 'expo-image-picker';
 import { router } from 'expo-router';
-import { useRef, useState } from 'react';
+import { Component, type ErrorInfo, type ReactNode, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   Image,
@@ -46,9 +46,62 @@ function getLocalTimeString(): string {
   return `${h}:${m}`;
 }
 
+class ScannerErrorBoundary extends Component<
+  { children: ReactNode; accent: string },
+  { hasError: boolean; message: string }
+> {
+  state = { hasError: false, message: '' };
+
+  static getDerivedStateFromError(error: Error) {
+    return {
+      hasError: true,
+      message: error?.message || 'Unexpected error opening the food scanner.',
+    };
+  }
+
+  componentDidCatch(_error: Error, _info: ErrorInfo) {
+    // Handled via fallback UI so the screen never goes blank.
+  }
+
+  render() {
+    if (this.state.hasError) {
+      return (
+        <View style={styles.errorBoundaryWrap}>
+          <GlassCard style={styles.card}>
+            <Ionicons name="alert-circle-outline" size={34} color={Theme.colors.danger} style={styles.centerIcon} />
+            <Text style={styles.title}>Scanner Unavailable</Text>
+            <Text style={styles.sub}>{this.state.message}</Text>
+            <Pressable
+              style={[styles.primaryBtn, { backgroundColor: this.props.accent }]}
+              onPress={() => router.back()}>
+              <Text style={styles.primaryBtnText}>Back to Food</Text>
+            </Pressable>
+          </GlassCard>
+        </View>
+      );
+    }
+    return this.props.children;
+  }
+}
+
 export default function FoodScanScreen() {
+  const { accent } = useAccent();
+  return (
+    <ScannerErrorBoundary accent={accent}>
+      <FoodScanContent />
+    </ScannerErrorBoundary>
+  );
+}
+
+function FoodScanContent() {
   const { accent, accentSoft } = useAccent();
-  const supported = isFoodScannerSupported();
+  const [supported] = useState(() => {
+    try {
+      return isFoodScannerSupported();
+    } catch {
+      return false;
+    }
+  });
 
   const [photoUri, setPhotoUri] = useState<string | null>(null);
   const [scanning, setScanning] = useState(false);
@@ -599,6 +652,12 @@ const styles = StyleSheet.create({
   outlineBtnText: { color: Theme.colors.text, fontSize: Theme.fontSize.sm, fontWeight: '700' },
   warnBox: { gap: Theme.spacing.sm },
   warnText: { color: Theme.colors.danger, fontSize: Theme.fontSize.xs, fontWeight: '700', textAlign: 'center' },
+  errorBoundaryWrap: {
+    flex: 1,
+    backgroundColor: Theme.colors.background,
+    padding: Theme.spacing.md,
+    justifyContent: 'center',
+  },
   cancelLink: { alignSelf: 'center', paddingVertical: 6 },
   disabled: { opacity: 0.6 },
 });
