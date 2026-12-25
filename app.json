@@ -43,7 +43,16 @@
         }
       ],
       "expo-secure-store",
-      "expo-video"
+      "expo-video",
+      "expo-asset",
+      [
+        "expo-image-picker",
+        {
+          "cameraPermission": "Allow JIDD to take food photos to estimate calories and protein.",
+          "photosPermission": "Allow JIDD to choose a food photo from your gallery to estimate nutrition."
+        }
+      ],
+      "react-native-fast-tflite"
     ],
     "experiments": {
       "typedRoutes": true,

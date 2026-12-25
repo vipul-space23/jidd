@@ -1,0 +1,3624 @@
+{
+  "temperature": 0.75,
+  "numClasses": 122,
+  "labels": [
+    "apple_pie",
+    "baby_back_ribs",
+    "baklava",
+    "beef_carpaccio",
+    "beef_tartare",
+    "beet_salad",
+    "beignets",
+    "bibimbap",
+    "bread_pudding",
+    "breakfast_burrito",
+    "bruschetta",
+    "caesar_salad",
+    "cannoli",
+    "caprese_salad",
+    "carrot_cake",
+    "ceviche",
+    "cheesecake",
+    "cheese_plate",
+    "chicken_curry",
+    "chicken_quesadilla",
+    "chicken_wings",
+    "chocolate_cake",
+    "chocolate_mousse",
+    "churros",
+    "clam_chowder",
+    "club_sandwich",
+    "crab_cakes",
+    "creme_brulee",
+    "croque_madame",
+    "cup_cakes",
+    "deviled_eggs",
+    "donuts",
+    "dumplings",
+    "edamame",
+    "eggs_benedict",
+    "escargots",
+    "falafel",
+    "filet_mignon",
+    "fish_and_chips",
+    "foie_gras",
+    "french_fries",
+    "french_onion_soup",
+    "french_toast",
+    "fried_calamari",
+    "fried_rice",
+    "frozen_yogurt",
+    "garlic_bread",
+    "gnocchi",
+    "greek_salad",
+    "grilled_cheese_sandwich",
+    "grilled_salmon",
+    "guacamole",
+    "gyoza",
+    "hamburger",
+    "hot_and_sour_soup",
+    "hot_dog",
+    "huevos_rancheros",
+    "hummus",
+    "ice_cream",
+    "lasagna",
+    "lobster_bisque",
+    "lobster_roll_sandwich",
+    "macaroni_and_cheese",
+    "macarons",
+    "miso_soup",
+    "mussels",
+    "nachos",
+    "omelette",
+    "onion_rings",
+    "oysters",
+    "pad_thai",
+    "paella",
+    "pancakes",
+    "panna_cotta",
+    "peking_duck",
+    "pho",
+    "pizza",
+    "pork_chop",
+    "poutine",
+    "prime_rib",
+    "pulled_pork_sandwich",
+    "ramen",
+    "ravioli",
+    "red_velvet_cake",
+    "risotto",
+    "samosa",
+    "sashimi",
+    "scallops",
+    "seaweed_salad",
+    "shrimp_and_grits",
+    "spaghetti_bolognese",
+    "spaghetti_carbonara",
+    "spring_rolls",
+    "steak",
+    "strawberry_shortcake",
+    "sushi",
+    "tacos",
+    "takoyaki",
+    "tiramisu",
+    "tuna_tartare",
+    "waffles",
+    "butter_naan",
+    "chai",
+    "chapati",
+    "chole_bhature",
+    "dal_makhani",
+    "dhokla",
+    "idli",
+    "jalebi",
+    "kaathi_rolls",
+    "kadai_paneer",
+    "kulfi",
+    "masala_dosa",
+    "momos",
+    "paani_puri",
+    "pakode",
+    "pav_bhaji",
+    "biryani",
+    "dabeli",
+    "dal",
+    "kofta",
+    "vada_pav"
+  ],
+  "nutrition": {
+    "apple_pie": {
+      "label": "apple_pie",
+      "servingGrams": 75,
+      "calories": 222,
+      "protein": 2,
+      "carbs": 28.2,
+      "fat": 11.5,
+      "serving": "1 small slice"
+    },
+    "baby_back_ribs": {
+      "label": "baby_back_ribs",
+      "servingGrams": 105,
+      "calories": 267,
+      "protein": 17,
+      "carbs": 12.7,
+      "fat": 15.9,
+      "serving": "1 portion of ribs"
+    },
+    "baklava": {
+      "label": "baklava",
+      "servingGrams": 80,
+      "calories": 352,
+      "protein": 5.3,
+      "carbs": 30,
+      "fat": 23.5,
+      "serving": "1 piece"
+    },
+    "beef_carpaccio": {
+      "label": "beef_carpaccio",
+      "servingGrams": 80,
+      "calories": 173,
+      "protein": 14,
+      "carbs": 0.3,
+      "fat": 12.5,
+      "serving": "1 plate (raw beef)"
+    },
+    "beef_tartare": {
+      "label": "beef_tartare",
+      "servingGrams": 169,
+      "calories": 365,
+      "protein": 29.5,
+      "carbs": 0.6,
+      "fat": 26.4,
+      "serving": "1 portion"
+    },
+    "beet_salad": {
+      "label": "beet_salad",
+      "servingGrams": 170,
+      "calories": 231,
+      "protein": 5.9,
+      "carbs": 9.2,
+      "fat": 19.3,
+      "serving": "1 bowl"
+    },
+    "beignets": {
+      "label": "beignets",
+      "servingGrams": 90,
+      "calories": 383,
+      "protein": 5,
+      "carbs": 44.6,
+      "fat": 20.6,
+      "serving": "3 beignets"
+    },
+    "bibimbap": {
+      "label": "bibimbap",
+      "servingGrams": 400,
+      "calories": 304,
+      "protein": 22,
+      "carbs": 32.4,
+      "fat": 9.8,
+      "serving": "1 bowl"
+    },
+    "bread_pudding": {
+      "label": "bread_pudding",
+      "servingGrams": 100,
+      "calories": 156,
+      "protein": 5.6,
+      "carbs": 23.5,
+      "fat": 4.9,
+      "serving": "1 serving"
+    },
+    "breakfast_burrito": {
+      "label": "breakfast_burrito",
+      "servingGrams": 180,
+      "calories": 448,
+      "protein": 19.6,
+      "carbs": 36.1,
+      "fat": 24.7,
+      "serving": "1 burrito"
+    },
+    "bruschetta": {
+      "label": "bruschetta",
+      "servingGrams": 129,
+      "calories": 221,
+      "protein": 5.5,
+      "carbs": 27.5,
+      "fat": 9.8,
+      "serving": "3 pieces"
+    },
+    "caesar_salad": {
+      "label": "caesar_salad",
+      "servingGrams": 109,
+      "calories": 223,
+      "protein": 3.8,
+      "carbs": 6.9,
+      "fat": 20,
+      "serving": "1 bowl with dressing"
+    },
+    "cannoli": {
+      "label": "cannoli",
+      "servingGrams": 70,
+      "calories": 185,
+      "protein": 3.3,
+      "carbs": 9,
+      "fat": 15.1,
+      "serving": "1 pastry"
+    },
+    "caprese_salad": {
+      "label": "caprese_salad",
+      "servingGrams": 190,
+      "calories": 292,
+      "protein": 15.2,
+      "carbs": 7.5,
+      "fat": 22.6,
+      "serving": "1 plate"
+    },
+    "carrot_cake": {
+      "label": "carrot_cake",
+      "servingGrams": 120,
+      "calories": 449,
+      "protein": 3,
+      "carbs": 62.2,
+      "fat": 21,
+      "serving": "1 slice"
+    },
+    "ceviche": {
+      "label": "ceviche",
+      "servingGrams": 125,
+      "calories": 79,
+      "protein": 13.2,
+      "carbs": 4.5,
+      "fat": 0.9,
+      "serving": "1 cup"
+    },
+    "cheesecake": {
+      "label": "cheesecake",
+      "servingGrams": 125,
+      "calories": 499,
+      "protein": 6.6,
+      "carbs": 43.5,
+      "fat": 33.1,
+      "serving": "1 slice"
+    },
+    "cheese_plate": {
+      "label": "cheese_plate",
+      "servingGrams": 80,
+      "calories": 331,
+      "protein": 13.7,
+      "carbs": 14.9,
+      "fat": 24,
+      "serving": "cheese and crackers"
+    },
+    "chicken_curry": {
+      "label": "chicken_curry",
+      "servingGrams": 240,
+      "calories": 257,
+      "protein": 15.6,
+      "carbs": 15.7,
+      "fat": 15.6,
+      "serving": "1 cup"
+    },
+    "chicken_quesadilla": {
+      "label": "chicken_quesadilla",
+      "servingGrams": 140,
+      "calories": 402,
+      "protein": 20.2,
+      "carbs": 38.2,
+      "fat": 18.2,
+      "serving": "1 quesadilla"
+    },
+    "chicken_wings": {
+      "label": "chicken_wings",
+      "servingGrams": 110,
+      "calories": 355,
+      "protein": 19.5,
+      "carbs": 16.5,
+      "fat": 23.4,
+      "serving": "1 portion of wings"
+    },
+    "chocolate_cake": {
+      "label": "chocolate_cake",
+      "servingGrams": 120,
+      "calories": 414,
+      "protein": 3.9,
+      "carbs": 62.7,
+      "fat": 18.2,
+      "serving": "1 slice"
+    },
+    "chocolate_mousse": {
+      "label": "chocolate_mousse",
+      "servingGrams": 85,
+      "calories": 180,
+      "protein": 3.6,
+      "carbs": 13.8,
+      "fat": 12.9,
+      "serving": "1 cup"
+    },
+    "churros": {
+      "label": "churros",
+      "servingGrams": 45,
+      "calories": 189,
+      "protein": 2.7,
+      "carbs": 22,
+      "fat": 10,
+      "serving": "1 serving"
+    },
+    "clam_chowder": {
+      "label": "clam_chowder",
+      "servingGrams": 255,
+      "calories": 237,
+      "protein": 8,
+      "carbs": 23.6,
+      "fat": 12.2,
+      "serving": "1 bowl"
+    },
+    "club_sandwich": {
+      "label": "club_sandwich",
+      "servingGrams": 145,
+      "calories": 339,
+      "protein": 23.2,
+      "carbs": 26.7,
+      "fat": 15.3,
+      "serving": "1 sandwich"
+    },
+    "crab_cakes": {
+      "label": "crab_cakes",
+      "servingGrams": 85,
+      "calories": 182,
+      "protein": 12.2,
+      "carbs": 3.8,
+      "fat": 12.7,
+      "serving": "1 crab cake"
+    },
+    "creme_brulee": {
+      "label": "creme_brulee",
+      "servingGrams": 130,
+      "calories": 147,
+      "protein": 5.3,
+      "carbs": 23.2,
+      "fat": 3.7,
+      "serving": "1 ramekin"
+    },
+    "croque_madame": {
+      "label": "croque_madame",
+      "servingGrams": 181,
+      "calories": 375,
+      "protein": 24.4,
+      "carbs": 30.7,
+      "fat": 17.2,
+      "serving": "1 sandwich with egg"
+    },
+    "cup_cakes": {
+      "label": "cup_cakes",
+      "servingGrams": 90,
+      "calories": 317,
+      "protein": 2.6,
+      "carbs": 48.2,
+      "fat": 13.3,
+      "serving": "1 cupcake"
+    },
+    "deviled_eggs": {
+      "label": "deviled_eggs",
+      "servingGrams": 120,
+      "calories": 238,
+      "protein": 13.8,
+      "carbs": 1.3,
+      "fat": 19.1,
+      "serving": "4 halves"
+    },
+    "donuts": {
+      "label": "donuts",
+      "servingGrams": 75,
+      "calories": 320,
+      "protein": 4.1,
+      "carbs": 37.1,
+      "fat": 17.1,
+      "serving": "1 doughnut"
+    },
+    "dumplings": {
+      "label": "dumplings",
+      "servingGrams": 100,
+      "calories": 113,
+      "protein": 6.9,
+      "carbs": 11.1,
+      "fat": 4.6,
+      "serving": "4 dumplings"
+    },
+    "edamame": {
+      "label": "edamame",
+      "servingGrams": 80,
+      "calories": 112,
+      "protein": 9.2,
+      "carbs": 6.9,
+      "fat": 6.1,
+      "serving": "1 cup"
+    },
+    "eggs_benedict": {
+      "label": "eggs_benedict",
+      "servingGrams": 155,
+      "calories": 446,
+      "protein": 21.4,
+      "carbs": 13.1,
+      "fat": 34.3,
+      "serving": "1 serving"
+    },
+    "escargots": {
+      "label": "escargots",
+      "servingGrams": 85,
+      "calories": 134,
+      "protein": 17,
+      "carbs": 2.1,
+      "fat": 5.9,
+      "serving": "1 serving"
+    },
+    "falafel": {
+      "label": "falafel",
+      "servingGrams": 112,
+      "calories": 576,
+      "protein": 9.3,
+      "carbs": 32.4,
+      "fat": 46.1,
+      "serving": "4 falafel"
+    },
+    "filet_mignon": {
+      "label": "filet_mignon",
+      "servingGrams": 160,
+      "calories": 314,
+      "protein": 48.7,
+      "carbs": 0,
+      "fat": 13.2,
+      "serving": "1 steak"
+    },
+    "fish_and_chips": {
+      "label": "fish_and_chips",
+      "servingGrams": 270,
+      "calories": 672,
+      "protein": 25.7,
+      "carbs": 62.2,
+      "fat": 35.6,
+      "serving": "fried fish with fries"
+    },
+    "foie_gras": {
+      "label": "foie_gras",
+      "servingGrams": 50,
+      "calories": 100,
+      "protein": 6.7,
+      "carbs": 3.3,
+      "fat": 6.5,
+      "serving": "1 portion (liver pate)"
+    },
+    "french_fries": {
+      "label": "french_fries",
+      "servingGrams": 110,
+      "calories": 318,
+      "protein": 3.8,
+      "carbs": 40.9,
+      "fat": 15.4,
+      "serving": "1 portion"
+    },
+    "french_onion_soup": {
+      "label": "french_onion_soup",
+      "servingGrams": 245,
+      "calories": 265,
+      "protein": 13.4,
+      "carbs": 29,
+      "fat": 11,
+      "serving": "1 bowl"
+    },
+    "french_toast": {
+      "label": "french_toast",
+      "servingGrams": 130,
+      "calories": 355,
+      "protein": 13.5,
+      "carbs": 42,
+      "fat": 14.8,
+      "serving": "2 slices"
+    },
+    "fried_calamari": {
+      "label": "fried_calamari",
+      "servingGrams": 85,
+      "calories": 199,
+      "protein": 11.7,
+      "carbs": 12,
+      "fat": 11.2,
+      "serving": "1 serving"
+    },
+    "fried_rice": {
+      "label": "fried_rice",
+      "servingGrams": 198,
+      "calories": 345,
+      "protein": 7.6,
+      "carbs": 64.3,
+      "fat": 6.3,
+      "serving": "1 cup"
+    },
+    "frozen_yogurt": {
+      "label": "frozen_yogurt",
+      "servingGrams": 175,
+      "calories": 222,
+      "protein": 5.2,
+      "carbs": 37.8,
+      "fat": 6.3,
+      "serving": "1 cup"
+    },
+    "garlic_bread": {
+      "label": "garlic_bread",
+      "servingGrams": 74,
+      "calories": 258,
+      "protein": 6.2,
+      "carbs": 30.8,
+      "fat": 12.3,
+      "serving": "1 serving"
+    },
+    "gnocchi": {
+      "label": "gnocchi",
+      "servingGrams": 188,
+      "calories": 254,
+      "protein": 4.6,
+      "carbs": 32.3,
+      "fat": 11.9,
+      "serving": "1 cup"
+    },
+    "greek_salad": {
+      "label": "greek_salad",
+      "servingGrams": 105,
+      "calories": 50,
+      "protein": 2.9,
+      "carbs": 4.6,
+      "fat": 2.4,
+      "serving": "1 bowl"
+    },
+    "grilled_cheese_sandwich": {
+      "label": "grilled_cheese_sandwich",
+      "servingGrams": 116,
+      "calories": 398,
+      "protein": 12.8,
+      "carbs": 32.6,
+      "fat": 24.1,
+      "serving": "1 sandwich"
+    },
+    "grilled_salmon": {
+      "label": "grilled_salmon",
+      "servingGrams": 140,
+      "calories": 363,
+      "protein": 36.3,
+      "carbs": 0,
+      "fat": 23.1,
+      "serving": "1 fillet"
+    },
+    "guacamole": {
+      "label": "guacamole",
+      "servingGrams": 60,
+      "calories": 93,
+      "protein": 1.2,
+      "carbs": 5.1,
+      "fat": 8.5,
+      "serving": "1 serving"
+    },
+    "gyoza": {
+      "label": "gyoza",
+      "servingGrams": 75,
+      "calories": 144,
+      "protein": 6.6,
+      "carbs": 10.5,
+      "fat": 8.3,
+      "serving": "1 serving"
+    },
+    "hamburger": {
+      "label": "hamburger",
+      "servingGrams": 145,
+      "calories": 418,
+      "protein": 25.4,
+      "carbs": 30,
+      "fat": 20.9,
+      "serving": "1 hamburger"
+    },
+    "hot_and_sour_soup": {
+      "label": "hot_and_sour_soup",
+      "servingGrams": 245,
+      "calories": 96,
+      "protein": 6.3,
+      "carbs": 10.7,
+      "fat": 3,
+      "serving": "1 bowl"
+    },
+    "hot_dog": {
+      "label": "hot_dog",
+      "servingGrams": 102,
+      "calories": 302,
+      "protein": 11.1,
+      "carbs": 24.2,
+      "fat": 17.7,
+      "serving": "1 hot dog in bun"
+    },
+    "huevos_rancheros": {
+      "label": "huevos_rancheros",
+      "servingGrams": 236,
+      "calories": 286,
+      "protein": 15.8,
+      "carbs": 20.9,
+      "fat": 15.7,
+      "serving": "1 serving"
+    },
+    "hummus": {
+      "label": "hummus",
+      "servingGrams": 60,
+      "calories": 146,
+      "protein": 4.4,
+      "carbs": 8.9,
+      "fat": 10.3,
+      "serving": "1 serving"
+    },
+    "ice_cream": {
+      "label": "ice_cream",
+      "servingGrams": 120,
+      "calories": 265,
+      "protein": 4.3,
+      "carbs": 31.6,
+      "fat": 13.6,
+      "serving": "1 scoop"
+    },
+    "lasagna": {
+      "label": "lasagna",
+      "servingGrams": 250,
+      "calories": 348,
+      "protein": 18.6,
+      "carbs": 40.4,
+      "fat": 12.4,
+      "serving": "1 piece"
+    },
+    "lobster_bisque": {
+      "label": "lobster_bisque",
+      "servingGrams": 255,
+      "calories": 191,
+      "protein": 5.8,
+      "carbs": 15,
+      "fat": 12.3,
+      "serving": "1 bowl"
+    },
+    "lobster_roll_sandwich": {
+      "label": "lobster_roll_sandwich",
+      "servingGrams": 165,
+      "calories": 345,
+      "protein": 16.6,
+      "carbs": 23.6,
+      "fat": 20.1,
+      "serving": "1 roll"
+    },
+    "macaroni_and_cheese": {
+      "label": "macaroni_and_cheese",
+      "servingGrams": 230,
+      "calories": 513,
+      "protein": 20,
+      "carbs": 53.1,
+      "fat": 24.1,
+      "serving": "1 cup"
+    },
+    "macarons": {
+      "label": "macarons",
+      "servingGrams": 48,
+      "calories": 221,
+      "protein": 1.4,
+      "carbs": 29.4,
+      "fat": 10.8,
+      "serving": "1 serving (macaroon cookies)"
+    },
+    "miso_soup": {
+      "label": "miso_soup",
+      "servingGrams": 245,
+      "calories": 59,
+      "protein": 5.4,
+      "carbs": 5.6,
+      "fat": 2.1,
+      "serving": "1 bowl"
+    },
+    "mussels": {
+      "label": "mussels",
+      "servingGrams": 85,
+      "calories": 93,
+      "protein": 12.8,
+      "carbs": 4,
+      "fat": 2.4,
+      "serving": "1 serving"
+    },
+    "nachos": {
+      "label": "nachos",
+      "servingGrams": 125,
+      "calories": 331,
+      "protein": 9.5,
+      "carbs": 29.8,
+      "fat": 19.8,
+      "serving": "1 plate"
+    },
+    "omelette": {
+      "label": "omelette",
+      "servingGrams": 110,
+      "calories": 204,
+      "protein": 12.7,
+      "carbs": 1,
+      "fat": 16.5,
+      "serving": "1 omelette"
+    },
+    "onion_rings": {
+      "label": "onion_rings",
+      "servingGrams": 120,
+      "calories": 422,
+      "protein": 5,
+      "carbs": 47.9,
+      "fat": 23.8,
+      "serving": "1 portion"
+    },
+    "oysters": {
+      "label": "oysters",
+      "servingGrams": 85,
+      "calories": 43,
+      "protein": 4.9,
+      "carbs": 2.3,
+      "fat": 1.5,
+      "serving": "1 serving"
+    },
+    "pad_thai": {
+      "label": "pad_thai",
+      "servingGrams": 200,
+      "calories": 308,
+      "protein": 16.3,
+      "carbs": 28.7,
+      "fat": 15,
+      "serving": "1 plate"
+    },
+    "paella": {
+      "label": "paella",
+      "servingGrams": 300,
+      "calories": 507,
+      "protein": 28.6,
+      "carbs": 47.3,
+      "fat": 21.5,
+      "serving": "1 plate"
+    },
+    "pancakes": {
+      "label": "pancakes",
+      "servingGrams": 100,
+      "calories": 282,
+      "protein": 7.4,
+      "carbs": 35.3,
+      "fat": 12.1,
+      "serving": "2 pancakes"
+    },
+    "panna_cotta": {
+      "label": "panna_cotta",
+      "servingGrams": 130,
+      "calories": 126,
+      "protein": 6.6,
+      "carbs": 14.3,
+      "fat": 4.7,
+      "serving": "1 cup (custard)"
+    },
+    "peking_duck": {
+      "label": "peking_duck",
+      "servingGrams": 85,
+      "calories": 131,
+      "protein": 4.5,
+      "carbs": 5.5,
+      "fat": 10,
+      "serving": "1 serving"
+    },
+    "pho": {
+      "label": "pho",
+      "servingGrams": 245,
+      "calories": 189,
+      "protein": 14.2,
+      "carbs": 13.7,
+      "fat": 8.2,
+      "serving": "1 bowl"
+    },
+    "pizza": {
+      "label": "pizza",
+      "servingGrams": 172,
+      "calories": 458,
+      "protein": 19.6,
+      "carbs": 57.3,
+      "fat": 16.7,
+      "serving": "2 slices"
+    },
+    "pork_chop": {
+      "label": "pork_chop",
+      "servingGrams": 120,
+      "calories": 220,
+      "protein": 33,
+      "carbs": 0,
+      "fat": 9.1,
+      "serving": "1 chop"
+    },
+    "poutine": {
+      "label": "poutine",
+      "servingGrams": 190,
+      "calories": 370,
+      "protein": 6.6,
+      "carbs": 41.6,
+      "fat": 19.9,
+      "serving": "fries with cheese and gravy"
+    },
+    "prime_rib": {
+      "label": "prime_rib",
+      "servingGrams": 200,
+      "calories": 412,
+      "protein": 58.2,
+      "carbs": 0,
+      "fat": 19.4,
+      "serving": "1 restaurant slice"
+    },
+    "pulled_pork_sandwich": {
+      "label": "pulled_pork_sandwich",
+      "servingGrams": 180,
+      "calories": 428,
+      "protein": 27.6,
+      "carbs": 44.7,
+      "fat": 14.6,
+      "serving": "1 sandwich"
+    },
+    "ramen": {
+      "label": "ramen",
+      "servingGrams": 245,
+      "calories": 311,
+      "protein": 17.5,
+      "carbs": 34.2,
+      "fat": 11.2,
+      "serving": "1 bowl"
+    },
+    "ravioli": {
+      "label": "ravioli",
+      "servingGrams": 250,
+      "calories": 245,
+      "protein": 9.9,
+      "carbs": 38,
+      "fat": 5.8,
+      "serving": "1 plate with tomato sauce"
+    },
+    "red_velvet_cake": {
+      "label": "red_velvet_cake",
+      "servingGrams": 120,
+      "calories": 426,
+      "protein": 3.3,
+      "carbs": 65.2,
+      "fat": 17.5,
+      "serving": "1 slice"
+    },
+    "risotto": {
+      "label": "risotto",
+      "servingGrams": 225,
+      "calories": 432,
+      "protein": 9.8,
+      "carbs": 55.7,
+      "fat": 18.1,
+      "serving": "1 plate"
+    },
+    "samosa": {
+      "label": "samosa",
+      "servingGrams": 75,
+      "calories": 232,
+      "protein": 3.9,
+      "carbs": 24.9,
+      "fat": 13.1,
+      "serving": "1 samosa"
+    },
+    "sashimi": {
+      "label": "sashimi",
+      "servingGrams": 100,
+      "calories": 109,
+      "protein": 24.4,
+      "carbs": 0,
+      "fat": 0.5,
+      "serving": "6-8 slices (raw tuna)"
+    },
+    "scallops": {
+      "label": "scallops",
+      "servingGrams": 85,
+      "calories": 107,
+      "protein": 12.7,
+      "carbs": 3.4,
+      "fat": 4.4,
+      "serving": "1 serving"
+    },
+    "seaweed_salad": {
+      "label": "seaweed_salad",
+      "servingGrams": 100,
+      "calories": 101,
+      "protein": 3.2,
+      "carbs": 12.1,
+      "fat": 5.5,
+      "serving": "1 small bowl"
+    },
+    "shrimp_and_grits": {
+      "label": "shrimp_and_grits",
+      "servingGrams": 325,
+      "calories": 336,
+      "protein": 23.2,
+      "carbs": 28.2,
+      "fat": 13.8,
+      "serving": "1 bowl"
+    },
+    "spaghetti_bolognese": {
+      "label": "spaghetti_bolognese",
+      "servingGrams": 325,
+      "calories": 426,
+      "protein": 18.9,
+      "carbs": 69.5,
+      "fat": 7.3,
+      "serving": "1 plate"
+    },
+    "spaghetti_carbonara": {
+      "label": "spaghetti_carbonara",
+      "servingGrams": 250,
+      "calories": 532,
+      "protein": 14.2,
+      "carbs": 38.5,
+      "fat": 35.2,
+      "serving": "1 plate"
+    },
+    "spring_rolls": {
+      "label": "spring_rolls",
+      "servingGrams": 100,
+      "calories": 270,
+      "protein": 5.6,
+      "carbs": 30,
+      "fat": 14.1,
+      "serving": "1 serving"
+    },
+    "steak": {
+      "label": "steak",
+      "servingGrams": 160,
+      "calories": 366,
+      "protein": 43.2,
+      "carbs": 0,
+      "fat": 20.6,
+      "serving": "1 steak"
+    },
+    "strawberry_shortcake": {
+      "label": "strawberry_shortcake",
+      "servingGrams": 175,
+      "calories": 374,
+      "protein": 5.8,
+      "carbs": 70.2,
+      "fat": 8.3,
+      "serving": "1 serving"
+    },
+    "sushi": {
+      "label": "sushi",
+      "servingGrams": 180,
+      "calories": 169,
+      "protein": 5.3,
+      "carbs": 33.1,
+      "fat": 1.2,
+      "serving": "6 pieces"
+    },
+    "tacos": {
+      "label": "tacos",
+      "servingGrams": 105,
+      "calories": 258,
+      "protein": 16.1,
+      "carbs": 16.4,
+      "fat": 14.2,
+      "serving": "1 taco"
+    },
+    "takoyaki": {
+      "label": "takoyaki",
+      "servingGrams": 123,
+      "calories": 365,
+      "protein": 10.1,
+      "carbs": 35.2,
+      "fat": 20.1,
+      "serving": "6 balls"
+    },
+    "tiramisu": {
+      "label": "tiramisu",
+      "servingGrams": 140,
+      "calories": 494,
+      "protein": 7.9,
+      "carbs": 41.2,
+      "fat": 33.4,
+      "serving": "1 serving"
+    },
+    "tuna_tartare": {
+      "label": "tuna_tartare",
+      "servingGrams": 105,
+      "calories": 153,
+      "protein": 24.4,
+      "carbs": 0,
+      "fat": 5.5,
+      "serving": "1 serving"
+    },
+    "waffles": {
+      "label": "waffles",
+      "servingGrams": 75,
+      "calories": 280,
+      "protein": 6.5,
+      "carbs": 31.1,
+      "fat": 14.1,
+      "serving": "1 waffle"
+    },
+    "butter_naan": {
+      "label": "butter_naan",
+      "servingGrams": 98,
+      "calories": 339,
+      "protein": 10,
+      "carbs": 45.2,
+      "fat": 13.1,
+      "serving": "1 naan with butter"
+    },
+    "chai": {
+      "label": "chai",
+      "servingGrams": 248,
+      "calories": 154,
+      "protein": 3.8,
+      "carbs": 29.4,
+      "fat": 2.5,
+      "serving": "1 cup with sugar"
+    },
+    "chapati": {
+      "label": "chapati",
+      "servingGrams": 40,
+      "calories": 120,
+      "protein": 3.1,
+      "carbs": 18.5,
+      "fat": 3.7,
+      "serving": "1 chapati (7 in)"
+    },
+    "chole_bhature": {
+      "label": "chole_bhature",
+      "servingGrams": 320,
+      "calories": 913,
+      "protein": 24.7,
+      "carbs": 98,
+      "fat": 47.7,
+      "serving": "chole with 2 bhature"
+    },
+    "dal_makhani": {
+      "label": "dal_makhani",
+      "servingGrams": 265,
+      "calories": 474,
+      "protein": 21,
+      "carbs": 46.6,
+      "fat": 23.9,
+      "serving": "1 bowl"
+    },
+    "dhokla": {
+      "label": "dhokla",
+      "servingGrams": 120,
+      "calories": 190,
+      "protein": 8.4,
+      "carbs": 27.6,
+      "fat": 5.4,
+      "serving": "4 pieces"
+    },
+    "idli": {
+      "label": "idli",
+      "servingGrams": 76,
+      "calories": 97,
+      "protein": 4.8,
+      "carbs": 19,
+      "fat": 0.3,
+      "serving": "2 idli"
+    },
+    "jalebi": {
+      "label": "jalebi",
+      "servingGrams": 75,
+      "calories": 265,
+      "protein": 5.9,
+      "carbs": 32.6,
+      "fat": 12.4,
+      "serving": "1 serving (funnel cake proxy)"
+    },
+    "kaathi_rolls": {
+      "label": "kaathi_rolls",
+      "servingGrams": 162,
+      "calories": 348,
+      "protein": 27.4,
+      "carbs": 25.7,
+      "fat": 14.4,
+      "serving": "1 roll"
+    },
+    "kadai_paneer": {
+      "label": "kadai_paneer",
+      "servingGrams": 250,
+      "calories": 425,
+      "protein": 26.1,
+      "carbs": 17.7,
+      "fat": 28.3,
+      "serving": "1 bowl (paneer counted as mozzarella)"
+    },
+    "kulfi": {
+      "label": "kulfi",
+      "servingGrams": 70,
+      "calories": 155,
+      "protein": 2.5,
+      "carbs": 18.5,
+      "fat": 7.9,
+      "serving": "1 kulfi (ice cream proxy)"
+    },
+    "masala_dosa": {
+      "label": "masala_dosa",
+      "servingGrams": 267,
+      "calories": 491,
+      "protein": 14.6,
+      "carbs": 82.2,
+      "fat": 11.4,
+      "serving": "1 dosa"
+    },
+    "momos": {
+      "label": "momos",
+      "servingGrams": 180,
+      "calories": 203,
+      "protein": 12.4,
+      "carbs": 19.9,
+      "fat": 8.3,
+      "serving": "6 momos"
+    },
+    "paani_puri": {
+      "label": "paani_puri",
+      "servingGrams": 110,
+      "calories": 252,
+      "protein": 6,
+      "carbs": 28.6,
+      "fat": 12.9,
+      "serving": "6 puri"
+    },
+    "pakode": {
+      "label": "pakode",
+      "servingGrams": 100,
+      "calories": 125,
+      "protein": 4.9,
+      "carbs": 16.2,
+      "fat": 4.8,
+      "serving": "1 plate (about 5 pieces)"
+    },
+    "pav_bhaji": {
+      "label": "pav_bhaji",
+      "servingGrams": 280,
+      "calories": 442,
+      "protein": 10.1,
+      "carbs": 52.7,
+      "fat": 21.5,
+      "serving": "bhaji with 2 pav"
+    },
+    "biryani": {
+      "label": "biryani",
+      "servingGrams": 245,
+      "calories": 255,
+      "protein": 17.5,
+      "carbs": 33.2,
+      "fat": 5.8,
+      "serving": "1 plate (chicken biryani)"
+    },
+    "dal": {
+      "label": "dal",
+      "servingGrams": 240,
+      "calories": 348,
+      "protein": 20.6,
+      "carbs": 46,
+      "fat": 10.3,
+      "serving": "1 bowl"
+    },
+    "vada_pav": {
+      "label": "vada_pav",
+      "servingGrams": 119,
+      "calories": 319,
+      "protein": 11.9,
+      "carbs": 51.2,
+      "fat": 7.5,
+      "serving": "1 vada pav"
+    },
+    "dabeli": {
+      "label": "dabeli",
+      "servingGrams": 139,
+      "calories": 251,
+      "protein": 6,
+      "carbs": 45.3,
+      "fat": 4.9,
+      "serving": "1 dabeli"
+    },
+    "kofta": {
+      "label": "kofta",
+      "servingGrams": 222,
+      "calories": 271,
+      "protein": 17.5,
+      "carbs": 19,
+      "fat": 14.4,
+      "serving": "4 kofta in curry"
+    },
+    "paneer_tikka": {
+      "label": "paneer_tikka",
+      "servingGrams": 150,
+      "calories": 280,
+      "protein": 18.5,
+      "carbs": 8.2,
+      "fat": 19.2,
+      "serving": "1 plate (6 pcs)"
+    },
+    "palak_paneer": {
+      "label": "palak_paneer",
+      "servingGrams": 220,
+      "calories": 290,
+      "protein": 15.2,
+      "carbs": 11.4,
+      "fat": 20.4,
+      "serving": "1 bowl"
+    },
+    "matar_paneer": {
+      "label": "matar_paneer",
+      "servingGrams": 230,
+      "calories": 285,
+      "protein": 14.6,
+      "carbs": 17.5,
+      "fat": 17.4,
+      "serving": "1 bowl"
+    },
+    "shahi_paneer": {
+      "label": "shahi_paneer",
+      "servingGrams": 240,
+      "calories": 380,
+      "protein": 13.8,
+      "carbs": 19.2,
+      "fat": 27.6,
+      "serving": "1 bowl"
+    },
+    "dal_tadka": {
+      "label": "dal_tadka",
+      "servingGrams": 240,
+      "calories": 210,
+      "protein": 11.8,
+      "carbs": 26.4,
+      "fat": 6.3,
+      "serving": "1 bowl"
+    },
+    "rajma_chawal": {
+      "label": "rajma_chawal",
+      "servingGrams": 350,
+      "calories": 430,
+      "protein": 15.4,
+      "carbs": 74.2,
+      "fat": 7.9,
+      "serving": "1 plate"
+    },
+    "chana_masala": {
+      "label": "chana_masala",
+      "servingGrams": 240,
+      "calories": 265,
+      "protein": 12.2,
+      "carbs": 36.8,
+      "fat": 7.7,
+      "serving": "1 bowl"
+    },
+    "aloo_paratha": {
+      "label": "aloo_paratha",
+      "servingGrams": 120,
+      "calories": 290,
+      "protein": 6.2,
+      "carbs": 43.5,
+      "fat": 10.1,
+      "serving": "1 paratha"
+    },
+    "paneer_paratha": {
+      "label": "paneer_paratha",
+      "servingGrams": 130,
+      "calories": 340,
+      "protein": 14.1,
+      "carbs": 39.2,
+      "fat": 14.1,
+      "serving": "1 paratha"
+    },
+    "poha": {
+      "label": "poha",
+      "servingGrams": 180,
+      "calories": 260,
+      "protein": 5.8,
+      "carbs": 43.6,
+      "fat": 7,
+      "serving": "1 plate"
+    },
+    "upma": {
+      "label": "upma",
+      "servingGrams": 180,
+      "calories": 230,
+      "protein": 6.1,
+      "carbs": 36.8,
+      "fat": 6.5,
+      "serving": "1 bowl"
+    },
+    "sambar": {
+      "label": "sambar",
+      "servingGrams": 240,
+      "calories": 145,
+      "protein": 6.2,
+      "carbs": 21.4,
+      "fat": 3.7,
+      "serving": "1 bowl"
+    },
+    "rasam": {
+      "label": "rasam",
+      "servingGrams": 200,
+      "calories": 65,
+      "protein": 1.8,
+      "carbs": 11.2,
+      "fat": 1.5,
+      "serving": "1 bowl"
+    },
+    "medu_vada": {
+      "label": "medu_vada",
+      "servingGrams": 90,
+      "calories": 220,
+      "protein": 7.8,
+      "carbs": 21.4,
+      "fat": 11.5,
+      "serving": "2 vadas"
+    },
+    "uttapam": {
+      "label": "uttapam",
+      "servingGrams": 160,
+      "calories": 255,
+      "protein": 6.8,
+      "carbs": 43.2,
+      "fat": 5.8,
+      "serving": "1 uttapam"
+    },
+    "khichdi": {
+      "label": "khichdi",
+      "servingGrams": 250,
+      "calories": 260,
+      "protein": 9.4,
+      "carbs": 42.6,
+      "fat": 5.8,
+      "serving": "1 bowl"
+    },
+    "aloo_gobi": {
+      "label": "aloo_gobi",
+      "servingGrams": 200,
+      "calories": 165,
+      "protein": 3.8,
+      "carbs": 21.4,
+      "fat": 7.2,
+      "serving": "1 bowl"
+    },
+    "bhindi_masala": {
+      "label": "bhindi_masala",
+      "servingGrams": 180,
+      "calories": 150,
+      "protein": 3.6,
+      "carbs": 16.8,
+      "fat": 7.6,
+      "serving": "1 bowl"
+    },
+    "baingan_bharta": {
+      "label": "baingan_bharta",
+      "servingGrams": 200,
+      "calories": 155,
+      "protein": 3.4,
+      "carbs": 17.2,
+      "fat": 8.1,
+      "serving": "1 bowl"
+    },
+    "butter_chicken": {
+      "label": "butter_chicken",
+      "servingGrams": 250,
+      "calories": 410,
+      "protein": 28.5,
+      "carbs": 14.2,
+      "fat": 26.5,
+      "serving": "1 bowl"
+    },
+    "chicken_tikka": {
+      "label": "chicken_tikka",
+      "servingGrams": 160,
+      "calories": 240,
+      "protein": 32.4,
+      "carbs": 4.8,
+      "fat": 9.8,
+      "serving": "1 plate (6 pcs)"
+    },
+    "tandoori_chicken": {
+      "label": "tandoori_chicken",
+      "servingGrams": 220,
+      "calories": 310,
+      "protein": 41.2,
+      "carbs": 4.2,
+      "fat": 13.8,
+      "serving": "1 piece (leg & thigh)"
+    },
+    "fish_curry": {
+      "label": "fish_curry",
+      "servingGrams": 240,
+      "calories": 270,
+      "protein": 24.6,
+      "carbs": 8.4,
+      "fat": 15.1,
+      "serving": "1 bowl"
+    },
+    "mutton_curry": {
+      "label": "mutton_curry",
+      "servingGrams": 240,
+      "calories": 360,
+      "protein": 27.8,
+      "carbs": 9.2,
+      "fat": 23.4,
+      "serving": "1 bowl"
+    },
+    "egg_curry": {
+      "label": "egg_curry",
+      "servingGrams": 220,
+      "calories": 235,
+      "protein": 14.8,
+      "carbs": 9.6,
+      "fat": 15.1,
+      "serving": "2 eggs with gravy"
+    },
+    "gulab_jamun": {
+      "label": "gulab_jamun",
+      "servingGrams": 80,
+      "calories": 270,
+      "protein": 4.2,
+      "carbs": 42.8,
+      "fat": 9.2,
+      "serving": "2 pieces"
+    },
+    "rasgulla": {
+      "label": "rasgulla",
+      "servingGrams": 100,
+      "calories": 185,
+      "protein": 5.6,
+      "carbs": 38.4,
+      "fat": 1.1,
+      "serving": "2 pieces"
+    },
+    "kheer": {
+      "label": "kheer",
+      "servingGrams": 180,
+      "calories": 235,
+      "protein": 6.4,
+      "carbs": 34.2,
+      "fat": 8.1,
+      "serving": "1 bowl"
+    },
+    "gajar_halwa": {
+      "label": "gajar_halwa",
+      "servingGrams": 150,
+      "calories": 310,
+      "protein": 5.2,
+      "carbs": 44.6,
+      "fat": 12.2,
+      "serving": "1 bowl"
+    },
+    "lassi": {
+      "label": "lassi",
+      "servingGrams": 250,
+      "calories": 220,
+      "protein": 6.8,
+      "carbs": 33.5,
+      "fat": 6.2,
+      "serving": "1 glass"
+    },
+    "buttermilk": {
+      "label": "buttermilk",
+      "servingGrams": 250,
+      "calories": 55,
+      "protein": 3.8,
+      "carbs": 5.2,
+      "fat": 1.8,
+      "serving": "1 glass"
+    },
+    "bhel_puri": {
+      "label": "bhel_puri",
+      "servingGrams": 140,
+      "calories": 240,
+      "protein": 5.6,
+      "carbs": 42.4,
+      "fat": 5.2,
+      "serving": "1 plate"
+    },
+    "sev_puri": {
+      "label": "sev_puri",
+      "servingGrams": 130,
+      "calories": 260,
+      "protein": 5.2,
+      "carbs": 39.4,
+      "fat": 9.1,
+      "serving": "6 puris"
+    },
+    "ragda_pattice": {
+      "label": "ragda_pattice",
+      "servingGrams": 220,
+      "calories": 310,
+      "protein": 9.8,
+      "carbs": 51.4,
+      "fat": 6.9,
+      "serving": "2 patties with ragda"
+    },
+    "misal_pav": {
+      "label": "misal_pav",
+      "servingGrams": 280,
+      "calories": 480,
+      "protein": 16.2,
+      "carbs": 68.4,
+      "fat": 15.2,
+      "serving": "misal with 2 pav"
+    },
+    "jeera_rice": {
+      "label": "jeera_rice",
+      "servingGrams": 200,
+      "calories": 240,
+      "protein": 4.4,
+      "carbs": 46.2,
+      "fat": 4,
+      "serving": "1 bowl"
+    },
+    "pulao": {
+      "label": "pulao",
+      "servingGrams": 220,
+      "calories": 260,
+      "protein": 5.6,
+      "carbs": 48.2,
+      "fat": 4.8,
+      "serving": "1 bowl"
+    },
+    "curd_rice": {
+      "label": "curd_rice",
+      "servingGrams": 220,
+      "calories": 230,
+      "protein": 6.2,
+      "carbs": 38.5,
+      "fat": 5.2,
+      "serving": "1 bowl"
+    },
+    "raita": {
+      "label": "raita",
+      "servingGrams": 150,
+      "calories": 95,
+      "protein": 4.8,
+      "carbs": 8.2,
+      "fat": 4.6,
+      "serving": "1 bowl"
+    },
+    "thepla": {
+      "label": "thepla",
+      "servingGrams": 90,
+      "calories": 235,
+      "protein": 6.4,
+      "carbs": 35.8,
+      "fat": 7.2,
+      "serving": "2 theplas"
+    },
+    "appam": {
+      "label": "appam",
+      "servingGrams": 100,
+      "calories": 125,
+      "protein": 2.4,
+      "carbs": 25.4,
+      "fat": 1.2,
+      "serving": "2 appams"
+    },
+    "poori_bhaji": {
+      "label": "poori_bhaji",
+      "servingGrams": 240,
+      "calories": 460,
+      "protein": 8.4,
+      "carbs": 61.2,
+      "fat": 19.8,
+      "serving": "3 pooris with bhaji"
+    }
+  },
+  "portions": {
+    "apple_pie": [
+      {
+        "description": "1 small slice",
+        "grams": 75
+      },
+      {
+        "description": "1 individual pie",
+        "grams": 150
+      },
+      {
+        "description": "1 cup",
+        "grams": 250
+      },
+      {
+        "description": "1 regular pie (8-9\" dia)",
+        "grams": 1200
+      },
+      {
+        "description": "1 large pie (10\" dia plus)",
+        "grams": 2000
+      }
+    ],
+    "baby_back_ribs": [
+      {
+        "description": "1 portion of ribs",
+        "grams": 105
+      },
+      {
+        "description": "1 rib (yield after cooking, bone removed)",
+        "grams": 35
+      },
+      {
+        "description": "1 cup",
+        "grams": 135
+      }
+    ],
+    "baklava": [
+      {
+        "description": "1 piece",
+        "grams": 80
+      }
+    ],
+    "beef_carpaccio": [
+      {
+        "description": "1 plate (raw beef)",
+        "grams": 80
+      },
+      {
+        "description": "1 cup",
+        "grams": 225
+      }
+    ],
+    "beef_tartare": [
+      {
+        "description": "1 portion",
+        "grams": 169
+      },
+      {
+        "description": "1 cup",
+        "grams": 225
+      }
+    ],
+    "beet_salad": [
+      {
+        "description": "1 bowl",
+        "grams": 170
+      }
+    ],
+    "beignets": [
+      {
+        "description": "3 beignets",
+        "grams": 90
+      },
+      {
+        "description": "1 miniature",
+        "grams": 15
+      },
+      {
+        "description": "1 cup",
+        "grams": 60
+      },
+      {
+        "description": "1 doughnut",
+        "grams": 75
+      }
+    ],
+    "bibimbap": [
+      {
+        "description": "1 bowl",
+        "grams": 400
+      },
+      {
+        "description": "1 cup",
+        "grams": 162
+      }
+    ],
+    "bread_pudding": [
+      {
+        "description": "1 serving",
+        "grams": 100
+      },
+      {
+        "description": "1 cup",
+        "grams": 200
+      }
+    ],
+    "breakfast_burrito": [
+      {
+        "description": "1 burrito",
+        "grams": 180
+      }
+    ],
+    "bruschetta": [
+      {
+        "description": "3 pieces",
+        "grams": 129
+      },
+      {
+        "description": "1 slice, snack-size",
+        "grams": 14
+      },
+      {
+        "description": "1 small or thin/very thin slice",
+        "grams": 32
+      },
+      {
+        "description": "1 slice",
+        "grams": 43
+      },
+      {
+        "description": "1 large or thick slice",
+        "grams": 59
+      }
+    ],
+    "caesar_salad": [
+      {
+        "description": "1 bowl with dressing",
+        "grams": 109
+      }
+    ],
+    "cannoli": [
+      {
+        "description": "1 pastry",
+        "grams": 70
+      },
+      {
+        "description": "1 miniature cream puff",
+        "grams": 23
+      },
+      {
+        "description": "1 eclair (5\" x 2\" x 1-3/4\")",
+        "grams": 90
+      },
+      {
+        "description": "1 cream puff (3-1/2\" x 2\")",
+        "grams": 100
+      }
+    ],
+    "caprese_salad": [
+      {
+        "description": "1 plate",
+        "grams": 190
+      }
+    ],
+    "carrot_cake": [
+      {
+        "description": "1 slice",
+        "grams": 120
+      },
+      {
+        "description": "1 cupcake, any size",
+        "grams": 90
+      },
+      {
+        "description": "1 piece/slice, any size",
+        "grams": 200
+      }
+    ],
+    "ceviche": [
+      {
+        "description": "1 cup",
+        "grams": 125
+      }
+    ],
+    "cheesecake": [
+      {
+        "description": "1 slice",
+        "grams": 125
+      },
+      {
+        "description": "1 piece/slice, any size",
+        "grams": 175
+      },
+      {
+        "description": "1 cup",
+        "grams": 180
+      }
+    ],
+    "cheese_plate": [
+      {
+        "description": "cheese and crackers",
+        "grams": 80
+      }
+    ],
+    "chicken_curry": [
+      {
+        "description": "1 cup",
+        "grams": 240
+      }
+    ],
+    "chicken_quesadilla": [
+      {
+        "description": "1 quesadilla",
+        "grams": 140
+      },
+      {
+        "description": "1 triangular piece",
+        "grams": 35
+      },
+      {
+        "description": "1 half circle",
+        "grams": 70
+      },
+      {
+        "description": "1 cup",
+        "grams": 95
+      }
+    ],
+    "chicken_wings": [
+      {
+        "description": "1 portion of wings",
+        "grams": 110
+      },
+      {
+        "description": "1 drummette",
+        "grams": 22
+      },
+      {
+        "description": "1 wing, any size",
+        "grams": 55
+      }
+    ],
+    "chocolate_cake": [
+      {
+        "description": "1 slice",
+        "grams": 120
+      },
+      {
+        "description": "1 miniature/bite size",
+        "grams": 30
+      },
+      {
+        "description": "1 regular cupcake",
+        "grams": 90
+      },
+      {
+        "description": "1 cup",
+        "grams": 100
+      },
+      {
+        "description": "1 regular or small piece/slice, 1 layer cake",
+        "grams": 115
+      },
+      {
+        "description": "1 large piece/slice, 1 layer cake",
+        "grams": 170
+      },
+      {
+        "description": "1 regular or small piece/slice, 2+ layer cake",
+        "grams": 175
+      },
+      {
+        "description": "1 large piece/slice, 2+ layer cake",
+        "grams": 260
+      }
+    ],
+    "chocolate_mousse": [
+      {
+        "description": "1 cup",
+        "grams": 85
+      }
+    ],
+    "churros": [
+      {
+        "description": "1 serving",
+        "grams": 45
+      },
+      {
+        "description": "1 miniature",
+        "grams": 15
+      }
+    ],
+    "clam_chowder": [
+      {
+        "description": "1 bowl",
+        "grams": 255
+      },
+      {
+        "description": "1 individual container",
+        "grams": 440
+      },
+      {
+        "description": "1 can",
+        "grams": 525
+      }
+    ],
+    "club_sandwich": [
+      {
+        "description": "1 sandwich",
+        "grams": 145
+      },
+      {
+        "description": "1 miniature/slider",
+        "grams": 75
+      },
+      {
+        "description": "1 large",
+        "grams": 290
+      }
+    ],
+    "crab_cakes": [
+      {
+        "description": "1 crab cake",
+        "grams": 85
+      }
+    ],
+    "creme_brulee": [
+      {
+        "description": "1 ramekin",
+        "grams": 130
+      },
+      {
+        "description": "1 cup",
+        "grams": 260
+      }
+    ],
+    "croque_madame": [
+      {
+        "description": "1 sandwich with egg",
+        "grams": 181
+      }
+    ],
+    "cup_cakes": [
+      {
+        "description": "1 cupcake",
+        "grams": 90
+      },
+      {
+        "description": "1 cup",
+        "grams": 100
+      },
+      {
+        "description": "1 piece/slice, any size",
+        "grams": 175
+      }
+    ],
+    "deviled_eggs": [
+      {
+        "description": "4 halves",
+        "grams": 120
+      },
+      {
+        "description": "1 egg",
+        "grams": 30
+      }
+    ],
+    "donuts": [
+      {
+        "description": "1 doughnut",
+        "grams": 75
+      },
+      {
+        "description": "1 miniature",
+        "grams": 15
+      },
+      {
+        "description": "1 cup",
+        "grams": 60
+      }
+    ],
+    "dumplings": [
+      {
+        "description": "4 dumplings",
+        "grams": 100
+      },
+      {
+        "description": "1 item, any size",
+        "grams": 25
+      },
+      {
+        "description": "1 cup",
+        "grams": 75
+      }
+    ],
+    "edamame": [
+      {
+        "description": "1 cup",
+        "grams": 80
+      },
+      {
+        "description": "1 pod, yields",
+        "grams": 2
+      }
+    ],
+    "eggs_benedict": [
+      {
+        "description": "1 serving",
+        "grams": 155
+      }
+    ],
+    "escargots": [
+      {
+        "description": "1 serving",
+        "grams": 85
+      },
+      {
+        "description": "1 snail",
+        "grams": 5
+      }
+    ],
+    "falafel": [
+      {
+        "description": "4 falafel",
+        "grams": 112
+      },
+      {
+        "description": "1 patty",
+        "grams": 17
+      }
+    ],
+    "filet_mignon": [
+      {
+        "description": "1 steak",
+        "grams": 160
+      },
+      {
+        "description": "1 piece/slice, any size",
+        "grams": 30
+      },
+      {
+        "description": "1 thin",
+        "grams": 120
+      },
+      {
+        "description": "1 cup",
+        "grams": 135
+      },
+      {
+        "description": "1 thick",
+        "grams": 240
+      }
+    ],
+    "fish_and_chips": [
+      {
+        "description": "fried fish with fries",
+        "grams": 270
+      }
+    ],
+    "foie_gras": [
+      {
+        "description": "1 portion (liver pate)",
+        "grams": 50
+      },
+      {
+        "description": "1 cup",
+        "grams": 210
+      }
+    ],
+    "french_fries": [
+      {
+        "description": "1 portion",
+        "grams": 110
+      },
+      {
+        "description": "1 shoestring",
+        "grams": 2
+      },
+      {
+        "description": "1 crinkle cut",
+        "grams": 5
+      },
+      {
+        "description": "1 waffle",
+        "grams": 8
+      },
+      {
+        "description": "1 wedge",
+        "grams": 9
+      },
+      {
+        "description": "1 cup",
+        "grams": 60
+      },
+      {
+        "description": "1 kids meal order",
+        "grams": 70
+      },
+      {
+        "description": "1 value/dollar menu order",
+        "grams": 85
+      },
+      {
+        "description": "1 medium fast food order",
+        "grams": 145
+      },
+      {
+        "description": "1 large fast food order",
+        "grams": 180
+      }
+    ],
+    "french_onion_soup": [
+      {
+        "description": "1 bowl",
+        "grams": 245
+      },
+      {
+        "description": "1 individual container",
+        "grams": 440
+      },
+      {
+        "description": "1 can",
+        "grams": 525
+      }
+    ],
+    "french_toast": [
+      {
+        "description": "2 slices",
+        "grams": 130
+      },
+      {
+        "description": "1 slice, any size",
+        "grams": 65
+      }
+    ],
+    "fried_calamari": [
+      {
+        "description": "1 serving",
+        "grams": 85
+      },
+      {
+        "description": "1 item",
+        "grams": 15
+      },
+      {
+        "description": "1 cup",
+        "grams": 135
+      }
+    ],
+    "fried_rice": [
+      {
+        "description": "1 cup",
+        "grams": 198
+      }
+    ],
+    "frozen_yogurt": [
+      {
+        "description": "1 cup",
+        "grams": 175
+      },
+      {
+        "description": "1 scoop",
+        "grams": 160
+      },
+      {
+        "description": "1 medium ice cream cup",
+        "grams": 320
+      },
+      {
+        "description": "1 large ice cream cup",
+        "grams": 480
+      }
+    ],
+    "garlic_bread": [
+      {
+        "description": "1 serving",
+        "grams": 74
+      },
+      {
+        "description": "1 small slice",
+        "grams": 37
+      },
+      {
+        "description": "1 piece/slice Texas Toast",
+        "grams": 40
+      },
+      {
+        "description": "1 large slice",
+        "grams": 111
+      },
+      {
+        "description": "1 mini baguette (about 9\" long)",
+        "grams": 176
+      },
+      {
+        "description": "1 baguette (about 22\" long)",
+        "grams": 376
+      }
+    ],
+    "gnocchi": [
+      {
+        "description": "1 cup",
+        "grams": 188
+      },
+      {
+        "description": "1 piece",
+        "grams": 26
+      }
+    ],
+    "greek_salad": [
+      {
+        "description": "1 bowl",
+        "grams": 105
+      }
+    ],
+    "grilled_cheese_sandwich": [
+      {
+        "description": "1 sandwich",
+        "grams": 116
+      }
+    ],
+    "grilled_salmon": [
+      {
+        "description": "1 fillet",
+        "grams": 140
+      },
+      {
+        "description": "1 cup",
+        "grams": 135
+      },
+      {
+        "description": "1 large fillet",
+        "grams": 210
+      }
+    ],
+    "guacamole": [
+      {
+        "description": "1 serving",
+        "grams": 60
+      },
+      {
+        "description": "1 individual container",
+        "grams": 70
+      }
+    ],
+    "gyoza": [
+      {
+        "description": "1 serving",
+        "grams": 75
+      },
+      {
+        "description": "1 item, any size",
+        "grams": 25
+      }
+    ],
+    "hamburger": [
+      {
+        "description": "1 hamburger",
+        "grams": 145
+      }
+    ],
+    "hot_and_sour_soup": [
+      {
+        "description": "1 bowl",
+        "grams": 245
+      }
+    ],
+    "hot_dog": [
+      {
+        "description": "1 hot dog in bun",
+        "grams": 102
+      }
+    ],
+    "huevos_rancheros": [
+      {
+        "description": "1 serving",
+        "grams": 236
+      },
+      {
+        "description": "1 egg",
+        "grams": 118
+      },
+      {
+        "description": "1 cup",
+        "grams": 135
+      }
+    ],
+    "hummus": [
+      {
+        "description": "1 serving",
+        "grams": 60
+      },
+      {
+        "description": "1 individual container",
+        "grams": 70
+      }
+    ],
+    "ice_cream": [
+      {
+        "description": "1 scoop",
+        "grams": 120
+      },
+      {
+        "description": "1 slice",
+        "grams": 66
+      },
+      {
+        "description": "1 individual container",
+        "grams": 75
+      },
+      {
+        "description": "1 cup",
+        "grams": 135
+      },
+      {
+        "description": "1 medium ice cream cup",
+        "grams": 240
+      },
+      {
+        "description": "1 large ice cream cup",
+        "grams": 360
+      }
+    ],
+    "lasagna": [
+      {
+        "description": "1 piece",
+        "grams": 250
+      },
+      {
+        "description": "1 piece (1/6 of 8\" square, approx 2-1/2\" x 4\")",
+        "grams": 206
+      },
+      {
+        "description": "1 piece (1/8 of 7\" x 12\", approx 3-1/2\" x 3\")",
+        "grams": 232
+      }
+    ],
+    "lobster_bisque": [
+      {
+        "description": "1 bowl",
+        "grams": 255
+      }
+    ],
+    "lobster_roll_sandwich": [
+      {
+        "description": "1 roll",
+        "grams": 165
+      }
+    ],
+    "macaroni_and_cheese": [
+      {
+        "description": "1 cup",
+        "grams": 230
+      }
+    ],
+    "macarons": [
+      {
+        "description": "1 serving (macaroon cookies)",
+        "grams": 48
+      },
+      {
+        "description": "1 cookie",
+        "grams": 24
+      }
+    ],
+    "miso_soup": [
+      {
+        "description": "1 bowl",
+        "grams": 245
+      }
+    ],
+    "mussels": [
+      {
+        "description": "1 serving",
+        "grams": 85
+      },
+      {
+        "description": "1 mussel",
+        "grams": 15
+      },
+      {
+        "description": "1 cup",
+        "grams": 135
+      }
+    ],
+    "nachos": [
+      {
+        "description": "1 plate",
+        "grams": 125
+      },
+      {
+        "description": "1 chip",
+        "grams": 7
+      },
+      {
+        "description": "1 cup",
+        "grams": 135
+      },
+      {
+        "description": "1 order",
+        "grams": 250
+      }
+    ],
+    "omelette": [
+      {
+        "description": "1 omelette",
+        "grams": 110
+      },
+      {
+        "description": "1 egg",
+        "grams": 55
+      },
+      {
+        "description": "1 cup",
+        "grams": 135
+      }
+    ],
+    "onion_rings": [
+      {
+        "description": "1 portion",
+        "grams": 120
+      },
+      {
+        "description": "1 ring",
+        "grams": 10
+      },
+      {
+        "description": "1 cup",
+        "grams": 50
+      }
+    ],
+    "oysters": [
+      {
+        "description": "1 serving",
+        "grams": 85
+      },
+      {
+        "description": "1 oyster",
+        "grams": 15
+      },
+      {
+        "description": "1 cup",
+        "grams": 225
+      }
+    ],
+    "pad_thai": [
+      {
+        "description": "1 plate",
+        "grams": 200
+      }
+    ],
+    "paella": [
+      {
+        "description": "1 plate",
+        "grams": 300
+      },
+      {
+        "description": "1 cup",
+        "grams": 240
+      }
+    ],
+    "pancakes": [
+      {
+        "description": "2 pancakes",
+        "grams": 100
+      },
+      {
+        "description": "1 miniature/bite size pancake",
+        "grams": 10
+      },
+      {
+        "description": "1 silver dollar pancake",
+        "grams": 20
+      },
+      {
+        "description": "1 medium pancake",
+        "grams": 50
+      },
+      {
+        "description": "1 large pancake",
+        "grams": 90
+      },
+      {
+        "description": "1 extra large pancake",
+        "grams": 150
+      }
+    ],
+    "panna_cotta": [
+      {
+        "description": "1 cup (custard)",
+        "grams": 130
+      },
+      {
+        "description": "1 cup",
+        "grams": 260
+      }
+    ],
+    "peking_duck": [
+      {
+        "description": "1 serving",
+        "grams": 85
+      },
+      {
+        "description": "1 cup, diced, cooked",
+        "grams": 140
+      }
+    ],
+    "pho": [
+      {
+        "description": "1 bowl",
+        "grams": 245
+      }
+    ],
+    "pizza": [
+      {
+        "description": "2 slices",
+        "grams": 172
+      },
+      {
+        "description": "1 piece, small pizza",
+        "grams": 80
+      },
+      {
+        "description": "1 piece, medium pizza",
+        "grams": 86
+      },
+      {
+        "description": "1 piece, large pizza",
+        "grams": 119
+      },
+      {
+        "description": "1 piece, extra-large pizza",
+        "grams": 128
+      },
+      {
+        "description": "1 personal size pizza (5-7\" diameter)",
+        "grams": 175
+      },
+      {
+        "description": "1 small pizza (8-10\" diameter)",
+        "grams": 480
+      },
+      {
+        "description": "1 medium pizza (11-12\" diameter)",
+        "grams": 691
+      },
+      {
+        "description": "1 large pizza (13-15\" diameter)",
+        "grams": 954
+      },
+      {
+        "description": "1 extra-large pizza (16-18\" diameter)",
+        "grams": 1278
+      }
+    ],
+    "pork_chop": [
+      {
+        "description": "1 chop",
+        "grams": 120
+      },
+      {
+        "description": "1 slice, any size",
+        "grams": 30
+      },
+      {
+        "description": "1 thin",
+        "grams": 90
+      },
+      {
+        "description": "1 cup",
+        "grams": 135
+      },
+      {
+        "description": "1 thick",
+        "grams": 180
+      }
+    ],
+    "poutine": [
+      {
+        "description": "fries with cheese and gravy",
+        "grams": 190
+      }
+    ],
+    "prime_rib": [
+      {
+        "description": "1 restaurant slice",
+        "grams": 200
+      },
+      {
+        "description": "1 regular/thin slice",
+        "grams": 60
+      },
+      {
+        "description": "1 thick slice",
+        "grams": 90
+      },
+      {
+        "description": "1 cup",
+        "grams": 135
+      }
+    ],
+    "pulled_pork_sandwich": [
+      {
+        "description": "1 sandwich",
+        "grams": 180
+      },
+      {
+        "description": "1 miniature/slider",
+        "grams": 90
+      },
+      {
+        "description": "1 large sandwich",
+        "grams": 270
+      }
+    ],
+    "ramen": [
+      {
+        "description": "1 bowl",
+        "grams": 245
+      }
+    ],
+    "ravioli": [
+      {
+        "description": "1 plate with tomato sauce",
+        "grams": 250
+      },
+      {
+        "description": "1 piece",
+        "grams": 38
+      }
+    ],
+    "red_velvet_cake": [
+      {
+        "description": "1 slice",
+        "grams": 120
+      },
+      {
+        "description": "1 cupcake, any size",
+        "grams": 90
+      },
+      {
+        "description": "1 piece/slice, any size",
+        "grams": 200
+      }
+    ],
+    "risotto": [
+      {
+        "description": "1 plate",
+        "grams": 225
+      }
+    ],
+    "samosa": [
+      {
+        "description": "1 samosa",
+        "grams": 75
+      },
+      {
+        "description": "1 small/individual",
+        "grams": 25
+      },
+      {
+        "description": "1 regular/large",
+        "grams": 100
+      }
+    ],
+    "sashimi": [
+      {
+        "description": "6-8 slices (raw tuna)",
+        "grams": 100
+      },
+      {
+        "description": "1 cup",
+        "grams": 135
+      }
+    ],
+    "scallops": [
+      {
+        "description": "1 serving",
+        "grams": 85
+      },
+      {
+        "description": "1 scallop",
+        "grams": 15
+      },
+      {
+        "description": "1 cup",
+        "grams": 135
+      }
+    ],
+    "seaweed_salad": [
+      {
+        "description": "1 small bowl",
+        "grams": 100
+      }
+    ],
+    "shrimp_and_grits": [
+      {
+        "description": "1 bowl",
+        "grams": 325
+      }
+    ],
+    "spaghetti_bolognese": [
+      {
+        "description": "1 plate",
+        "grams": 325
+      }
+    ],
+    "spaghetti_carbonara": [
+      {
+        "description": "1 plate",
+        "grams": 250
+      }
+    ],
+    "spring_rolls": [
+      {
+        "description": "1 serving",
+        "grams": 100
+      },
+      {
+        "description": "1 miniature egg roll",
+        "grams": 13
+      },
+      {
+        "description": "1 egg roll",
+        "grams": 64
+      }
+    ],
+    "steak": [
+      {
+        "description": "1 steak",
+        "grams": 160
+      },
+      {
+        "description": "1 piece/slice, any size",
+        "grams": 30
+      },
+      {
+        "description": "1 thin",
+        "grams": 120
+      },
+      {
+        "description": "1 cup",
+        "grams": 135
+      },
+      {
+        "description": "1 thick",
+        "grams": 240
+      }
+    ],
+    "strawberry_shortcake": [
+      {
+        "description": "1 serving",
+        "grams": 175
+      },
+      {
+        "description": "1 cup",
+        "grams": 150
+      }
+    ],
+    "sushi": [
+      {
+        "description": "6 pieces",
+        "grams": 180
+      },
+      {
+        "description": "1 piece",
+        "grams": 30
+      },
+      {
+        "description": "1 cup",
+        "grams": 150
+      }
+    ],
+    "tacos": [
+      {
+        "description": "1 taco",
+        "grams": 105
+      },
+      {
+        "description": "1 miniature",
+        "grams": 50
+      },
+      {
+        "description": "1 cup",
+        "grams": 120
+      },
+      {
+        "description": "1 large",
+        "grams": 160
+      }
+    ],
+    "takoyaki": [
+      {
+        "description": "6 balls",
+        "grams": 123
+      }
+    ],
+    "tiramisu": [
+      {
+        "description": "1 serving",
+        "grams": 140
+      },
+      {
+        "description": "1 cup",
+        "grams": 145
+      },
+      {
+        "description": "1 piece",
+        "grams": 175
+      }
+    ],
+    "tuna_tartare": [
+      {
+        "description": "1 serving",
+        "grams": 105
+      }
+    ],
+    "waffles": [
+      {
+        "description": "1 waffle",
+        "grams": 75
+      },
+      {
+        "description": "1 miniature/bite size waffle",
+        "grams": 10
+      },
+      {
+        "description": "1 small waffle",
+        "grams": 40
+      },
+      {
+        "description": "1 large waffle",
+        "grams": 125
+      },
+      {
+        "description": "1 thick / Belgian waffle",
+        "grams": 135
+      }
+    ],
+    "butter_naan": [
+      {
+        "description": "1 naan with butter",
+        "grams": 98
+      }
+    ],
+    "chai": [
+      {
+        "description": "1 cup with sugar",
+        "grams": 248
+      }
+    ],
+    "chapati": [
+      {
+        "description": "1 chapati (7 in)",
+        "grams": 40
+      },
+      {
+        "description": "1 small chappatti or roti (6\")",
+        "grams": 27
+      },
+      {
+        "description": "1 large chappatti or roti (8\")",
+        "grams": 52
+      }
+    ],
+    "chole_bhature": [
+      {
+        "description": "chole with 2 bhature",
+        "grams": 320
+      }
+    ],
+    "dal_makhani": [
+      {
+        "description": "1 bowl",
+        "grams": 265
+      }
+    ],
+    "dhokla": [
+      {
+        "description": "4 pieces",
+        "grams": 120
+      }
+    ],
+    "idli": [
+      {
+        "description": "2 idli",
+        "grams": 76
+      },
+      {
+        "description": "1 item",
+        "grams": 38
+      }
+    ],
+    "jalebi": [
+      {
+        "description": "1 serving (funnel cake proxy)",
+        "grams": 75
+      },
+      {
+        "description": "1 cake (6\" dia)",
+        "grams": 90
+      }
+    ],
+    "kaathi_rolls": [
+      {
+        "description": "1 roll",
+        "grams": 162
+      }
+    ],
+    "kadai_paneer": [
+      {
+        "description": "1 bowl (paneer counted as mozzarella)",
+        "grams": 250
+      }
+    ],
+    "kulfi": [
+      {
+        "description": "1 kulfi (ice cream proxy)",
+        "grams": 70
+      },
+      {
+        "description": "1 slice",
+        "grams": 66
+      },
+      {
+        "description": "1 individual container",
+        "grams": 75
+      },
+      {
+        "description": "1 small ice cream cup",
+        "grams": 120
+      },
+      {
+        "description": "1 cup",
+        "grams": 135
+      },
+      {
+        "description": "1 medium ice cream cup",
+        "grams": 240
+      },
+      {
+        "description": "1 large ice cream cup",
+        "grams": 360
+      }
+    ],
+    "masala_dosa": [
+      {
+        "description": "1 dosa",
+        "grams": 267
+      },
+      {
+        "description": "1 small",
+        "grams": 113
+      },
+      {
+        "description": "1 large",
+        "grams": 523
+      }
+    ],
+    "momos": [
+      {
+        "description": "6 momos",
+        "grams": 180
+      },
+      {
+        "description": "1 item, any size",
+        "grams": 25
+      },
+      {
+        "description": "1 cup",
+        "grams": 75
+      }
+    ],
+    "paani_puri": [
+      {
+        "description": "6 puri",
+        "grams": 110
+      }
+    ],
+    "pakode": [
+      {
+        "description": "1 plate (about 5 pieces)",
+        "grams": 100
+      },
+      {
+        "description": "1 pakora",
+        "grams": 12
+      }
+    ],
+    "pav_bhaji": [
+      {
+        "description": "bhaji with 2 pav",
+        "grams": 280
+      }
+    ],
+    "biryani": [
+      {
+        "description": "1 plate (chicken biryani)",
+        "grams": 245
+      },
+      {
+        "description": "1 cup",
+        "grams": 196
+      }
+    ],
+    "dal": [
+      {
+        "description": "1 bowl",
+        "grams": 240
+      }
+    ],
+    "vada_pav": [
+      {
+        "description": "1 vada pav",
+        "grams": 119
+      }
+    ],
+    "dabeli": [
+      {
+        "description": "1 dabeli",
+        "grams": 139
+      }
+    ],
+    "kofta": [
+      {
+        "description": "4 kofta in curry",
+        "grams": 222
+      }
+    ],
+    "paneer_tikka": [
+      {
+        "description": "1 plate (6 pcs)",
+        "grams": 150
+      },
+      {
+        "description": "1 piece",
+        "grams": 25
+      },
+      {
+        "description": "1 cup",
+        "grams": 140
+      }
+    ],
+    "palak_paneer": [
+      {
+        "description": "1 bowl",
+        "grams": 220
+      },
+      {
+        "description": "half bowl",
+        "grams": 110
+      },
+      {
+        "description": "1 cup",
+        "grams": 200
+      }
+    ],
+    "matar_paneer": [
+      {
+        "description": "1 bowl",
+        "grams": 230
+      },
+      {
+        "description": "half bowl",
+        "grams": 115
+      },
+      {
+        "description": "1 cup",
+        "grams": 200
+      }
+    ],
+    "shahi_paneer": [
+      {
+        "description": "1 bowl",
+        "grams": 240
+      },
+      {
+        "description": "half bowl",
+        "grams": 120
+      },
+      {
+        "description": "1 cup",
+        "grams": 200
+      }
+    ],
+    "dal_tadka": [
+      {
+        "description": "1 bowl",
+        "grams": 240
+      },
+      {
+        "description": "1 katori",
+        "grams": 150
+      },
+      {
+        "description": "1 cup",
+        "grams": 200
+      }
+    ],
+    "rajma_chawal": [
+      {
+        "description": "1 plate",
+        "grams": 350
+      },
+      {
+        "description": "1 bowl rajma only",
+        "grams": 200
+      },
+      {
+        "description": "half plate",
+        "grams": 200
+      }
+    ],
+    "chana_masala": [
+      {
+        "description": "1 bowl",
+        "grams": 240
+      },
+      {
+        "description": "1 katori",
+        "grams": 150
+      },
+      {
+        "description": "1 cup",
+        "grams": 200
+      }
+    ],
+    "aloo_paratha": [
+      {
+        "description": "1 paratha",
+        "grams": 120
+      },
+      {
+        "description": "2 parathas",
+        "grams": 240
+      },
+      {
+        "description": "1 small paratha",
+        "grams": 80
+      }
+    ],
+    "paneer_paratha": [
+      {
+        "description": "1 paratha",
+        "grams": 130
+      },
+      {
+        "description": "2 parathas",
+        "grams": 260
+      },
+      {
+        "description": "1 small paratha",
+        "grams": 85
+      }
+    ],
+    "poha": [
+      {
+        "description": "1 plate",
+        "grams": 180
+      },
+      {
+        "description": "1 bowl",
+        "grams": 140
+      },
+      {
+        "description": "1 cup",
+        "grams": 120
+      }
+    ],
+    "upma": [
+      {
+        "description": "1 bowl",
+        "grams": 180
+      },
+      {
+        "description": "1 cup",
+        "grams": 140
+      },
+      {
+        "description": "half bowl",
+        "grams": 100
+      }
+    ],
+    "sambar": [
+      {
+        "description": "1 bowl",
+        "grams": 240
+      },
+      {
+        "description": "1 cup",
+        "grams": 180
+      },
+      {
+        "description": "1 katori",
+        "grams": 120
+      }
+    ],
+    "rasam": [
+      {
+        "description": "1 bowl",
+        "grams": 200
+      },
+      {
+        "description": "1 cup",
+        "grams": 150
+      },
+      {
+        "description": "1 small bowl",
+        "grams": 100
+      }
+    ],
+    "medu_vada": [
+      {
+        "description": "2 vadas",
+        "grams": 90
+      },
+      {
+        "description": "1 vada",
+        "grams": 45
+      },
+      {
+        "description": "1 plate (3 vadas)",
+        "grams": 135
+      }
+    ],
+    "uttapam": [
+      {
+        "description": "1 uttapam",
+        "grams": 160
+      },
+      {
+        "description": "1 small uttapam",
+        "grams": 100
+      },
+      {
+        "description": "2 uttapams",
+        "grams": 320
+      }
+    ],
+    "khichdi": [
+      {
+        "description": "1 bowl",
+        "grams": 250
+      },
+      {
+        "description": "half bowl",
+        "grams": 130
+      },
+      {
+        "description": "1 cup",
+        "grams": 180
+      }
+    ],
+    "aloo_gobi": [
+      {
+        "description": "1 bowl",
+        "grams": 200
+      },
+      {
+        "description": "1 katori",
+        "grams": 120
+      },
+      {
+        "description": "1 cup",
+        "grams": 150
+      }
+    ],
+    "bhindi_masala": [
+      {
+        "description": "1 bowl",
+        "grams": 180
+      },
+      {
+        "description": "1 katori",
+        "grams": 110
+      },
+      {
+        "description": "1 cup",
+        "grams": 140
+      }
+    ],
+    "baingan_bharta": [
+      {
+        "description": "1 bowl",
+        "grams": 200
+      },
+      {
+        "description": "1 katori",
+        "grams": 120
+      },
+      {
+        "description": "1 cup",
+        "grams": 150
+      }
+    ],
+    "butter_chicken": [
+      {
+        "description": "1 bowl",
+        "grams": 250
+      },
+      {
+        "description": "half bowl",
+        "grams": 125
+      },
+      {
+        "description": "1 cup",
+        "grams": 200
+      }
+    ],
+    "chicken_tikka": [
+      {
+        "description": "1 plate (6 pcs)",
+        "grams": 160
+      },
+      {
+        "description": "1 piece",
+        "grams": 27
+      },
+      {
+        "description": "1 cup",
+        "grams": 130
+      }
+    ],
+    "tandoori_chicken": [
+      {
+        "description": "1 piece (leg & thigh)",
+        "grams": 220
+      },
+      {
+        "description": "half piece",
+        "grams": 110
+      },
+      {
+        "description": "1 breast piece",
+        "grams": 180
+      }
+    ],
+    "fish_curry": [
+      {
+        "description": "1 bowl",
+        "grams": 240
+      },
+      {
+        "description": "half bowl",
+        "grams": 120
+      },
+      {
+        "description": "1 cup",
+        "grams": 190
+      }
+    ],
+    "mutton_curry": [
+      {
+        "description": "1 bowl",
+        "grams": 240
+      },
+      {
+        "description": "half bowl",
+        "grams": 120
+      },
+      {
+        "description": "1 cup",
+        "grams": 190
+      }
+    ],
+    "egg_curry": [
+      {
+        "description": "2 eggs with gravy",
+        "grams": 220
+      },
+      {
+        "description": "1 egg with gravy",
+        "grams": 110
+      },
+      {
+        "description": "1 cup",
+        "grams": 180
+      }
+    ],
+    "gulab_jamun": [
+      {
+        "description": "2 pieces",
+        "grams": 80
+      },
+      {
+        "description": "1 piece",
+        "grams": 40
+      },
+      {
+        "description": "1 plate (3 pcs)",
+        "grams": 120
+      }
+    ],
+    "rasgulla": [
+      {
+        "description": "2 pieces",
+        "grams": 100
+      },
+      {
+        "description": "1 piece",
+        "grams": 50
+      },
+      {
+        "description": "1 plate (3 pcs)",
+        "grams": 150
+      }
+    ],
+    "kheer": [
+      {
+        "description": "1 bowl",
+        "grams": 180
+      },
+      {
+        "description": "1 cup",
+        "grams": 150
+      },
+      {
+        "description": "half bowl",
+        "grams": 90
+      }
+    ],
+    "gajar_halwa": [
+      {
+        "description": "1 bowl",
+        "grams": 150
+      },
+      {
+        "description": "half bowl",
+        "grams": 75
+      },
+      {
+        "description": "1 cup",
+        "grams": 180
+      }
+    ],
+    "lassi": [
+      {
+        "description": "1 glass",
+        "grams": 250
+      },
+      {
+        "description": "1 small glass",
+        "grams": 150
+      },
+      {
+        "description": "1 large glass",
+        "grams": 350
+      }
+    ],
+    "buttermilk": [
+      {
+        "description": "1 glass",
+        "grams": 250
+      },
+      {
+        "description": "1 small glass",
+        "grams": 150
+      },
+      {
+        "description": "1 bottle",
+        "grams": 300
+      }
+    ],
+    "bhel_puri": [
+      {
+        "description": "1 plate",
+        "grams": 140
+      },
+      {
+        "description": "1 bowl",
+        "grams": 110
+      },
+      {
+        "description": "half plate",
+        "grams": 70
+      }
+    ],
+    "sev_puri": [
+      {
+        "description": "6 puris",
+        "grams": 130
+      },
+      {
+        "description": "1 plate (8 puris)",
+        "grams": 170
+      },
+      {
+        "description": "half plate",
+        "grams": 65
+      }
+    ],
+    "ragda_pattice": [
+      {
+        "description": "2 patties with ragda",
+        "grams": 220
+      },
+      {
+        "description": "1 pattice with ragda",
+        "grams": 110
+      },
+      {
+        "description": "1 plate",
+        "grams": 260
+      }
+    ],
+    "misal_pav": [
+      {
+        "description": "misal with 2 pav",
+        "grams": 280
+      },
+      {
+        "description": "misal only",
+        "grams": 180
+      },
+      {
+        "description": "half portion",
+        "grams": 140
+      }
+    ],
+    "jeera_rice": [
+      {
+        "description": "1 bowl",
+        "grams": 200
+      },
+      {
+        "description": "1 cup",
+        "grams": 150
+      },
+      {
+        "description": "half bowl",
+        "grams": 100
+      }
+    ],
+    "pulao": [
+      {
+        "description": "1 bowl",
+        "grams": 220
+      },
+      {
+        "description": "1 plate",
+        "grams": 280
+      },
+      {
+        "description": "half bowl",
+        "grams": 110
+      }
+    ],
+    "curd_rice": [
+      {
+        "description": "1 bowl",
+        "grams": 220
+      },
+      {
+        "description": "1 cup",
+        "grams": 160
+      },
+      {
+        "description": "half bowl",
+        "grams": 110
+      }
+    ],
+    "raita": [
+      {
+        "description": "1 bowl",
+        "grams": 150
+      },
+      {
+        "description": "1 katori",
+        "grams": 100
+      },
+      {
+        "description": "1 cup",
+        "grams": 180
+      }
+    ],
+    "thepla": [
+      {
+        "description": "2 theplas",
+        "grams": 90
+      },
+      {
+        "description": "1 thepla",
+        "grams": 45
+      },
+      {
+        "description": "3 theplas",
+        "grams": 135
+      }
+    ],
+    "appam": [
+      {
+        "description": "2 appams",
+        "grams": 100
+      },
+      {
+        "description": "1 appam",
+        "grams": 50
+      },
+      {
+        "description": "3 appams",
+        "grams": 150
+      }
+    ],
+    "poori_bhaji": [
+      {
+        "description": "3 pooris with bhaji",
+        "grams": 240
+      },
+      {
+        "description": "2 pooris with bhaji",
+        "grams": 170
+      },
+      {
+        "description": "1 poori only",
+        "grams": 35
+      }
+    ]
+  }
+}

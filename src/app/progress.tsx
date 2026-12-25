@@ -20,12 +20,14 @@ import {
 } from '@/logic/plan90';
 import { useAccent } from '@/theme/AccentContext';
 import { Theme } from '@/theme/theme';
+import type { FoodLogsByDate } from '@/types/food';
 import type { UserProfile, WeightEntry } from '@/types/profile';
 import type { WorkoutLogsByDate } from '@/types/workout';
 
 export default function ProgressScreen() {
   const { accent, accentSoft } = useAccent();
   const [weights, setWeights] = useState<WeightEntry[]>([]);
+  const [foodTotals, setFoodTotals] = useState<{ date: string; calories: number; protein: number }[]>([]);
   const [streak, setStreak] = useState(0);
   const [daysDone, setDaysDone] = useState(0);
   const [workoutsCount, setWorkoutsCount] = useState(0);
@@ -39,7 +41,8 @@ export default function ProgressScreen() {
         getItem<WeightEntry[]>(STORAGE_KEYS.WEIGHT_LOGS),
         getItem<Plan90State>(STORAGE_KEYS.PLAN_90_DAYS),
         getItem<WorkoutLogsByDate>(STORAGE_KEYS.WORKOUT_LOGS),
-      ]).then(([savedWeights, savedPlan, savedWorkouts]) => {
+        getItem<FoodLogsByDate>(STORAGE_KEYS.FOOD_LOGS),
+      ]).then(([savedWeights, savedPlan, savedWorkouts, savedFoods]) => {
         if (!active) return;
         const sorted = [...(savedWeights ?? [])].sort((a, b) =>
           a.date.localeCompare(b.date)
@@ -48,6 +51,19 @@ export default function ProgressScreen() {
         if (sorted.length > 0) {
           setNewWeight(String(sorted[sorted.length - 1].weightKg));
         }
+        const foodRows = Object.entries(savedFoods ?? {})
+          .map(([d, list]) => {
+            const eaten = list.filter((e) => e.eaten === true);
+            return {
+              date: d,
+              calories: Math.round(eaten.reduce((s, e) => s + e.calories, 0)),
+              protein: Math.round(eaten.reduce((s, e) => s + e.protein, 0)),
+            };
+          })
+          .filter((r) => r.calories > 0)
+          .sort((a, b) => a.date.localeCompare(b.date))
+          .slice(-7);
+        setFoodTotals(foodRows);
         const plan = savedPlan ?? createInitialPlan90();
         setStreak(calculateStreak(plan.completedDates));
         setDaysDone(plan.completedDates.length);
@@ -228,6 +244,36 @@ export default function ProgressScreen() {
                       />
                     </View>
                     <Text style={styles.barDate}>{entry.date.slice(5)}</Text>
+                  </View>
+                );
+              })}
+            </View>
+          )}
+        </GlassCard>
+      </Reveal>
+
+      {/* Calories Eaten (Last 7 Logged Days) */}
+      <Reveal index={4}>
+        <GlassCard style={styles.card}>
+          <Text style={styles.cardTitle}>Calories Eaten (Recent)</Text>
+          {foodTotals.length === 0 ? (
+            <Text style={styles.empty}>No eaten meals logged yet.</Text>
+          ) : (
+            <View style={styles.chart}>
+              {foodTotals.map((row, idx) => {
+                const maxCal = Math.max(100, ...foodTotals.map((r) => r.calories));
+                const pct = Math.max(14, Math.round((row.calories / maxCal) * 100));
+                return (
+                  <View key={row.date} style={styles.barCol}>
+                    <Text style={styles.barVal}>{row.calories}</Text>
+                    <View style={styles.barTrack}>
+                      <GrowColumn
+                        percent={pct}
+                        index={idx}
+                        style={[styles.barFill, { backgroundColor: Theme.colors.success }]}
+                      />
+                    </View>
+                    <Text style={styles.barDate}>{row.date.slice(5)}</Text>
                   </View>
                 );
               })}

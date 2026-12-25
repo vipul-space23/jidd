@@ -52,6 +52,15 @@ function RootNavigator() {
           }}
         />
         <Stack.Screen
+          name="food-scan"
+          options={{
+            headerShown: true,
+            title: 'Scan Food',
+            headerStyle: { backgroundColor: Theme.colors.surface },
+            headerTintColor: Theme.colors.text,
+          }}
+        />
+        <Stack.Screen
           name="exercises-explore"
           options={{
             headerShown: true,

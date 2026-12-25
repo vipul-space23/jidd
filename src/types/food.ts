@@ -25,6 +25,11 @@ export interface LoggedFoodEntry {
   eaten?: boolean;
   /** Added by the Generate button, so Generate Another may replace it. */
   generated?: boolean;
+  /** Optional fields populated by the on-device food photo scanner. */
+  grams?: number;
+  time?: string;
+  photoUri?: string;
+  estimated?: boolean;
 }
 
 export type FoodLogsByDate = Record<string, LoggedFoodEntry[]>;

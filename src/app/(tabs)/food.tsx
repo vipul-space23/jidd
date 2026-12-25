@@ -3,6 +3,7 @@ import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   Animated,
+  Image,
   Platform,
   ScrollView,
   StyleSheet,
@@ -91,14 +92,24 @@ function FoodEntryRow({
         />
       </PressableScale>
       <PressableScale onPress={onOpenPhoto} accessibilityLabel={`View photo of ${entry.name}`}>
-        <FoodDishBadge foodId={entry.foodId} name={entry.name} size={52} popOn={eaten} />
+        {entry.photoUri ? (
+          <Image
+            source={{ uri: entry.photoUri }}
+            style={styles.scannedThumb}
+            resizeMode="cover"
+          />
+        ) : (
+          <FoodDishBadge foodId={entry.foodId} name={entry.name} size={52} popOn={eaten} />
+        )}
       </PressableScale>
       <PressableScale style={styles.foodInfo} onPress={handlePress}>
         <Text style={[styles.foodName, eaten && styles.foodNameEaten]}>
-          {entry.name} × {entry.qty}
+          {entry.name}
+          {entry.grams ? ` (${entry.grams}g)` : ` × ${entry.qty}`}
         </Text>
         <Text style={styles.foodMeta}>
-          {entry.calories} kcal • {eaten ? 'Eaten' : 'Tap when eaten'}
+          {entry.calories} kcal{entry.estimated ? ' (est.)' : ''} • {entry.time ? `${entry.time} • ` : ''}
+          {eaten ? 'Eaten' : 'Tap when eaten'}
         </Text>
         <ProteinTag grams={entry.protein} />
       </PressableScale>
@@ -318,13 +329,20 @@ export default function FoodScreen() {
         </Animated.View>
       ) : null}
 
-      {/* 2. Clean 3-Button Action Bar */}
+      {/* 2. Clean Action Bar (Add / Camera Scan / Generate / Explore) */}
       <View style={styles.actionRow}>
         <PressableScale
           onPress={() => setPanel((p) => (p === 'search' ? 'none' : 'search'))}
           style={[styles.actionBtn, { backgroundColor: accent, borderColor: accent }]}>
           <Ionicons name={panel === 'search' ? 'close' : 'add'} size={18} color={Theme.colors.text} />
-          <Text style={styles.actionText}>Add Food</Text>
+          <Text style={styles.actionText}>Add</Text>
+        </PressableScale>
+
+        <PressableScale
+          onPress={() => router.push('/food-scan')}
+          accessibilityLabel="Scan food photo"
+          style={[styles.cameraBtn, { borderColor: accent }]}>
+          <Ionicons name="camera" size={20} color={accent} />
         </PressableScale>
 
         <PressableScale
@@ -332,7 +350,7 @@ export default function FoodScreen() {
           disabled={allFinished}
           style={[styles.actionBtn, styles.generateBtn, allFinished && styles.disabled]}>
           <Ionicons name="shuffle" size={18} color={Theme.colors.text} />
-          <Text style={styles.actionText}>{allFinished ? 'All Meals Eaten' : hasGenerated ? 'Generate Another' : 'Generate'}</Text>
+          <Text style={styles.actionText}>{allFinished ? 'Done' : hasGenerated ? 'Shuffle' : 'Generate'}</Text>
         </PressableScale>
 
         <PressableScale
@@ -604,4 +622,17 @@ const styles = StyleSheet.create({
   foodName: { fontSize: Theme.fontSize.sm, fontWeight: '700', color: Theme.colors.text },
   foodNameEaten: { color: Theme.colors.success },
   foodMeta: { fontSize: Theme.fontSize.xs, color: Theme.colors.textSecondary },
+  cameraBtn: {
+    width: 48,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: Theme.colors.surface,
+    borderWidth: 1.5,
+    borderRadius: Theme.radius.md,
+  },
+  scannedThumb: {
+    width: 52,
+    height: 52,
+    borderRadius: 12,
+  },
 });
