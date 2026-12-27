@@ -1,7 +1,8 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
+import { CameraView, useCameraPermissions } from 'expo-camera';
 import * as ImagePicker from 'expo-image-picker';
 import { router } from 'expo-router';
-import { Component, type ErrorInfo, type ReactNode, useCallback, useEffect, useRef, useState } from 'react';
+import { Component, type ErrorInfo, type ReactNode, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   Image,
@@ -103,6 +104,10 @@ function FoodScanContent() {
     }
   });
 
+  const [permission, requestPermission] = useCameraPermissions();
+  const cameraRef = useRef<CameraView>(null);
+  const [capturing, setCapturing] = useState(false);
+
   const [photoUri, setPhotoUri] = useState<string | null>(null);
   const [scanning, setScanning] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -114,7 +119,6 @@ function FoodScanContent() {
   const [meal, setMeal] = useState<MealType>(getMealForNow);
   const [saving, setSaving] = useState(false);
   const saveLockRef = useRef(false);
-  const autoLaunchedRef = useRef(false);
 
   const activePrediction: FoodPrediction | null =
     result?.topPredictions[selectedIdx] ?? null;
@@ -147,41 +151,39 @@ function FoodScanContent() {
     }
   };
 
-  const handlePickCamera = useCallback(async () => {
+  const handleTakePhoto = async () => {
+    if (!cameraRef.current || capturing) return;
     setError(null);
-    setPermissionDenied(false);
+    setCapturing(true);
     try {
-      const existing = await ImagePicker.getCameraPermissionsAsync();
-      let granted = existing.granted;
-      if (!granted) {
-        const perm = await ImagePicker.requestCameraPermissionsAsync();
-        granted = perm.granted;
-      }
-      if (!granted) {
-        setPermissionDenied(true);
-        setError('Camera permission is needed to take a food photo.');
-        return;
-      }
-      const res = await ImagePicker.launchCameraAsync({
-        mediaTypes: ['images'],
+      const pic = await cameraRef.current.takePictureAsync({
         quality: 0.85,
         exif: false,
       });
-      if (res.canceled || !res.assets?.[0]?.uri) return;
-      setPhotoUri(res.assets[0].uri);
-      setResult(null);
-      setError(null);
+      if (pic?.uri) {
+        setPhotoUri(pic.uri);
+        setResult(null);
+      }
     } catch {
-      setError('Could not open camera. Please try choosing from gallery.');
+      setError('Could not capture photo. Please try again or choose from gallery.');
+    } finally {
+      setCapturing(false);
     }
-  }, []);
+  };
 
-  // Auto-open phone camera directly when entering Scan Food (asks permission only on first time).
-  useEffect(() => {
-    if (!supported || autoLaunchedRef.current) return;
-    autoLaunchedRef.current = true;
-    void handlePickCamera();
-  }, [handlePickCamera, supported]);
+  const handleRequestCamera = async () => {
+    setError(null);
+    setPermissionDenied(false);
+    try {
+      const res = await requestPermission();
+      if (!res.granted) {
+        setPermissionDenied(true);
+        setError('Camera permission is needed only to scan your food photos.');
+      }
+    } catch {
+      setError('Could not request camera permission.');
+    }
+  };
 
   const handlePickGallery = async () => {
     setError(null);
@@ -287,46 +289,87 @@ function FoodScanContent() {
           </Pressable>
         </GlassCard>
       ) : !photoUri ? (
-        <GlassCard style={styles.card}>
-          <View style={[styles.iconCircle, { backgroundColor: accentSoft }]}>
-            <Ionicons name="camera" size={34} color={accent} />
-          </View>
-          <Text style={styles.title}>Scan Your Meal</Text>
-          <Text style={styles.sub}>
-            Runs 100% offline on your phone. Take a photo or pick one from your gallery. All nutrition numbers are estimated.
-          </Text>
-
-          {error ? (
-            <View style={styles.warnBox}>
-              <Text style={styles.warnText}>{error}</Text>
-              {permissionDenied ? (
-                <Pressable
-                  style={[styles.outlineBtn, { borderColor: accent }]}
-                  onPress={() => void Linking.openSettings()}>
-                  <Text style={[styles.outlineBtnText, { color: accent }]}>Open Settings</Text>
-                </Pressable>
-              ) : null}
+        !permission ? (
+          <GlassCard style={styles.loadingCard}>
+            <ActivityIndicator size="large" color={accent} />
+            <Text style={styles.sub}>Checking camera permission...</Text>
+          </GlassCard>
+        ) : !permission.granted ? (
+          <GlassCard style={styles.card}>
+            <View style={[styles.iconCircle, { backgroundColor: accentSoft }]}>
+              <Ionicons name="camera" size={34} color={accent} />
             </View>
-          ) : null}
+            <Text style={styles.title}>Allow Camera for Food Scan</Text>
+            <Text style={styles.sub}>
+              JIDD uses your camera only to photograph your food plate and estimate calories, protein, carbs & fat offline. No audio is recorded.
+            </Text>
 
-          <Pressable
-            style={[styles.primaryBtn, { backgroundColor: accent }]}
-            onPress={() => void handlePickCamera()}>
-            <Ionicons name="camera-outline" size={18} color={Theme.colors.text} />
-            <Text style={styles.primaryBtnText}>Take Photo</Text>
-          </Pressable>
+            {error ? <Text style={styles.warnText}>{error}</Text> : null}
 
-          <Pressable
-            style={[styles.outlineBtn, { borderColor: Theme.colors.border }]}
-            onPress={() => void handlePickGallery()}>
-            <Ionicons name="images-outline" size={18} color={Theme.colors.text} />
-            <Text style={styles.outlineBtnText}>Choose from Gallery</Text>
-          </Pressable>
+            {permissionDenied && !permission.canAskAgain ? (
+              <Pressable
+                style={[styles.primaryBtn, { backgroundColor: accent }]}
+                onPress={() => void Linking.openSettings()}>
+                <Text style={styles.primaryBtnText}>Open Settings</Text>
+              </Pressable>
+            ) : (
+              <Pressable
+                style={[styles.primaryBtn, { backgroundColor: accent }]}
+                onPress={() => void handleRequestCamera()}>
+                <Ionicons name="camera-outline" size={18} color={Theme.colors.text} />
+                <Text style={styles.primaryBtnText}>Allow Camera</Text>
+              </Pressable>
+            )}
 
-          <Pressable style={styles.cancelLink} onPress={() => router.back()}>
-            <Text style={styles.sub}>Cancel</Text>
-          </Pressable>
-        </GlassCard>
+            <Pressable
+              style={[styles.outlineBtn, { borderColor: Theme.colors.border }]}
+              onPress={() => void handlePickGallery()}>
+              <Ionicons name="images-outline" size={18} color={Theme.colors.text} />
+              <Text style={styles.outlineBtnText}>Choose from Gallery</Text>
+            </Pressable>
+
+            <Pressable style={styles.cancelLink} onPress={() => router.back()}>
+              <Text style={styles.sub}>Cancel</Text>
+            </Pressable>
+          </GlassCard>
+        ) : (
+          <View style={styles.cameraWrap}>
+            <View style={styles.cameraFrame}>
+              <CameraView ref={cameraRef} style={styles.cameraPreview} facing="back" />
+              <View style={styles.cameraOverlay} pointerEvents="none">
+                <Text style={styles.cameraHint}>Point at your food plate</Text>
+              </View>
+            </View>
+
+            {error ? <Text style={styles.warnText}>{error}</Text> : null}
+
+            <View style={styles.cameraControls}>
+              <Pressable
+                style={styles.ctrlSideBtn}
+                onPress={() => void handlePickGallery()}
+                accessibilityLabel="Choose food photo from gallery">
+                <Ionicons name="images-outline" size={24} color={Theme.colors.text} />
+                <Text style={styles.ctrlLabel}>Gallery</Text>
+              </Pressable>
+
+              <Pressable
+                disabled={capturing}
+                style={[styles.shutterOuter, { borderColor: accent }, capturing && styles.disabled]}
+                onPress={() => void handleTakePhoto()}
+                accessibilityLabel="Take food photo">
+                <View style={[styles.shutterInner, { backgroundColor: accent }]} />
+              </Pressable>
+
+              <Pressable
+                style={styles.ctrlSideBtn}
+                onPress={() => router.back()}
+                accessibilityLabel="Cancel">
+                <Ionicons name="close" size={24} color={Theme.colors.text} />
+                <Text style={styles.ctrlLabel}>Cancel</Text>
+              </Pressable>
+            </View>
+          </View>
+        )
       ) : (
         <>
           {/* Photo Preview */}
@@ -355,7 +398,7 @@ function FoodScanContent() {
               <View style={styles.rowGap}>
                 <Pressable
                   style={[styles.outlineBtn, styles.flex1, { borderColor: Theme.colors.border }]}
-                  onPress={() => void handlePickCamera()}>
+                  onPress={handleRetake}>
                   <Ionicons name="camera-outline" size={16} color={Theme.colors.text} />
                   <Text style={styles.outlineBtnText}>Retake</Text>
                 </Pressable>
@@ -708,4 +751,63 @@ const styles = StyleSheet.create({
   },
   cancelLink: { alignSelf: 'center', paddingVertical: 6 },
   disabled: { opacity: 0.6 },
+  cameraWrap: { gap: Theme.spacing.md },
+  cameraFrame: {
+    width: '100%',
+    height: 400,
+    borderRadius: Theme.radius.lg,
+    overflow: 'hidden',
+    backgroundColor: '#000',
+    borderWidth: 1,
+    borderColor: Theme.colors.border,
+  },
+  cameraPreview: { flex: 1 },
+  cameraOverlay: {
+    position: 'absolute',
+    bottom: 14,
+    left: 0,
+    right: 0,
+    alignItems: 'center',
+  },
+  cameraHint: {
+    backgroundColor: 'rgba(11,11,15,0.7)',
+    color: Theme.colors.text,
+    fontSize: 12,
+    fontWeight: '700',
+    paddingHorizontal: 14,
+    paddingVertical: 6,
+    borderRadius: Theme.radius.full,
+    overflow: 'hidden',
+  },
+  cameraControls: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-around',
+    paddingVertical: 6,
+  },
+  ctrlSideBtn: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 4,
+    width: 68,
+  },
+  ctrlLabel: {
+    fontSize: 11,
+    color: Theme.colors.textSecondary,
+    fontWeight: '600',
+  },
+  shutterOuter: {
+    width: 74,
+    height: 74,
+    borderRadius: 37,
+    borderWidth: 4,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: 'rgba(255,255,255,0.1)',
+  },
+  shutterInner: {
+    width: 56,
+    height: 56,
+    borderRadius: 28,
+  },
 });

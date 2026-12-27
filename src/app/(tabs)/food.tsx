@@ -12,6 +12,7 @@ import {
   View,
 } from 'react-native';
 
+import { CalorieRing } from '@/components/CalorieRing';
 import { FoodDishBadge, ProteinTag } from '@/components/FoodDishBadge';
 import { FoodSheet } from '@/components/FoodSheet';
 import { GlassCard } from '@/components/GlassCard';
@@ -21,7 +22,12 @@ import foodsRaw from '@/data/foods.json';
 import { en } from '@/i18n/en';
 import { getItem, setItem, STORAGE_KEYS } from '@/lib/storage';
 import { calculateTargets } from '@/logic/calculator';
-import { type DietPreference, type FoodPrefs, isNonVeg } from '@/logic/foodDiet';
+import {
+  type DietPreference,
+  estimateFoodPriceInr,
+  type FoodPrefs,
+  isNonVeg,
+} from '@/logic/foodDiet';
 import {
   comboToLoggedEntries,
   generateDayCombo,
@@ -78,6 +84,21 @@ function FoodEntryRow({
     onToggle();
   };
 
+  const estPrice = Math.max(
+    1,
+    Math.round(
+      estimateFoodPriceInr({
+        id: entry.foodId,
+        name: entry.name,
+        unit: entry.unit,
+        calories: entry.calories,
+        protein: entry.protein,
+        carbs: entry.carbs,
+        fat: entry.fat,
+      }) * (entry.qty || 1)
+    )
+  );
+
   return (
     <Animated.View
       style={[
@@ -109,7 +130,9 @@ function FoodEntryRow({
           {entry.grams ? ` (${entry.grams}g)` : ` × ${entry.qty}`}
         </Text>
         <Text style={styles.foodMeta}>
-          {entry.calories} kcal{entry.estimated ? ' (est.)' : ''} • {entry.time ? `${entry.time} • ` : ''}
+          {entry.calories} kcal{entry.estimated ? ' (est.)' : ''} •{' '}
+          <Text style={styles.priceInline}>~₹{estPrice}</Text> •{' '}
+          {entry.time ? `${entry.time} • ` : ''}
           {eaten ? 'Eaten' : 'Tap when eaten'}
         </Text>
         <ProteinTag grams={entry.protein} />
@@ -159,7 +182,7 @@ export default function FoodScreen() {
 
   const [prefsLoaded, setPrefsLoaded] = useState(false);
   const [foodPrefs, setFoodPrefs] = useState<FoodPrefs | null>(null);
-  const [setupStep, setSetupStep] = useState<0 | 1>(0);
+  const [setupStep, setSetupStep] = useState<0 | 1 | 2>(0);
   const [draftDiet, setDraftDiet] = useState<DietPreference>('mixed');
   const [draftBudget, setDraftBudget] = useState('100');
   const [editingPrefs, setEditingPrefs] = useState(false);
@@ -351,19 +374,25 @@ export default function FoodScreen() {
     await setItem(STORAGE_KEYS.FOOD_PREFS, next);
   };
 
-  // First-time Food Setup Wizard (Diet -> Daily Budget INR)
+  // First-time Food Setup Wizard (Diet -> Daily Budget INR -> Protein Target)
   if (prefsLoaded && (!foodPrefs?.completedSetup || editingPrefs)) {
+    const dailyProtein = targets?.proteinG ?? 120;
+    const dailyKcal = targets?.targetCalories ?? 2000;
+    const dailyCarbs = targets?.carbsG ?? 220;
+    const dailyFat = targets?.fatG ?? 60;
+
     return (
       <ScrollView style={styles.scroll} contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
         <Reveal key={`food-setup-${setupStep}`} style={styles.wizardWrap}>
           <View style={styles.dotsRow}>
             <View style={[styles.dot, setupStep === 0 ? { width: 22, backgroundColor: accent } : styles.dotOff]} />
             <View style={[styles.dot, setupStep === 1 ? { width: 22, backgroundColor: accent } : styles.dotOff]} />
+            <View style={[styles.dot, setupStep === 2 ? { width: 22, backgroundColor: accent } : styles.dotOff]} />
           </View>
 
           {setupStep === 0 ? (
             <GlassCard style={styles.card}>
-              <Text style={[styles.setupKicker, { color: accent }]}>STEP 1 OF 2 • DIET</Text>
+              <Text style={[styles.setupKicker, { color: accent }]}>STEP 1 OF 3 • DIET</Text>
               <Text style={styles.setupTitle}>What do you eat?</Text>
               <Text style={styles.setupSub}>
                 We&apos;ll tailor your daily food list & combos to match your routine.
@@ -395,9 +424,9 @@ export default function FoodScreen() {
                 <Text style={styles.setupNextText}>Next: Daily Budget →</Text>
               </PressableScale>
             </GlassCard>
-          ) : (
+          ) : setupStep === 1 ? (
             <GlassCard style={styles.card}>
-              <Text style={[styles.setupKicker, { color: accent }]}>STEP 2 OF 2 • BUDGET (INR)</Text>
+              <Text style={[styles.setupKicker, { color: accent }]}>STEP 2 OF 3 • BUDGET (INR)</Text>
               <Text style={styles.setupTitle}>Daily Food Budget</Text>
               <Text style={styles.setupSub}>
                 Even <Text style={{ color: Theme.colors.success, fontWeight: '800' }}>~₹100 / day</Text> works great with eggs, soy chunks, dal, oats, banana & roasted chana.
@@ -440,6 +469,56 @@ export default function FoodScreen() {
                 </PressableScale>
                 <PressableScale
                   style={[styles.setupNextBtn, styles.flex1, { backgroundColor: accent }]}
+                  onPress={() => setSetupStep(2)}>
+                  <Text style={styles.setupNextText}>Next: Protein Target →</Text>
+                </PressableScale>
+              </View>
+            </GlassCard>
+          ) : (
+            <GlassCard style={[styles.card, { borderColor: accent }]}>
+              <Text style={[styles.setupKicker, { color: accent }]}>STEP 3 OF 3 • DAILY TARGET</Text>
+              <Text style={styles.setupTitle}>Your Daily Protein Goal</Text>
+              <Text style={styles.setupSub}>
+                Calculated from your profile stats, goal & activity level.
+              </Text>
+
+              <View style={[styles.proteinHeroBox, { backgroundColor: accentSoft, borderColor: accent }]}>
+                <Text style={[styles.proteinHeroVal, { color: accent }]}>{dailyProtein}g</Text>
+                <Text style={styles.proteinHeroLbl}>PROTEIN PER DAY</Text>
+              </View>
+
+              <View style={styles.macroSummaryRow}>
+                <View style={styles.macroSummaryPill}>
+                  <Text style={styles.macroSummaryVal}>{dailyKcal}</Text>
+                  <Text style={styles.macroSummaryLbl}>kcal / day</Text>
+                </View>
+                <View style={styles.macroSummaryPill}>
+                  <Text style={styles.macroSummaryVal}>{dailyCarbs}g</Text>
+                  <Text style={styles.macroSummaryLbl}>Carbs</Text>
+                </View>
+                <View style={styles.macroSummaryPill}>
+                  <Text style={styles.macroSummaryVal}>{dailyFat}g</Text>
+                  <Text style={styles.macroSummaryLbl}>Fat</Text>
+                </View>
+              </View>
+
+              <Text style={styles.setupSub}>
+                Plan:{' '}
+                <Text style={{ color: Theme.colors.text, fontWeight: '800' }}>
+                  {draftDiet === 'veg' ? 'Veg Only' : draftDiet === 'nonveg' ? 'Non-Veg' : 'Mixed'}
+                </Text>{' '}
+                • Budget:{' '}
+                <Text style={{ color: Theme.colors.success, fontWeight: '800' }}>
+                  ₹{Math.max(50, Math.round(Number(draftBudget) || 100))}/day
+                </Text>
+              </Text>
+
+              <View style={styles.setupNavRow}>
+                <PressableScale style={styles.setupBackBtn} onPress={() => setSetupStep(1)}>
+                  <Text style={styles.setupBackText}>← Back</Text>
+                </PressableScale>
+                <PressableScale
+                  style={[styles.setupNextBtn, styles.flex1, { backgroundColor: accent }]}
                   onPress={() => void handleSaveFoodPrefs()}>
                   <Text style={styles.setupNextText}>Show My Food Plan →</Text>
                 </PressableScale>
@@ -473,20 +552,40 @@ export default function FoodScreen() {
         </PressableScale>
       ) : null}
 
-      {/* 1. Simple Daily Totals */}
+      {/* 1. Ring + Macros Summary Card (matching reference layout) */}
       <Reveal>
-      <GlassCard style={styles.card}>
-        <View style={styles.rowBetween}>
-          <Text style={styles.cardTitle}>{en.food.dailyTotals}</Text>
-          <Text style={[styles.kcalText, { color: accent }]}>
-            {Math.round(totals.calories)}{' '}
-            <Text style={styles.kcalSub}>/ {targets?.targetCalories ?? 2000} kcal</Text>
-          </Text>
-        </View>
-        <MacroBar label={en.dashboard.protein} consumed={Math.round(totals.protein)} target={targets?.proteinG ?? 120} color={accent} />
-        <MacroBar label={en.dashboard.carbs} consumed={Math.round(totals.carbs)} target={targets?.carbsG ?? 220} color={Theme.colors.success} />
-        <MacroBar label={en.dashboard.fat} consumed={Math.round(totals.fat)} target={targets?.fatG ?? 60} color={Theme.colors.warning} />
-      </GlassCard>
+        <GlassCard style={styles.ringSummaryCard}>
+          <CalorieRing
+            consumed={Math.round(totals.calories)}
+            target={targets?.targetCalories ?? 2000}
+            size={134}
+            strokeWidth={11}
+          />
+          <View style={styles.ringMacrosCol}>
+            <Text style={styles.kcalLeftTitle}>
+              {Math.max(0, (targets?.targetCalories ?? 2000) - Math.round(totals.calories))}{' '}
+              <Text style={styles.kcalLeftSub}>kcal left</Text>
+            </Text>
+            <MacroBar
+              label={en.dashboard.protein}
+              consumed={Math.round(totals.protein)}
+              target={targets?.proteinG ?? 120}
+              color="#60A5FA"
+            />
+            <MacroBar
+              label={en.dashboard.carbs}
+              consumed={Math.round(totals.carbs)}
+              target={targets?.carbsG ?? 220}
+              color={Theme.colors.warning}
+            />
+            <MacroBar
+              label={en.dashboard.fat}
+              consumed={Math.round(totals.fat)}
+              target={targets?.fatG ?? 60}
+              color="#F87171"
+            />
+          </View>
+        </GlassCard>
       </Reveal>
 
       {/* First-time empty state: Big interactive Generate hero button */}
@@ -506,37 +605,109 @@ export default function FoodScreen() {
         </Animated.View>
       ) : null}
 
-      {/* 2. Clean Action Bar (Add / Camera Scan / Generate / Explore) */}
-      <View style={styles.actionRow}>
-        <PressableScale
-          onPress={() => setPanel((p) => (p === 'search' ? 'none' : 'search'))}
-          style={[styles.actionBtn, { backgroundColor: accent, borderColor: accent }]}>
-          <Ionicons name={panel === 'search' ? 'close' : 'add'} size={18} color={Theme.colors.text} />
-          <Text style={styles.actionText}>Add</Text>
-        </PressableScale>
-
+      {/* 2. 3-Tile Quick Action Row (Scan Food / Find Food / Explore) */}
+      <View style={styles.tilesRow}>
         <PressableScale
           onPress={() => router.push('/food-scan')}
           accessibilityLabel="Scan food photo"
-          style={[styles.cameraBtn, { borderColor: accent }]}>
-          <Ionicons name="camera" size={20} color={accent} />
+          style={[styles.quickTile, styles.tileBlue]}>
+          <Ionicons name="camera-outline" size={22} color="#60A5FA" />
+          <Text style={styles.quickTileLabel}>Scan</Text>
         </PressableScale>
 
         <PressableScale
-          onPress={() => void handleGenerate()}
-          disabled={allFinished}
-          style={[styles.actionBtn, styles.generateBtn, allFinished && styles.disabled]}>
-          <Ionicons name="shuffle" size={18} color={Theme.colors.text} />
-          <Text style={styles.actionText}>{allFinished ? 'Done' : hasGenerated ? 'Shuffle' : 'Generate'}</Text>
+          onPress={() => setPanel((p) => (p === 'search' ? 'none' : 'search'))}
+          style={[styles.quickTile, styles.tileAmber]}>
+          <Ionicons name="search-outline" size={22} color={Theme.colors.warning} />
+          <Text style={styles.quickTileLabel}>Find food</Text>
         </PressableScale>
 
         <PressableScale
           onPress={() => router.push('/foods-explore')}
-          style={styles.actionBtn}>
-          <Ionicons name="restaurant-outline" size={18} color={Theme.colors.text} />
-          <Text style={styles.actionText}>Explore</Text>
+          style={[styles.quickTile, styles.tileRose]}>
+          <Ionicons name="restaurant-outline" size={22} color="#F87171" />
+          <Text style={styles.quickTileLabel}>Explore</Text>
         </PressableScale>
       </View>
+
+      {/* Shuffle / Generate strip (keeps existing generator handy) */}
+      <PressableScale
+        onPress={() => void handleGenerate()}
+        disabled={allFinished}
+        style={[styles.genStrip, allFinished && styles.disabled]}>
+        <Ionicons name="shuffle" size={16} color={accent} />
+        <Text style={[styles.genStripText, { color: accent }]}>
+          {allFinished
+            ? 'All meals completed today'
+            : hasGenerated
+              ? 'Shuffle today’s meal combo'
+              : 'Generate today’s meal combo'}
+        </Text>
+      </PressableScale>
+
+      {/* Today's Meals Summary Card (Breakfast / Lunch / Snacks / Dinner) */}
+      <View style={styles.todayHeader}>
+        <Text style={styles.todayTitle}>Today&apos;s meals</Text>
+        <PressableScale onPress={() => router.push('/foods-explore')}>
+          <Text style={[styles.seeAllText, { color: accent }]}>See all</Text>
+        </PressableScale>
+      </View>
+      <GlassCard style={styles.mealsSummaryCard}>
+        {(
+          [
+            { key: 'breakfast', icon: 'cafe-outline', bg: 'rgba(245, 158, 11, 0.16)', color: '#F59E0B' },
+            { key: 'lunch', icon: 'sunny-outline', bg: 'rgba(34, 197, 94, 0.16)', color: '#22C55E' },
+            { key: 'snacks', icon: 'nutrition-outline', bg: 'rgba(248, 113, 113, 0.16)', color: '#F87171' },
+            { key: 'dinner', icon: 'moon-outline', bg: 'rgba(96, 165, 250, 0.16)', color: '#60A5FA' },
+          ] as const
+        ).map((m, idx) => {
+          const entries = todayEntries.filter((e) => e.meal === m.key);
+          const kcal = Math.round(entries.reduce((s, e) => s + e.calories, 0));
+          const namesPreview =
+            entries.length > 0
+              ? entries
+                  .slice(0, 2)
+                  .map((e) => e.name)
+                  .join(', ')
+              : 'Nothing logged yet';
+          const isActive = meal === m.key;
+          return (
+            <View
+              key={m.key}
+              style={[
+                styles.summaryMealRow,
+                idx > 0 && styles.summaryMealDivider,
+                isActive && { backgroundColor: 'rgba(255,255,255,0.04)' },
+              ]}>
+              <PressableScale
+                style={styles.summaryMealLeft}
+                onPress={() => setMeal(m.key)}>
+                <View style={[styles.summaryMealIcon, { backgroundColor: m.bg }]}>
+                  <Ionicons name={m.icon} size={20} color={m.color} />
+                </View>
+                <View style={styles.flex1}>
+                  <Text style={[styles.summaryMealTitle, isActive && { color: accent }]}>
+                    {en.food.meals[m.key]}
+                  </Text>
+                  <Text style={styles.summaryMealSub} numberOfLines={1}>
+                    {namesPreview}
+                  </Text>
+                </View>
+              </PressableScale>
+              {kcal > 0 ? <Text style={styles.summaryMealKcal}>{kcal} kcal</Text> : null}
+              <PressableScale
+                onPress={() => {
+                  setMeal(m.key);
+                  setPanel('search');
+                }}
+                style={[styles.summaryPlusBtn, { backgroundColor: Theme.colors.success }]}
+                accessibilityLabel={`Add food to ${en.food.meals[m.key]}`}>
+                <Ionicons name="add" size={18} color="#fff" />
+              </PressableScale>
+            </View>
+          );
+        })}
+      </GlassCard>
 
       {/* Active Panel (only ONE shows at a time) */}
       {panel === 'search' ? (
@@ -889,4 +1060,116 @@ const styles = StyleSheet.create({
     paddingVertical: 9,
   },
   prefChipText: { color: Theme.colors.text, fontSize: Theme.fontSize.xs, fontWeight: '700' },
+  priceInline: { color: Theme.colors.success, fontWeight: '800' },
+  proteinHeroBox: {
+    borderWidth: 1.5,
+    borderRadius: Theme.radius.lg,
+    paddingVertical: 18,
+    alignItems: 'center',
+    gap: 2,
+    marginTop: 4,
+  },
+  proteinHeroVal: { fontSize: 40, fontWeight: '900' },
+  proteinHeroLbl: {
+    fontSize: 11,
+    fontWeight: '800',
+    letterSpacing: 0.9,
+    color: Theme.colors.textSecondary,
+  },
+  macroSummaryRow: { flexDirection: 'row', gap: Theme.spacing.xs },
+  macroSummaryPill: {
+    flex: 1,
+    backgroundColor: Theme.colors.surfaceElevated,
+    borderRadius: Theme.radius.md,
+    borderWidth: 1,
+    borderColor: Theme.colors.border,
+    paddingVertical: 10,
+    alignItems: 'center',
+    gap: 1,
+  },
+  macroSummaryVal: { fontSize: Theme.fontSize.md, fontWeight: '900', color: Theme.colors.text },
+  macroSummaryLbl: { fontSize: 10, fontWeight: '600', color: Theme.colors.textSecondary },
+  ringSummaryCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Theme.spacing.md,
+  },
+  ringMacrosCol: {
+    flex: 1,
+    gap: 8,
+  },
+  kcalLeftTitle: {
+    fontSize: Theme.fontSize.md,
+    fontWeight: '900',
+    color: Theme.colors.text,
+  },
+  kcalLeftSub: {
+    fontSize: Theme.fontSize.xs,
+    fontWeight: '600',
+    color: Theme.colors.textSecondary,
+  },
+  tilesRow: {
+    flexDirection: 'row',
+    gap: Theme.spacing.xs,
+  },
+  quickTile: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+    borderRadius: Theme.radius.md,
+    borderWidth: 1,
+    paddingVertical: 14,
+  },
+  tileBlue: { backgroundColor: 'rgba(96, 165, 250, 0.12)', borderColor: 'rgba(96, 165, 250, 0.28)' },
+  tileAmber: { backgroundColor: 'rgba(245, 158, 11, 0.12)', borderColor: 'rgba(245, 158, 11, 0.28)' },
+  tileRose: { backgroundColor: 'rgba(248, 113, 113, 0.12)', borderColor: 'rgba(248, 113, 113, 0.28)' },
+  quickTileLabel: { fontSize: 12, fontWeight: '800', color: Theme.colors.text },
+  genStrip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+    paddingVertical: 9,
+    borderRadius: Theme.radius.full,
+    backgroundColor: Theme.colors.surface,
+    borderWidth: 1,
+    borderColor: Theme.colors.border,
+  },
+  genStripText: { fontSize: 12, fontWeight: '800' },
+  todayHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginTop: 2,
+  },
+  todayTitle: { fontSize: Theme.fontSize.md, fontWeight: '900', color: Theme.colors.text },
+  seeAllText: { fontSize: Theme.fontSize.xs, fontWeight: '800' },
+  mealsSummaryCard: { padding: 0, overflow: 'hidden' },
+  summaryMealRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Theme.spacing.sm,
+    paddingHorizontal: Theme.spacing.md,
+    paddingVertical: 12,
+  },
+  summaryMealDivider: { borderTopWidth: 1, borderTopColor: Theme.colors.border },
+  summaryMealLeft: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: Theme.spacing.sm },
+  summaryMealIcon: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  summaryMealTitle: { fontSize: Theme.fontSize.sm, fontWeight: '800', color: Theme.colors.text },
+  summaryMealSub: { fontSize: 11, color: Theme.colors.textSecondary, marginTop: 1 },
+  summaryMealKcal: { fontSize: Theme.fontSize.xs, fontWeight: '800', color: Theme.colors.text },
+  summaryPlusBtn: {
+    width: 30,
+    height: 30,
+    borderRadius: 15,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
 });

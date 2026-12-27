@@ -17,12 +17,19 @@ import { UserAvatar } from '@/components/AvatarPicker';
 import { BodyFatCard, StepGoalCard } from '@/components/BodyStatCards';
 import { GlassCard } from '@/components/GlassCard';
 import { PressableScale, Reveal } from '@/components/motion';
+import { ReminderTimeModal } from '@/components/ReminderTimeModal';
 import {
   DEFAULT_REMINDERS,
+  formatReminderTime,
+  getNotificationPermissionStatus,
   loadReminders,
+  type NotificationPermissionState,
   REMINDER_META,
+  type ReminderKey,
   type ReminderSettings,
+  requestNotificationPermission,
   saveReminders,
+  syncReminderNotifications,
 } from '@/lib/reminders';
 import { clearAll, exportAll, getItem, importAll, setItem, STORAGE_KEYS } from '@/lib/storage';
 import { getTodayIso } from '@/logic/plan90';
@@ -76,6 +83,9 @@ export default function ProfileSettingsScreen() {
   const { accent, accentSoft, setGenderTheme } = useAccent();
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [reminders, setReminders] = useState<ReminderSettings>(DEFAULT_REMINDERS);
+  const [notifPerm, setNotifPerm] = useState<NotificationPermissionState>('undetermined');
+  const [reminderMsg, setReminderMsg] = useState<string | null>(null);
+  const [editingReminderKey, setEditingReminderKey] = useState<ReminderKey | null>(null);
 
   // Inline edit state
   const [editing, setEditing] = useState(false);
@@ -100,11 +110,13 @@ export default function ProfileSettingsScreen() {
       Promise.all([
         getItem<UserProfile>(STORAGE_KEYS.PROFILE),
         loadReminders(),
-      ]).then(([savedProfile, savedReminders]) => {
+        getNotificationPermissionStatus(),
+      ]).then(([savedProfile, savedReminders, perm]) => {
         if (!active) return;
         setProfile(savedProfile);
         if (savedProfile?.gender) setGenderTheme(savedProfile.gender);
         setReminders(savedReminders);
+        setNotifPerm(perm);
       });
       return () => {
         active = false;
@@ -150,10 +162,74 @@ export default function ProfileSettingsScreen() {
     setEditing(false);
   };
 
-  const toggleReminder = async (key: keyof ReminderSettings) => {
-    const next: ReminderSettings = { ...reminders, [key]: !reminders[key] };
+  const toggleReminder = async (key: ReminderKey) => {
+    const current = reminders[key];
+    const nextEnabled = !current.enabled;
+    const next: ReminderSettings = {
+      ...reminders,
+      [key]: { ...current, enabled: nextEnabled },
+    };
     setReminders(next);
     await saveReminders(next);
+
+    if (Platform.OS !== 'web') {
+      const result = await syncReminderNotifications(next, { requestPermission: nextEnabled });
+      setNotifPerm(result.granted ? 'granted' : await getNotificationPermissionStatus());
+      if (nextEnabled && !result.granted) {
+        setReminderMsg('Permission denied — enable notifications in phone Settings to receive alerts.');
+      } else {
+        setReminderMsg(
+          nextEnabled
+            ? `Saved & scheduled (${formatReminderTime(current.hour, current.minute, current.weekday)}).`
+            : 'Reminder turned off.'
+        );
+      }
+    } else {
+      setReminderMsg(nextEnabled ? 'Saved! Alerts fire in the Android/iOS app.' : 'Reminder turned off.');
+    }
+  };
+
+  const saveReminderTime = async (nextTime: { hour: number; minute: number; weekday?: number }) => {
+    if (!editingReminderKey) return;
+    const key = editingReminderKey;
+    const current = reminders[key];
+    const nextSchedule = {
+      ...current,
+      hour: nextTime.hour,
+      minute: nextTime.minute,
+      ...(typeof nextTime.weekday === 'number' ? { weekday: nextTime.weekday } : {}),
+    };
+    const next: ReminderSettings = {
+      ...reminders,
+      [key]: nextSchedule,
+    };
+    setReminders(next);
+    setEditingReminderKey(null);
+    await saveReminders(next);
+
+    const formatted = formatReminderTime(nextSchedule.hour, nextSchedule.minute, nextSchedule.weekday);
+    if (Platform.OS !== 'web' && nextSchedule.enabled) {
+      const result = await syncReminderNotifications(next, { requestPermission: true });
+      setNotifPerm(result.granted ? 'granted' : await getNotificationPermissionStatus());
+      setReminderMsg(
+        result.granted
+          ? `Time updated to ${formatted}.`
+          : `Time saved (${formatted}), but notification permission is off.`
+      );
+    } else {
+      setReminderMsg(`Time updated to ${formatted}.`);
+    }
+  };
+
+  const handleEnableNotifications = async () => {
+    const granted = await requestNotificationPermission();
+    setNotifPerm(granted ? 'granted' : 'denied');
+    if (granted) {
+      const res = await syncReminderNotifications(reminders);
+      setReminderMsg(`Notifications enabled! ${res.scheduled} reminder(s) scheduled.`);
+    } else {
+      setReminderMsg('Permission denied. Allow notifications in your device Settings.');
+    }
   };
 
   const handleExport = async () => {
@@ -369,30 +445,97 @@ export default function ProfileSettingsScreen() {
         </Text>
       </PressableScale>
 
+      {/* Notifications & History Link */}
+      <PressableScale
+        style={[styles.progressBtn, { borderColor: accent }]}
+        onPress={() => router.push('/notifications')}>
+        <Ionicons name="notifications-outline" size={20} color={accent} />
+        <Text style={[styles.progressBtnText, { color: accent }]}>
+          Notifications & History
+        </Text>
+      </PressableScale>
+
       {/* Reminders Settings */}
       <Reveal index={1}>
         <GlassCard style={styles.card}>
-          <Text style={styles.sectionTitle}>Reminders</Text>
+          <View style={styles.sectionHeaderRow}>
+            <Text style={styles.sectionTitle}>Reminders</Text>
+            <PressableScale onPress={() => router.push('/notifications')}>
+              <Text style={[styles.historyLink, { color: accent }]}>View History</Text>
+            </PressableScale>
+          </View>
           <Text style={styles.sectionNote}>
             {Platform.OS === 'web'
-              ? 'Reminder preferences are saved locally. Push alerts activate in the Android/iOS app.'
-              : 'Toggle daily local alerts for meals, workouts, water, and weigh-ins.'}
+              ? 'Set custom times and toggle alerts. Device notifications activate in the Android/iOS app.'
+              : 'Tap any time pill to customize when your local alert fires, or toggle it on/off.'}
           </Text>
 
-          {REMINDER_META.map((item) => (
-            <View key={item.key} style={styles.reminderRow}>
-              <View style={styles.reminderText}>
-                <Text style={styles.reminderTitle}>{item.title}</Text>
-                <Text style={styles.reminderSub}>{item.subtitle}</Text>
+          {Platform.OS !== 'web' && notifPerm !== 'granted' ? (
+            <PressableScale
+              style={[styles.permBanner, { borderColor: accent, backgroundColor: accentSoft }]}
+              onPress={() => void handleEnableNotifications()}>
+              <Ionicons name="notifications-off-outline" size={18} color={accent} />
+              <Text style={[styles.permBannerText, { color: accent }]}>
+                {notifPerm === 'denied'
+                  ? 'Alerts are blocked — tap to enable'
+                  : 'Tap to enable phone notifications'}
+              </Text>
+            </PressableScale>
+          ) : null}
+
+          {REMINDER_META.map((item) => {
+            const cfg = reminders[item.key];
+            const timeLabel = formatReminderTime(cfg.hour, cfg.minute, item.weekly ? cfg.weekday : undefined);
+            return (
+              <View key={item.key} style={styles.reminderRow}>
+                <View style={styles.reminderText}>
+                  <View style={styles.reminderTitleRow}>
+                    <Ionicons
+                      name={item.icon}
+                      size={15}
+                      color={cfg.enabled ? accent : Theme.colors.textMuted}
+                    />
+                    <Text style={styles.reminderTitle}>{item.title}</Text>
+                  </View>
+                  <Text style={styles.reminderSub}>{item.message}</Text>
+                  <PressableScale
+                    style={[
+                      styles.timePill,
+                      cfg.enabled
+                        ? { borderColor: accent, backgroundColor: accentSoft }
+                        : styles.timePillMuted,
+                    ]}
+                    onPress={() => setEditingReminderKey(item.key)}>
+                    <Ionicons
+                      name="time-outline"
+                      size={12}
+                      color={cfg.enabled ? accent : Theme.colors.textSecondary}
+                    />
+                    <Text
+                      style={[
+                        styles.timePillText,
+                        { color: cfg.enabled ? accent : Theme.colors.textSecondary },
+                      ]}>
+                      {timeLabel}
+                    </Text>
+                    <Ionicons
+                      name="pencil"
+                      size={11}
+                      color={cfg.enabled ? accent : Theme.colors.textMuted}
+                    />
+                  </PressableScale>
+                </View>
+                <Switch
+                  value={cfg.enabled}
+                  onValueChange={() => void toggleReminder(item.key)}
+                  trackColor={{ false: Theme.colors.border, true: accent }}
+                  thumbColor={Theme.colors.text}
+                />
               </View>
-              <Switch
-                value={reminders[item.key]}
-                onValueChange={() => void toggleReminder(item.key)}
-                trackColor={{ false: Theme.colors.border, true: accent }}
-                thumbColor={Theme.colors.text}
-              />
-            </View>
-          ))}
+            );
+          })}
+
+          {reminderMsg ? <Text style={styles.reminderStatusMsg}>{reminderMsg}</Text> : null}
         </GlassCard>
       </Reveal>
 
@@ -437,6 +580,24 @@ export default function ProfileSettingsScreen() {
       <PressableScale style={styles.resetBtn} onPress={handleReset}>
         <Text style={styles.resetText}>Reset All Local Data</Text>
       </PressableScale>
+
+      {editingReminderKey ? (() => {
+        const meta = REMINDER_META.find((m) => m.key === editingReminderKey)!;
+        const cfg = reminders[editingReminderKey];
+        return (
+          <ReminderTimeModal
+            key={editingReminderKey}
+            visible
+            title={meta.title}
+            hour={cfg.hour}
+            minute={cfg.minute}
+            weekday={cfg.weekday ?? meta.defaultWeekday ?? 1}
+            showWeekday={Boolean(meta.weekly)}
+            onCancel={() => setEditingReminderKey(null)}
+            onSave={(next) => void saveReminderTime(next)}
+          />
+        );
+      })() : null}
     </ScrollView>
   );
 }
@@ -592,18 +753,46 @@ const styles = StyleSheet.create({
     fontSize: Theme.fontSize.xs,
     color: Theme.colors.textMuted,
   },
+  sectionHeaderRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  historyLink: {
+    fontSize: Theme.fontSize.xs,
+    fontWeight: '700',
+  },
+  permBanner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    borderWidth: 1,
+    borderRadius: Theme.radius.md,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+  },
+  permBannerText: {
+    flex: 1,
+    fontSize: Theme.fontSize.xs,
+    fontWeight: '700',
+  },
   reminderRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingVertical: 6,
+    paddingVertical: 8,
     borderTopWidth: 1,
     borderTopColor: Theme.colors.border,
     gap: Theme.spacing.sm,
   },
   reminderText: {
     flex: 1,
-    gap: 2,
+    gap: 4,
+  },
+  reminderTitleRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
   },
   reminderTitle: {
     fontSize: Theme.fontSize.sm,
@@ -613,6 +802,30 @@ const styles = StyleSheet.create({
   reminderSub: {
     fontSize: Theme.fontSize.xs,
     color: Theme.colors.textSecondary,
+  },
+  timePill: {
+    alignSelf: 'flex-start',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    borderWidth: 1,
+    borderRadius: Theme.radius.full,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    marginTop: 2,
+  },
+  timePillMuted: {
+    borderColor: Theme.colors.border,
+    backgroundColor: Theme.colors.surfaceElevated,
+  },
+  timePillText: {
+    fontSize: 11,
+    fontWeight: '800',
+  },
+  reminderStatusMsg: {
+    fontSize: Theme.fontSize.xs,
+    color: Theme.colors.textSecondary,
+    marginTop: 4,
   },
   resetBtn: {
     borderWidth: 1,

@@ -38,3 +38,21 @@ export function estimateFoodPriceInr(food: FoodItem): number {
   }
   return 20;
 }
+
+/** Formats an estimated INR price for a single serving plus per-100g when grams are listed. */
+export function estimateFoodPriceDetails(food: FoodItem): {
+  servingPrice: number;
+  per100gText: string | null;
+} {
+  const servingPrice = estimateFoodPriceInr(food);
+  const match = food.unit.match(/(\d+(?:\.\d+)?)\s*(g|gm|gms|gram|grams|ml)\b/i);
+  if (match) {
+    const qty = Number(match[1]);
+    const unit = match[2].toLowerCase() === 'ml' ? '100ml' : '100g';
+    if (qty > 0) {
+      const per100 = Math.max(1, Math.round((servingPrice / qty) * 100));
+      return { servingPrice, per100gText: `~₹${per100} / ${unit}` };
+    }
+  }
+  return { servingPrice, per100gText: null };
+}

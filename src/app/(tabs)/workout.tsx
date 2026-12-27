@@ -2,7 +2,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { Image } from 'expo-image';
 import { router, useFocusEffect } from 'expo-router';
 import { type ComponentRef, useCallback, useRef, useState } from 'react';
-import { Linking, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Alert, Linking, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { ExerciseSheet } from '@/components/ExerciseSheet';
 import { GlassCard } from '@/components/GlassCard';
@@ -26,8 +26,35 @@ import { Theme } from '@/theme/theme';
 import type { UserProfile } from '@/types/profile';
 import type { DayKey, Exercise, ExerciseLog, MuscleGroup, WarmupMove, WeeklyWorkoutPlan, WorkoutLogsByDate } from '@/types/workout';
 
-const GYM_PLAYLIST_URL =
-  'https://youtube.com/playlist?list=PLnMFmeD1auPUfISvAnEEpQhrzwV_dNmWH&si=At85zjoiVfYVBzO8';
+const GYM_PLAYLIST_ID = 'PLnMFmeD1auPUfISvAnEEpQhrzwV_dNmWH';
+const GYM_PLAYLIST_WEB_URL = `https://www.youtube.com/playlist?list=${GYM_PLAYLIST_ID}`;
+
+async function openGymPlaylist() {
+  try {
+    if (Platform.OS === 'android') {
+      const appUrl = `vnd.youtube://playlist?list=${GYM_PLAYLIST_ID}`;
+      const canOpenApp = await Linking.canOpenURL(appUrl);
+      if (canOpenApp) {
+        await Linking.openURL(appUrl);
+        return;
+      }
+    } else if (Platform.OS === 'ios') {
+      const appUrl = `youtube://www.youtube.com/playlist?list=${GYM_PLAYLIST_ID}`;
+      const canOpenApp = await Linking.canOpenURL(appUrl);
+      if (canOpenApp) {
+        await Linking.openURL(appUrl);
+        return;
+      }
+    }
+    await Linking.openURL(GYM_PLAYLIST_WEB_URL);
+  } catch {
+    try {
+      await Linking.openURL(GYM_PLAYLIST_WEB_URL);
+    } catch {
+      Alert.alert('Could not open YouTube', 'Please check your internet connection or YouTube app.');
+    }
+  }
+}
 
 export default function WorkoutScreen() {
   const { accent, accentSoft } = useAccent();
@@ -234,6 +261,39 @@ export default function WorkoutScreen() {
         </GlassCard>
       ) : null}
 
+      {/* Customise / Switch exercises dropdown (upper side) */}
+      {availableForGroups.length > 0 ? (
+        <GlassCard style={styles.card}>
+          <PressableScale style={styles.dropdownHeader} onPress={() => setShowCustomise((v) => !v)}>
+            <Text style={styles.label}>{en.workout.addMore}</Text>
+            <Chevron open={showCustomise} />
+          </PressableScale>
+
+          {showCustomise ? (
+            <Reveal distance={8} style={styles.customiseList}>
+              {availableForGroups.map((ex) => {
+                const checked = dayPlan.exerciseIds.includes(ex.id);
+                return (
+                  <PressableScale
+                    key={ex.id}
+                    style={styles.customiseRow}
+                    onPress={() => toggleExercise(ex.id)}>
+                    <Ionicons
+                      name={checked ? 'checkbox' : 'square-outline'}
+                      size={20}
+                      color={checked ? accent : Theme.colors.textMuted}
+                    />
+                    <Text style={[styles.customiseText, checked && styles.customiseTextActive]}>
+                      {ex.name}
+                    </Text>
+                  </PressableScale>
+                );
+              })}
+            </Reveal>
+          ) : null}
+        </GlassCard>
+      ) : null}
+
       {/* Selected exercises */}
       {selectedExercises.length === 0 ? (
         <Reveal key={selectedDay} style={styles.emptyCard}>
@@ -303,39 +363,6 @@ export default function WorkoutScreen() {
         </View>
       )}
 
-      {/* Customise exercises dropdown */}
-      {availableForGroups.length > 0 ? (
-        <GlassCard style={styles.card}>
-          <PressableScale style={styles.dropdownHeader} onPress={() => setShowCustomise((v) => !v)}>
-            <Text style={styles.label}>{en.workout.addMore}</Text>
-            <Chevron open={showCustomise} />
-          </PressableScale>
-
-          {showCustomise ? (
-            <Reveal distance={8} style={styles.customiseList}>
-              {availableForGroups.map((ex) => {
-                const checked = dayPlan.exerciseIds.includes(ex.id);
-                return (
-                  <PressableScale
-                    key={ex.id}
-                    style={styles.customiseRow}
-                    onPress={() => toggleExercise(ex.id)}>
-                    <Ionicons
-                      name={checked ? 'checkbox' : 'square-outline'}
-                      size={20}
-                      color={checked ? accent : Theme.colors.textMuted}
-                    />
-                    <Text style={[styles.customiseText, checked && styles.customiseTextActive]}>
-                      {ex.name}
-                    </Text>
-                  </PressableScale>
-                );
-              })}
-            </Reveal>
-          ) : null}
-        </GlassCard>
-      ) : null}
-
       {/* Explore Exercises Button */}
       <PressableScale
         onPress={() => router.push('/exercises-explore')}
@@ -345,7 +372,7 @@ export default function WorkoutScreen() {
       </PressableScale>
 
       {/* Gym Playlist */}
-      <PressableScale onPress={() => Linking.openURL(GYM_PLAYLIST_URL)}>
+      <PressableScale onPress={() => void openGymPlaylist()}>
         <GlassCard style={styles.playlistCard}>
           <View style={[styles.playlistIcon, { backgroundColor: accentSoft }]}>
             <Ionicons name="logo-youtube" size={22} color={accent} />

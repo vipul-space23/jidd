@@ -5,6 +5,7 @@ import { Linking, Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'r
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { PressableScale, Reveal } from '@/components/motion';
+import { estimateFoodPriceDetails } from '@/logic/foodDiet';
 import { FOOD_PHOTOS } from '@/logic/foodPhotos';
 import { useAccent } from '@/theme/AccentContext';
 import { Theme } from '@/theme/theme';
@@ -26,6 +27,7 @@ export function FoodSheet({ food, onAdd, onClose }: FoodSheetProps) {
   const [shown, setShown] = useState(food);
   if (food && food !== shown) setShown(food);
   const photo = shown ? FOOD_PHOTOS[shown.id] : undefined;
+  const priceInfo = shown ? estimateFoodPriceDetails(shown) : null;
 
   return (
     <Modal visible={Boolean(food)} transparent animationType="fade" onRequestClose={onClose}>
@@ -64,6 +66,16 @@ export function FoodSheet({ food, onAdd, onClose }: FoodSheetProps) {
                 <Macro label="Carbs" value={`${shown.carbs}g`} color={Theme.colors.success} />
                 <Macro label="Fat" value={`${shown.fat}g`} color={Theme.colors.warning} />
               </View>
+
+              {priceInfo ? (
+                <View style={styles.priceBox}>
+                  <Text style={styles.priceLabel}>Estimated Price (INR)</Text>
+                  <Text style={styles.priceVal}>
+                    ~₹{priceInfo.servingPrice} / serving
+                    {priceInfo.per100gText ? `  •  ${priceInfo.per100gText}` : ''}
+                  </Text>
+                </View>
+              ) : null}
 
               {onAdd ? (
                 <PressableScale
@@ -174,6 +186,27 @@ const styles = StyleSheet.create({
   macroLabel: {
     fontSize: Theme.fontSize.xs,
     color: Theme.colors.textSecondary,
+  },
+  priceBox: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    backgroundColor: Theme.colors.surfaceElevated,
+    borderRadius: Theme.radius.md,
+    borderWidth: 1,
+    borderColor: Theme.colors.border,
+    paddingHorizontal: Theme.spacing.sm,
+    paddingVertical: 10,
+  },
+  priceLabel: {
+    fontSize: Theme.fontSize.xs,
+    color: Theme.colors.textSecondary,
+    fontWeight: '700',
+  },
+  priceVal: {
+    fontSize: Theme.fontSize.xs,
+    color: Theme.colors.success,
+    fontWeight: '900',
   },
   addBtn: {
     borderRadius: Theme.radius.md,

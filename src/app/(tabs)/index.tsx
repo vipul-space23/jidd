@@ -5,6 +5,7 @@ import { AppState, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { UserAvatar } from '@/components/AvatarPicker';
+import { CardioCard } from '@/components/CardioCard';
 import { DrinkWaterCard } from '@/components/DrinkWaterCard';
 import { GlassCard } from '@/components/GlassCard';
 import { MacroBar } from '@/components/MacroBar';
@@ -323,6 +324,10 @@ export default function HomeScreen() {
         </Reveal>
 
         <Reveal index={4}>
+          <CardioCard />
+        </Reveal>
+
+        <Reveal index={5}>
           <DrinkWaterCard glasses={glasses} onChange={(delta) => void changeWater(delta)} />
         </Reveal>
 

@@ -1,13 +1,42 @@
+import * as Notifications from 'expo-notifications';
 import { DarkTheme, Stack, ThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
+import { Platform } from 'react-native';
 
+import {
+  appendNotificationHistory,
+  configureNotificationHandler,
+  loadReminders,
+  type NotificationHistoryType,
+  type ReminderKey,
+  syncReminderNotifications,
+} from '@/lib/reminders';
 import { useOtaUpdates } from '@/lib/useOtaUpdates';
 import { AccentProvider, useAccent } from '@/theme/AccentContext';
 import { Theme } from '@/theme/theme';
 
 SplashScreen.preventAutoHideAsync();
+configureNotificationHandler();
+
+function recordIncomingNotification(notification: Notifications.Notification): void {
+  const req = notification.request;
+  const data = req.content.data as Record<string, unknown> | undefined;
+  const source = typeof data?.source === 'string' ? data.source : undefined;
+  const reminderKey = typeof data?.reminderKey === 'string' ? (data.reminderKey as ReminderKey) : undefined;
+  const type: NotificationHistoryType =
+    source === 'jidd_test' ? 'test' : source === 'jidd_reminder' ? 'reminder' : 'alert';
+
+  void appendNotificationHistory({
+    id: req.identifier,
+    title: req.content.title ?? 'JIDD Alert',
+    body: req.content.body ?? '',
+    type,
+    reminderKey,
+    timestamp: new Date(notification.date || Date.now()).toISOString(),
+  });
+}
 
 function RootNavigator() {
   const { accent } = useAccent();
@@ -78,6 +107,15 @@ function RootNavigator() {
             headerTintColor: Theme.colors.text,
           }}
         />
+        <Stack.Screen
+          name="notifications"
+          options={{
+            headerShown: true,
+            title: 'Notifications & History',
+            headerStyle: { backgroundColor: Theme.colors.surface },
+            headerTintColor: Theme.colors.text,
+          }}
+        />
       </Stack>
     </ThemeProvider>
   );
@@ -88,6 +126,24 @@ export default function RootLayout() {
 
   useEffect(() => {
     SplashScreen.hideAsync();
+  }, []);
+
+  useEffect(() => {
+    if (Platform.OS === 'web') return;
+
+    void loadReminders().then((settings) => syncReminderNotifications(settings));
+
+    const receivedSub = Notifications.addNotificationReceivedListener((notification) => {
+      recordIncomingNotification(notification);
+    });
+    const responseSub = Notifications.addNotificationResponseReceivedListener((response) => {
+      recordIncomingNotification(response.notification);
+    });
+
+    return () => {
+      receivedSub.remove();
+      responseSub.remove();
+    };
   }, []);
 
   return (
