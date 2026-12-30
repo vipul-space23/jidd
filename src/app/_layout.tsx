@@ -65,6 +65,15 @@ function RootNavigator() {
         }}>
         <Stack.Screen name="index" />
         <Stack.Screen name="activate" options={{ animation: 'fade' }} />
+        <Stack.Screen
+          name="help"
+          options={{
+            headerShown: true,
+            title: 'Help & Support',
+            headerStyle: { backgroundColor: Theme.colors.surface },
+            headerTintColor: Theme.colors.text,
+          }}
+        />
         <Stack.Screen name="onboarding" options={{ animation: 'fade' }} />
         <Stack.Screen name="(tabs)" options={{ animation: 'fade', title: 'Back' }} />
         <Stack.Screen

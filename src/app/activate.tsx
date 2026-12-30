@@ -14,7 +14,7 @@ import {
 } from 'react-native';
 
 import { en } from '@/i18n/en';
-import { activateWithCode, getOrCreateDeviceId } from '@/lib/license';
+import { activateWithCode, getOrCreateDeviceId, getStoredLicenseStatus } from '@/lib/license';
 import { getItem, STORAGE_KEYS } from '@/lib/storage';
 import { useAccent } from '@/theme/AccentContext';
 import { Theme } from '@/theme/theme';
@@ -30,8 +30,12 @@ export default function ActivateScreen() {
 
   useEffect(() => {
     let active = true;
-    getOrCreateDeviceId().then((id) => {
-      if (active) setDeviceId(id);
+    Promise.all([getOrCreateDeviceId(), getStoredLicenseStatus()]).then(([id, status]) => {
+      if (!active) return;
+      setDeviceId(id);
+      if (status && !status.ok && status.expired) {
+        setError(status.error);
+      }
     });
     return () => {
       active = false;
@@ -137,6 +141,15 @@ export default function ActivateScreen() {
             </Text>
           </Pressable>
         </View>
+
+        <Pressable
+          onPress={() => router.push('/help' as never)}
+          style={styles.helpLink}
+          accessibilityLabel="Need help logging in?">
+          <Text style={[styles.helpText, { color: accent }]}>
+            Need help logging in?
+          </Text>
+        </Pressable>
 
         <Text style={styles.footer}>{en.license.footerNote}</Text>
       </ScrollView>
@@ -266,5 +279,14 @@ const styles = StyleSheet.create({
     color: Theme.colors.textMuted,
     textAlign: 'center',
     marginTop: Theme.spacing.xs,
+  },
+  helpLink: {
+    alignSelf: 'center',
+    paddingVertical: 6,
+  },
+  helpText: {
+    fontSize: Theme.fontSize.sm,
+    fontWeight: '700',
+    textDecorationLine: 'underline',
   },
 });

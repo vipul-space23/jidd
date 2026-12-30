@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
-  <title>JIDD Admin — License Generator</title>
+  <title>JIDD Admin — License Manager</title>
   <script src="./nacl.min.js"></script>
   <style>
     :root {
@@ -26,18 +26,18 @@
       font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
       display: flex;
       justify-content: center;
-      padding: 20px;
+      padding: 20px 14px 48px;
     }
     .wrap {
       width: 100%;
-      max-width: 440px;
+      max-width: 720px;
       display: flex;
       flex-direction: column;
       gap: 16px;
     }
-    .header { text-align: center; padding: 12px 0; }
+    .header { text-align: center; padding: 10px 0 4px; }
     .brand { font-size: 28px; font-weight: 900; letter-spacing: 5px; margin: 0; }
-    .sub { color: var(--accent); font-size: 13px; font-weight: 700; margin-top: 4px; }
+    .sub { color: var(--accent); font-size: 12px; font-weight: 800; margin-top: 4px; letter-spacing: 1px; }
     .card {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -47,6 +47,29 @@
       flex-direction: column;
       gap: 12px;
     }
+    .tabs {
+      display: flex;
+      gap: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 5px;
+      border-radius: 12px;
+    }
+    .tab-btn {
+      flex: 1;
+      border: none;
+      border-radius: 9px;
+      padding: 10px 12px;
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--muted);
+      background: transparent;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: var(--accent);
+      color: #fff;
+    }
     label {
       font-size: 11px;
       font-weight: 700;
@@ -54,23 +77,23 @@
       text-transform: uppercase;
       letter-spacing: 0.8px;
     }
-    input, textarea {
+    input, textarea, select {
       width: 100%;
       background: var(--elevated);
       border: 1px solid var(--border);
       border-radius: 10px;
       color: var(--text);
       padding: 12px;
-      font-size: 15px;
+      font-size: 14px;
       outline: none;
     }
-    input:focus, textarea:focus { border-color: var(--accent); }
+    input:focus, textarea:focus, select:focus { border-color: var(--accent); }
     button {
       width: 100%;
       border: none;
       border-radius: 12px;
-      padding: 14px;
-      font-size: 15px;
+      padding: 13px;
+      font-size: 14px;
       font-weight: 800;
       color: #fff;
       background: var(--accent);
@@ -81,16 +104,16 @@
       border: 1px solid var(--border);
       color: var(--text);
     }
-    button.whatsapp {
-      background: #16A34A;
-    }
+    button.whatsapp { background: #16A34A; }
+    button.danger { background: rgba(239, 68, 68, 0.16); color: var(--danger); border: 1px solid rgba(239, 68, 68, 0.35); }
+    button.mini { padding: 6px 10px; font-size: 11px; border-radius: 8px; width: auto; }
     .code-box {
       background: var(--elevated);
       border: 1px solid var(--accent);
       border-radius: 10px;
       padding: 12px;
       font-family: ui-monospace, SFMono-Regular, monospace;
-      font-size: 13px;
+      font-size: 12px;
       word-break: break-all;
       color: #fff;
     }
@@ -99,17 +122,43 @@
     .msg.err { color: var(--danger); }
     .hidden { display: none !important; }
     .row { display: flex; gap: 8px; }
-    .note { font-size: 12px; color: var(--muted); line-height: 1.5; text-align: center; }
+    .note { font-size: 12px; color: var(--muted); line-height: 1.5; text-align: center; margin: 0; }
+    .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 12px; }
+    table { width: 100%; border-collapse: collapse; min-width: 600px; font-size: 12px; }
+    th, td { text-align: left; padding: 10px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+    th { background: var(--elevated); color: var(--muted); font-size: 10px; text-transform: uppercase; letter-spacing: 0.7px; }
+    tr:last-child td { border-bottom: none; }
+    .badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 800;
+    }
+    .badge.active { background: rgba(34,197,94,0.16); color: var(--success); }
+    .badge.expired { background: rgba(239,68,68,0.16); color: var(--danger); }
+    .actions { display: flex; gap: 5px; }
+    .stats-row { display: flex; gap: 8px; }
+    .stat-box {
+      flex: 1;
+      background: var(--elevated);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      text-align: center;
+    }
+    .stat-val { font-size: 20px; font-weight: 900; }
+    .stat-lbl { font-size: 10px; color: var(--muted); font-weight: 700; text-transform: uppercase; margin-top: 2px; }
   </style>
 </head>
 <body>
   <div class="wrap">
     <div class="header">
       <h1 class="brand">JIDD</h1>
-      <div class="sub">PRIVATE ADMIN • LICENSE GENERATOR</div>
+      <div class="sub">PRIVATE ADMIN • LICENSE MANAGER</div>
     </div>
 
-    <!-- Step 1: Unlock with PIN (local to your phone/browser) -->
+    <!-- Step 1: Unlock with PIN -->
     <div id="lockScreen" class="card">
       <label for="pinInput">Admin PIN</label>
       <input id="pinInput" type="password" inputmode="numeric" placeholder="Enter PIN (default: 1234)" />
@@ -118,44 +167,107 @@
       <p class="note">Keep this file private. Never share it with customers.</p>
     </div>
 
-    <!-- Step 2: Generator UI -->
-    <div id="adminApp" class="hidden" style="display:flex;flex-direction:column;gap:16px;">
-      <!-- Private key setup (saved only in YOUR browser localStorage) -->
-      <div class="card">
-        <label for="privKeyInput">Your Private Key (from admin/private.key)</label>
-        <input id="privKeyInput" type="password" placeholder="Paste base64 private key once..." />
-        <div class="row">
-          <button class="secondary" onclick="saveKey()">Save Key on This Device</button>
-          <button class="secondary" onclick="clearKey()">Clear</button>
-        </div>
-        <div id="keyMsg" class="msg"></div>
+    <!-- Step 2: Admin Portal -->
+    <div id="adminApp" class="hidden" style="display:flex;flex-direction:column;gap:14px;">
+      <!-- Page Tabs -->
+      <div class="tabs">
+        <button id="tabGen" class="tab-btn active" onclick="switchTab('gen')">Generate Code</button>
+        <button id="tabList" class="tab-btn" onclick="switchTab('list')">Issued Licenses (<span id="countBadge">0</span>)</button>
       </div>
 
-      <!-- Generate code -->
-      <div class="card">
-        <label for="deviceInput">Customer Device ID</label>
-        <input id="deviceInput" type="text" placeholder="JIDD-XXXX-XXXX-XXXX" autocapitalize="characters" />
-        <button onclick="generateCode()">Generate License Code</button>
-        <div id="genMsg" class="msg"></div>
-
-        <div id="outputWrap" class="hidden" style="display:flex;flex-direction:column;gap:10px;">
-          <label>Generated License Code</label>
-          <div id="codeBox" class="code-box"></div>
+      <!-- PAGE 1: GENERATOR -->
+      <div id="pageGen" style="display:flex;flex-direction:column;gap:14px;">
+        <div class="card">
+          <label for="privKeyInput">Your Private Key (from admin/private.key)</label>
+          <input id="privKeyInput" type="password" placeholder="Paste base64 private key once..." />
           <div class="row">
-            <button class="secondary" onclick="copyCode()">Copy Code</button>
-            <button class="whatsapp" onclick="shareWhatsApp()">Send on WhatsApp</button>
+            <button class="secondary" onclick="saveKey()">Save Key on This Device</button>
+            <button class="secondary" onclick="clearKey()">Clear</button>
+          </div>
+          <div id="keyMsg" class="msg"></div>
+        </div>
+
+        <div class="card">
+          <label for="customerInput">Customer Name / Note (optional)</label>
+          <input id="customerInput" type="text" placeholder="e.g. Rahul Patil (Instagram)" />
+
+          <label for="deviceInput">Customer Device ID</label>
+          <input id="deviceInput" type="text" placeholder="JIDD-XXXX-XXXX-XXXX" autocapitalize="characters" />
+
+          <label for="durationSelect">Access Duration (Auto-Expires After Deadline)</label>
+          <select id="durationSelect">
+            <option value="1m">1 Month (30 days)</option>
+            <option value="3m" selected>3 Months (90 days)</option>
+            <option value="6m">6 Months (180 days)</option>
+            <option value="1y">1 Year (365 days)</option>
+            <option value="lifetime">Lifetime (No expiry)</option>
+          </select>
+
+          <button onclick="generateCode()">Generate License Code</button>
+          <div id="genMsg" class="msg"></div>
+
+          <div id="outputWrap" class="hidden" style="display:flex;flex-direction:column;gap:10px;">
+            <label>Generated License Code (<span id="outputExpiry"></span>)</label>
+            <div id="codeBox" class="code-box"></div>
+            <div class="row">
+              <button class="secondary" onclick="copyCode(lastCode)">Copy Code</button>
+              <button class="whatsapp" onclick="shareWhatsApp(lastCode, lastDeviceId, lastExpiryLabel)">Send on WhatsApp</button>
+            </div>
           </div>
         </div>
+
+        <div class="card">
+          <label for="newPinInput">Change Admin PIN</label>
+          <div class="row">
+            <input id="newPinInput" type="password" inputmode="numeric" placeholder="New PIN" />
+            <button class="secondary" onclick="changePin()">Update</button>
+          </div>
+          <div id="pinMsg" class="msg"></div>
+        </div>
       </div>
 
-      <!-- Change PIN -->
-      <div class="card">
-        <label for="newPinInput">Change Admin PIN</label>
-        <div class="row">
-          <input id="newPinInput" type="password" inputmode="numeric" placeholder="New PIN" />
-          <button class="secondary" onclick="changePin()">Update</button>
+      <!-- PAGE 2: ISSUED LICENSES TABLE -->
+      <div id="pageList" class="hidden" style="display:flex;flex-direction:column;gap:14px;">
+        <div class="stats-row">
+          <div class="stat-box">
+            <div id="statTotal" class="stat-val">0</div>
+            <div class="stat-lbl">Total</div>
+          </div>
+          <div class="stat-box">
+            <div id="statActive" class="stat-val" style="color:var(--success)">0</div>
+            <div class="stat-lbl">Active</div>
+          </div>
+          <div class="stat-box">
+            <div id="statExpired" class="stat-val" style="color:var(--danger)">0</div>
+            <div class="stat-lbl">Expired</div>
+          </div>
         </div>
-        <div id="pinMsg" class="msg"></div>
+
+        <div class="card">
+          <input id="searchInput" type="text" placeholder="Search customer name or Device ID..." oninput="renderTable()" />
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Customer</th>
+                  <th>Device ID</th>
+                  <th>Plan</th>
+                  <th>Issued</th>
+                  <th>Expires</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="licenseTableBody"></tbody>
+            </table>
+          </div>
+          <div class="row">
+            <button class="secondary" onclick="exportBackup()">Export Backup (JSON)</button>
+            <button class="secondary" onclick="document.getElementById('importFile').click()">Import Backup</button>
+            <input id="importFile" type="file" accept=".json" class="hidden" onchange="importBackup(event)" />
+          </div>
+          <p class="note">Records are saved in this browser/phone. Use Export Backup to move your table to another device.</p>
+        </div>
       </div>
 
       <button class="secondary" onclick="lock()">Lock Admin</button>
@@ -165,10 +277,52 @@
   <script>
     const KEY_STORAGE = 'jidd_admin_privkey';
     const PIN_STORAGE = 'jidd_admin_pin';
-    let lastCode = '';
+    const LOG_STORAGE = 'jidd_admin_licenses_log';
 
-    function getStoredPin() {
-      return localStorage.getItem(PIN_STORAGE) || '1234';
+    const DURATIONS = {
+      '1m': { days: 30, label: '1 Month' },
+      '3m': { days: 90, label: '3 Months' },
+      '6m': { days: 180, label: '6 Months' },
+      '1y': { days: 365, label: '1 Year' },
+      'lifetime': { days: null, label: 'Lifetime' },
+    };
+
+    let lastCode = '';
+    let lastDeviceId = '';
+    let lastExpiryLabel = '';
+
+    function getStoredPin() { return localStorage.getItem(PIN_STORAGE) || '1234'; }
+    function getLog() {
+      try { return JSON.parse(localStorage.getItem(LOG_STORAGE) || '[]'); }
+      catch { return []; }
+    }
+    function saveLog(list) {
+      localStorage.setItem(LOG_STORAGE, JSON.stringify(list));
+      document.getElementById('countBadge').textContent = String(list.length);
+    }
+
+    function todayYmd() {
+      const d = new Date();
+      return String(d.getFullYear()) + String(d.getMonth() + 1).padStart(2, '0') + String(d.getDate()).padStart(2, '0');
+    }
+
+    function addDaysYmd(days) {
+      const d = new Date();
+      d.setDate(d.getDate() + days);
+      return String(d.getFullYear()) + String(d.getMonth() + 1).padStart(2, '0') + String(d.getDate()).padStart(2, '0');
+    }
+
+    function fmtYmd(ymd) {
+      if (!ymd || !/^\d{8}$/.test(ymd)) return 'Lifetime';
+      return ymd.slice(6, 8) + '/' + ymd.slice(4, 6) + '/' + ymd.slice(0, 4);
+    }
+
+    function switchTab(tab) {
+      document.getElementById('pageGen').classList.toggle('hidden', tab !== 'gen');
+      document.getElementById('pageList').classList.toggle('hidden', tab !== 'list');
+      document.getElementById('tabGen').classList.toggle('active', tab === 'gen');
+      document.getElementById('tabList').classList.toggle('active', tab === 'list');
+      if (tab === 'list') renderTable();
     }
 
     function unlock() {
@@ -186,6 +340,7 @@
         document.getElementById('privKeyInput').value = existingKey;
         setMsg('keyMsg', 'Private key loaded from this device.', true);
       }
+      document.getElementById('countBadge').textContent = String(getLog().length);
     }
 
     function lock() {
@@ -202,10 +357,7 @@
 
     function saveKey() {
       const key = document.getElementById('privKeyInput').value.trim();
-      if (!key) {
-        setMsg('keyMsg', 'Paste your private key first.', false);
-        return;
-      }
+      if (!key) { setMsg('keyMsg', 'Paste your private key first.', false); return; }
       localStorage.setItem(KEY_STORAGE, key);
       setMsg('keyMsg', 'Private key saved on this phone/browser only.', true);
     }
@@ -218,10 +370,7 @@
 
     function changePin() {
       const p = document.getElementById('newPinInput').value.trim();
-      if (p.length < 4) {
-        setMsg('pinMsg', 'PIN must be at least 4 digits.', false);
-        return;
-      }
+      if (p.length < 4) { setMsg('pinMsg', 'PIN must be at least 4 digits.', false); return; }
       localStorage.setItem(PIN_STORAGE, p);
       document.getElementById('newPinInput').value = '';
       setMsg('pinMsg', 'PIN updated.', true);
@@ -243,48 +392,152 @@
     function generateCode() {
       const privB64 = (document.getElementById('privKeyInput').value || localStorage.getItem(KEY_STORAGE) || '').trim();
       const deviceId = document.getElementById('deviceInput').value.trim().toUpperCase();
+      const customer = document.getElementById('customerInput').value.trim() || 'Unnamed';
+      const durKey = document.getElementById('durationSelect').value;
+      const dur = DURATIONS[durKey] || DURATIONS['3m'];
 
-      if (!privB64) {
-        setMsg('genMsg', 'Please paste and save your private key above.', false);
-        return;
-      }
-      if (!deviceId || !deviceId.startsWith('JIDD-')) {
-        setMsg('genMsg', 'Enter a valid Device ID (starts with JIDD-).', false);
-        return;
-      }
+      if (!privB64) { setMsg('genMsg', 'Please paste and save your private key above.', false); return; }
+      if (!deviceId || !deviceId.startsWith('JIDD-')) { setMsg('genMsg', 'Enter a valid Device ID (starts with JIDD-).', false); return; }
 
       try {
         const secretKey = base64ToBytes(privB64);
-        if (secretKey.length !== nacl.sign.secretKeyLength) {
-          setMsg('genMsg', 'Invalid private key length.', false);
-          return;
+        if (secretKey.length !== nacl.sign.secretKeyLength) { setMsg('genMsg', 'Invalid private key length.', false); return; }
+
+        let code = '';
+        let expiresYmd = null;
+        if (dur.days === null) {
+          const msgBytes = new TextEncoder().encode('JIDD|' + deviceId);
+          const sig = nacl.sign.detached(msgBytes, secretKey);
+          code = 'JIDD1.' + deviceId + '.' + bytesToBase64Url(sig);
+        } else {
+          expiresYmd = addDaysYmd(dur.days);
+          const msgBytes = new TextEncoder().encode('JIDD|' + deviceId + '|' + expiresYmd);
+          const sig = nacl.sign.detached(msgBytes, secretKey);
+          code = 'JIDD2.' + deviceId + '.' + expiresYmd + '.' + bytesToBase64Url(sig);
         }
-        const message = new TextEncoder().encode('JIDD|' + deviceId);
-        const signature = nacl.sign.detached(message, secretKey);
-        lastCode = 'JIDD1.' + deviceId + '.' + bytesToBase64Url(signature);
 
-        document.getElementById('codeBox').textContent = lastCode;
+        lastCode = code;
+        lastDeviceId = deviceId;
+        lastExpiryLabel = expiresYmd ? ('Expires ' + fmtYmd(expiresYmd)) : 'Lifetime';
+
+        document.getElementById('codeBox').textContent = code;
+        document.getElementById('outputExpiry').textContent = lastExpiryLabel;
         document.getElementById('outputWrap').classList.remove('hidden');
-        setMsg('genMsg', 'License generated!', true);
+        setMsg('genMsg', 'Code generated & saved to Issued Licenses table!', true);
+
+        const list = getLog();
+        list.unshift({
+          id: String(Date.now()),
+          customer,
+          deviceId,
+          plan: dur.label,
+          issuedYmd: todayYmd(),
+          expiresYmd,
+          code,
+        });
+        saveLog(list);
       } catch (e) {
-        setMsg('genMsg', 'Error: ' + e.message, false);
+        setMsg('genMsg', 'Error generating code: ' + e.message, false);
       }
     }
 
-    async function copyCode() {
-      if (!lastCode) return;
-      try {
-        await navigator.clipboard.writeText(lastCode);
-        setMsg('genMsg', 'Copied to clipboard!', true);
-      } catch {
-        setMsg('genMsg', 'Select and copy the code above manually.', false);
-      }
+    function copyCode(code) {
+      if (!code) return;
+      navigator.clipboard.writeText(code).then(() => alert('License code copied!'));
     }
 
-    function shareWhatsApp() {
-      if (!lastCode) return;
-      const text = encodeURIComponent('Your JIDD (जिद्द) activation code:\n\n' + lastCode + '\n\nPaste this inside the app to unlock.');
+    function shareWhatsApp(code, deviceId, expiryText) {
+      if (!code) return;
+      const text = encodeURIComponent(
+        'Here is your JIDD app license code (' + expiryText + '):\n\nDevice ID: ' + deviceId + '\nCode:\n' + code
+      );
       window.open('https://wa.me/?text=' + text, '_blank');
+    }
+
+    function deleteEntry(id) {
+      if (!confirm('Remove this record from your admin table?')) return;
+      saveLog(getLog().filter((x) => x.id !== id));
+      renderTable();
+    }
+
+    function renderTable() {
+      const q = (document.getElementById('searchInput').value || '').trim().toLowerCase();
+      const today = todayYmd();
+      const list = getLog();
+      let activeCount = 0;
+      let expiredCount = 0;
+
+      for (const item of list) {
+        const isExpired = item.expiresYmd && today > item.expiresYmd;
+        if (isExpired) expiredCount++; else activeCount++;
+      }
+      document.getElementById('statTotal').textContent = String(list.length);
+      document.getElementById('statActive').textContent = String(activeCount);
+      document.getElementById('statExpired').textContent = String(expiredCount);
+
+      const filtered = list.filter((x) =>
+        !q || x.customer.toLowerCase().includes(q) || x.deviceId.toLowerCase().includes(q)
+      );
+
+      const tbody = document.getElementById('licenseTableBody');
+      if (filtered.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:18px;">No licenses issued yet.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = filtered.map((item) => {
+        const isExpired = item.expiresYmd && today > item.expiresYmd;
+        const badge = isExpired
+          ? '<span class="badge expired">Expired</span>'
+          : '<span class="badge active">Active</span>';
+        const escCode = item.code.replace(/'/g, "\\'");
+        const expText = item.expiresYmd ? fmtYmd(item.expiresYmd) : 'Lifetime';
+        return (
+          '<tr>' +
+          '<td><strong>' + escapeHtml(item.customer) + '</strong></td>' +
+          '<td style="font-family:monospace">' + escapeHtml(item.deviceId) + '</td>' +
+          '<td>' + escapeHtml(item.plan) + '</td>' +
+          '<td>' + fmtYmd(item.issuedYmd) + '</td>' +
+          '<td>' + expText + '</td>' +
+          '<td>' + badge + '</td>' +
+          '<td><div class="actions">' +
+          '<button class="mini secondary" onclick="copyCode(\'' + escCode + '\')">Copy</button>' +
+          '<button class="mini whatsapp" onclick="shareWhatsApp(\'' + escCode + '\', \'' + escapeHtml(item.deviceId) + '\', \'' + expText + '\')">WA</button>' +
+          '<button class="mini danger" onclick="deleteEntry(\'' + item.id + '\')">Del</button>' +
+          '</div></td>' +
+          '</tr>'
+        );
+      }).join('');
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
+
+    function exportBackup() {
+      const blob = new Blob([JSON.stringify(getLog(), null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'jidd-licenses-backup-' + todayYmd() + '.json';
+      a.click();
+    }
+
+    function importBackup(ev) {
+      const file = ev.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result));
+          if (!Array.isArray(parsed)) throw new Error('Invalid JSON array');
+          saveLog(parsed);
+          renderTable();
+          alert('Imported ' + parsed.length + ' license records!');
+        } catch (e) {
+          alert('Import failed: ' + e.message);
+        }
+      };
+      reader.readAsText(file);
     }
   </script>
 </body>

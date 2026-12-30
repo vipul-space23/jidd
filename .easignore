@@ -1,0 +1,57 @@
+# Git history (974 MB — never needed by EAS cloud build)
+.git/
+
+# Raw Kaggle dataset (1.13 GB — app uses compact src/data/recipes.json + compressed assets/recipes/)
+archive/
+
+# Owner-only admin tools (never needed in APK)
+admin/
+admin-upload/
+jidd-admin-upload/
+
+# Dependencies (EAS runs npm install in the cloud)
+node_modules/
+
+# Expo
+.expo/
+.expo-shared/
+expo-env.d.ts
+
+# Build outputs
+dist/
+web-build/
+coverage/
+
+# Native (CNG)
+.kotlin/
+*.orig.*
+*.jks
+*.p8
+*.p12
+*.key
+*.mobileprovision
+/ios
+/android
+
+# Metro & temporary files
+.metro-health-check*
+*.log
+npm-debug.*
+yarn-debug.*
+yarn-error.*
+.cache/
+tmp/
+temp/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# local env files
+.env*.local
+token.txt
+
+# typescript
+*.tsbuildinfo
+
+example
