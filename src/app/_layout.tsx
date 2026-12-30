@@ -57,11 +57,16 @@ function RootNavigator() {
   return (
     <ThemeProvider value={jiddDarkTheme}>
       <StatusBar style="light" />
-      <Stack screenOptions={{ headerShown: false, animation: 'slide_from_right' }}>
+      <Stack
+        screenOptions={{
+          headerShown: false,
+          animation: 'slide_from_right',
+          headerBackTitle: 'Back',
+        }}>
         <Stack.Screen name="index" />
         <Stack.Screen name="activate" options={{ animation: 'fade' }} />
         <Stack.Screen name="onboarding" options={{ animation: 'fade' }} />
-        <Stack.Screen name="(tabs)" options={{ animation: 'fade' }} />
+        <Stack.Screen name="(tabs)" options={{ animation: 'fade', title: 'Back' }} />
         <Stack.Screen
           name="workout-log"
           options={{
@@ -76,6 +81,15 @@ function RootNavigator() {
           options={{
             headerShown: true,
             title: 'Explore All Foods',
+            headerStyle: { backgroundColor: Theme.colors.surface },
+            headerTintColor: Theme.colors.text,
+          }}
+        />
+        <Stack.Screen
+          name="recipes"
+          options={{
+            headerShown: true,
+            title: 'Gym Recipes',
             headerStyle: { backgroundColor: Theme.colors.surface },
             headerTintColor: Theme.colors.text,
           }}

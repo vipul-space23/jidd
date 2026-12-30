@@ -616,10 +616,11 @@ export default function FoodScreen() {
         </PressableScale>
 
         <PressableScale
-          onPress={() => setPanel((p) => (p === 'search' ? 'none' : 'search'))}
+          onPress={() => router.push('/recipes' as never)}
+          accessibilityLabel="Gym recipes"
           style={[styles.quickTile, styles.tileAmber]}>
-          <Ionicons name="search-outline" size={22} color={Theme.colors.warning} />
-          <Text style={styles.quickTileLabel}>Find food</Text>
+          <Ionicons name="book-outline" size={22} color={Theme.colors.warning} />
+          <Text style={styles.quickTileLabel}>Recipes</Text>
         </PressableScale>
 
         <PressableScale
