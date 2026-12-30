@@ -34,7 +34,9 @@ export interface NotificationHistoryItem {
 
 export type NotificationPermissionState = 'granted' | 'denied' | 'undetermined' | 'unavailable';
 
-export const REMINDER_CHANNEL_ID = 'jidd-reminders';
+// New channel ID ensures Android applies default pop sound & HIGH importance
+// (Android caches channel settings permanently after first creation).
+export const REMINDER_CHANNEL_ID = 'jidd-reminders-v2';
 const MAX_HISTORY_ITEMS = 100;
 
 export const WEEKDAY_LABELS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'] as const;
@@ -230,17 +232,52 @@ export function configureNotificationHandler(): void {
 async function ensureAndroidChannel(): Promise<void> {
   if (Platform.OS !== 'android') return;
   await Notifications.setNotificationChannelAsync(REMINDER_CHANNEL_ID, {
-    name: 'Daily Reminders',
-    description: 'Scheduled alerts for meals, workouts, water, and weekly weigh-ins.',
+    name: 'JIDD Daily Reminders',
+    description: 'Sound & pop alerts for your JIDD meals, workouts, water, and weigh-ins.',
     // eslint-disable-next-line import/namespace
-    importance: Notifications.AndroidImportance.HIGH,
-    vibrationPattern: [0, 200, 120, 200],
+    importance: Notifications.AndroidImportance.MAX,
+    sound: 'default',
+    enableVibrate: true,
+    vibrationPattern: [0, 220, 120, 220],
+    enableLights: true,
     lightColor: '#FF5A1F',
+    // eslint-disable-next-line import/namespace
+    lockscreenVisibility: Notifications.AndroidNotificationVisibility.PUBLIC,
   });
 }
 
+/** Synthesizes a clean pop chime on web with zero audio file bloat. */
+export function playWebPopSound(): void {
+  if (Platform.OS !== 'web' || typeof window === 'undefined') return;
+  try {
+    const AudioCtx =
+      window.AudioContext ||
+      (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+    if (!AudioCtx) return;
+    const ctx = new AudioCtx();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(520, ctx.currentTime);
+    osc.frequency.exponentialRampToValueAtTime(880, ctx.currentTime + 0.08);
+    gain.gain.setValueAtTime(0.18, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.24);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start();
+    osc.stop(ctx.currentTime + 0.25);
+  } catch {
+    // Autoplay policy or restricted browser context
+  }
+}
+
 export async function getNotificationPermissionStatus(): Promise<NotificationPermissionState> {
-  if (Platform.OS === 'web') return 'unavailable';
+  if (Platform.OS === 'web') {
+    if (typeof window === 'undefined' || !('Notification' in window)) return 'unavailable';
+    if (window.Notification.permission === 'granted') return 'granted';
+    if (window.Notification.permission === 'denied') return 'denied';
+    return 'undetermined';
+  }
   try {
     const { status } = await Notifications.getPermissionsAsync();
     if (status === 'granted') return 'granted';
@@ -252,7 +289,15 @@ export async function getNotificationPermissionStatus(): Promise<NotificationPer
 }
 
 export async function requestNotificationPermission(): Promise<boolean> {
-  if (Platform.OS === 'web') return false;
+  if (Platform.OS === 'web') {
+    if (typeof window === 'undefined' || !('Notification' in window)) return false;
+    try {
+      const res = await window.Notification.requestPermission();
+      return res === 'granted';
+    } catch {
+      return false;
+    }
+  }
   try {
     await ensureAndroidChannel();
     const existing = await Notifications.getPermissionsAsync();
@@ -270,7 +315,10 @@ export async function syncReminderNotifications(
 ): Promise<{ scheduled: number; granted: boolean }> {
   if (Platform.OS === 'web') {
     const enabledCount = REMINDER_META.filter((m) => settings[m.key].enabled).length;
-    return { scheduled: enabledCount, granted: false };
+    const perm = options?.requestPermission
+      ? await requestNotificationPermission()
+      : (await getNotificationPermissionStatus()) === 'granted';
+    return { scheduled: perm ? enabledCount : 0, granted: perm };
   }
 
   try {
@@ -339,12 +387,30 @@ export async function sendTestNotification(): Promise<{
   const body = 'Notifications are working! Your custom reminders will arrive on time.';
 
   if (Platform.OS === 'web') {
+    playWebPopSound();
+    let webShown = false;
+    try {
+      if (typeof window !== 'undefined' && 'Notification' in window) {
+        if (window.Notification.permission === 'default') {
+          await window.Notification.requestPermission();
+        }
+        if (window.Notification.permission === 'granted') {
+          new window.Notification(title, {
+            body,
+            icon: '/icon-192.png',
+          });
+          webShown = true;
+        }
+      }
+    } catch {
+      // Fallback to history log only
+    }
     await appendNotificationHistory({
       title,
-      body: `${body} (Logged on web — native alerts fire on Android/iOS.)`,
+      body: webShown ? body : `${body} (Logged in history — allow browser alerts for popups.)`,
       type: 'test',
     });
-    return { ok: true, reason: 'web_logged' };
+    return { ok: true, reason: webShown ? undefined : 'web_logged' };
   }
 
   try {

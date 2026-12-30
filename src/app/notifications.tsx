@@ -89,9 +89,9 @@ export default function NotificationsScreen() {
     setSendingTest(false);
 
     if (result.ok && result.reason === 'web_logged') {
-      setStatusMsg('Logged a test alert in history. Native pop-up alerts run on Android/iOS.');
+      setStatusMsg('Pop sound played & logged in history. Allow browser notifications for popups.');
     } else if (result.ok) {
-      setStatusMsg('Test notification sent! Check your device notification shade.');
+      setStatusMsg('Test notification sent with pop sound! Check your notification shade.');
     } else if (result.reason === 'permission_denied') {
       setStatusMsg('Allow notification permission first to receive device alerts.');
     } else {
